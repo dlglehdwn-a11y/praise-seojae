@@ -486,6 +486,13 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .boot-err{padding:38px 14px;text-align:center;color:var(--ink2);font-size:13.5px;line-height:1.75}
   .boot-err button{margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+
+  @media (min-width:940px){
+    .sheetinner{max-width:900px;margin:0 auto}
+    .vfoot{justify-content:center}
+    .vfoot button,.vfoot a{flex:0 1 300px}
+    .keybar,.verbar,.filebar,.vinfo{padding-left:max(12px,calc((100% - 900px)/2));padding-right:max(12px,calc((100% - 900px)/2))}
+  }
 </style>
 </head>
 <body>
@@ -672,10 +679,10 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="./config.js?v=1"></script>
-<script src="./js/auth.js?v=1"></script>
-<script src="./js/data.js?v=1"></script>
-<script src="./js/app.js?v=1"></script>
+<script src="./config.js?v=2"></script>
+<script src="./js/auth.js?v=2"></script>
+<script src="./js/data.js?v=2"></script>
+<script src="./js/app.js?v=2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

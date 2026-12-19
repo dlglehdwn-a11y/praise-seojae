@@ -650,7 +650,7 @@
   }
   function applyZoom(){
     var img = $("v-img");
-    var box = $("v-sheet").clientWidth - 12;
+    var box = Math.min($("v-sheet").clientWidth - 12, 900);
     var w = Math.round(box * ZOOM);
     img.style.width = w + "px";
   }

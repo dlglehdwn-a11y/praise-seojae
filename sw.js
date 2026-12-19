@@ -6,14 +6,14 @@
  *
  * 판을 올릴 때는 반드시 VERSION과 index.html의 ?v= 번호를 함께 올린다.
  */
-const VERSION = 'praise-v1';
+const VERSION = 'praise-v2';
 const SHELL = [
   './',
   './index.html',
-  './config.js?v=1',
-  './js/auth.js?v=1',
-  './js/data.js?v=1',
-  './js/app.js?v=1',
+  './config.js?v=2',
+  './js/auth.js?v=2',
+  './js/data.js?v=2',
+  './js/app.js?v=2',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
