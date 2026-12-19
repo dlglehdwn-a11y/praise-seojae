@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#151c26">
+<title>찬양 서재 — 오프라인</title>
+<style>
+  :root{ --paper:#f4ead7; --card:#fffaf1; --ink:#241b11; --ink2:#6b5842; --seal:#8c2f22; }
+  @media (prefers-color-scheme: dark){ :root{ --paper:#15100a; --card:#241c12; --ink:#f4ead8; --ink2:#c0ab8d; --seal:#cf6a52; } }
+  html,body{height:100%;margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    display:grid;place-items:center;padding:24px;text-align:center;box-sizing:border-box}
+  .seal{width:58px;height:58px;border-radius:13px;background:var(--seal);color:#fff5e8;display:grid;place-items:center;
+    font-family:Hahmlet,serif;font-size:29px;font-weight:800;margin:0 auto 14px}
+  h1{font-family:Hahmlet,serif;font-size:21px;margin:0 0 10px;letter-spacing:-.4px}
+  p{margin:0 0 18px;color:var(--ink2);font-size:13.5px;line-height:1.7}
+  button{padding:12px 22px;border-radius:11px;border:0;background:var(--seal);color:#fff5e8;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+  <div>
+    <div class="seal">歌</div>
+    <h1>찬양 서재 — 오프라인</h1>
+    <p>인터넷에 연결되지 않았어요.<br>연결된 뒤 다시 열면 곡 목록과 악보를 구글 드라이브에서 받아옵니다.</p>
+    <button onclick="location.reload()">다시 열기</button>
+  </div>
+</body>
+</html>
