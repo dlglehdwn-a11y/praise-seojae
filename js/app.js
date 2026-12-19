@@ -665,9 +665,26 @@
     var b = e.target.closest("[data-sc]"); if(!b) return;
     selectScore(b.getAttribute("data-sc"));
   });
-  $("z-in").addEventListener("click", function(){ ZOOM = Math.min(5, ZOOM * 1.35); applyZoom(); });
-  $("z-out").addEventListener("click", function(){ ZOOM = Math.max(1, ZOOM / 1.35); applyZoom(); });
-  $("z-fit").addEventListener("click", function(){ ZOOM = 1; applyZoom(); $("v-sheet").scrollTop=0; $("v-sheet").scrollLeft=0; });
+  var zoomTimer = null;
+  function showZoom(ms){
+    var z = $("v-zoom"); if(!z) return;
+    z.classList.add("show");
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(function(){ z.classList.remove("show"); }, ms || 3500);
+  }
+  function hideZoom(){
+    clearTimeout(zoomTimer);
+    var z = $("v-zoom"); if(z) z.classList.remove("show");
+  }
+  $("v-sheet").addEventListener("click", function(e){
+    if(e.target.closest("#v-zoom")) return;
+    var z = $("v-zoom"); if(!z) return;
+    if(z.classList.contains("show")) hideZoom();
+    else showZoom(3500);
+  });
+  $("z-in").addEventListener("click", function(){ ZOOM = Math.min(5, ZOOM * 1.35); applyZoom(); showZoom(3500); });
+  $("z-out").addEventListener("click", function(){ ZOOM = Math.max(1, ZOOM / 1.35); applyZoom(); showZoom(3500); });
+  $("z-fit").addEventListener("click", function(){ ZOOM = 1; applyZoom(); $("v-sheet").scrollTop=0; $("v-sheet").scrollLeft=0; showZoom(3500); });
   $("v-star").addEventListener("click", function(){ if(CUR) toggleFav(CUR.i); });
   $("v-add").addEventListener("click", function(){
     if(!CUR) return;
@@ -680,6 +697,7 @@
       try { history.back(); return; } catch(e){}
     }
     $("viewer").hidden = true;
+    hideZoom();
     document.body.style.overflow = "";
     CUR = null; imgTok++; VIEW_FROM = "";
     $("v-img").removeAttribute("src");

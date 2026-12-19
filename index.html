@@ -297,7 +297,10 @@
   .zoomc{
     position:absolute;right:9px;bottom:calc(9px + env(safe-area-inset-bottom));z-index:5;
     display:flex;flex-direction:column;gap:5px;
+    opacity:0;pointer-events:none;transform:translateY(6px);
+    transition:opacity .22s ease,transform .22s ease;
   }
+  .zoomc.show{opacity:1;pointer-events:auto;transform:translateY(0)}
   .zoomc button{
     width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
     background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);
@@ -634,7 +637,7 @@
   <div class="sheetbox" id="v-sheet">
     <div class="sheetinner"><img id="v-img" alt="악보"></div>
     <div class="loadmsg" id="v-msg">악보를 불러오는 중…</div>
-    <div class="zoomc">
+    <div class="zoomc" id="v-zoom">
       <button type="button" id="z-in" aria-label="확대">＋</button>
       <button type="button" id="z-out" aria-label="축소">－</button>
       <button type="button" id="z-fit" aria-label="화면에 맞추기" style="font-size:11px">맞춤</button>
@@ -698,10 +701,10 @@
 <button type="button" class="toTop" id="toTop" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="./config.js?v=3"></script>
-<script src="./js/auth.js?v=3"></script>
-<script src="./js/data.js?v=3"></script>
-<script src="./js/app.js?v=3"></script>
+<script src="./config.js?v=4"></script>
+<script src="./js/auth.js?v=4"></script>
+<script src="./js/data.js?v=4"></script>
+<script src="./js/app.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
