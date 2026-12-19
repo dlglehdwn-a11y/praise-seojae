@@ -418,6 +418,7 @@
     if(t==="fav") paintFav();
     if(t==="bag") paintBag();
     if(t==="conti") ctLoad();
+    updateToTop();
   }
   $("tab-shelf").addEventListener("click", function(){ setTab("shelf"); });
   $("tab-fav").addEventListener("click", function(){ setTab("fav"); });
@@ -577,6 +578,7 @@
     $("v-add").textContent = bagEntries().some(function(x){ return x.i===s.i; }) ? "✓ 콘티에 담김" : "🧺 콘티에 담기";
     paintStar();
     if(pick) selectScore(pick.id);
+    updateToTop();
   }
   function paintStar(){
     var on = CUR && isFav(CUR.i);
@@ -681,6 +683,7 @@
     document.body.style.overflow = "";
     CUR = null; imgTok++; VIEW_FROM = "";
     $("v-img").removeAttribute("src");
+    updateToTop();
   }
   $("v-back").addEventListener("click", function(){ closeViewer(false); });
   $("v-back-foot").addEventListener("click", function(){ closeViewer(false); });
@@ -1115,8 +1118,26 @@
     }).catch(function(){ toast("확인하지 못했습니다"); });
   });
 
+  /* ---------------- 맨 위로 버튼 ---------------- */
+  function updateToTop(){
+    var b = $("toTop"), vt = $("viewerTop");
+    if (b) {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      b.classList.toggle("show", y > 260 && $("viewer").hidden && $("ct-sheet").hidden);
+    }
+    if (vt) {
+      var sh = $("v-sheet");
+      vt.classList.toggle("show", !$("viewer").hidden && !!sh && sh.scrollTop > 260);
+    }
+  }
+  if ($("toTop")) $("toTop").addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+  if ($("viewerTop")) $("viewerTop").addEventListener("click", function(){ var sh = $("v-sheet"); if (sh) sh.scrollTo({ top: 0, behavior: "smooth" }); });
+  window.addEventListener("scroll", updateToTop, { passive: true });
+  if ($("v-sheet")) $("v-sheet").addEventListener("scroll", updateToTop, { passive: true });
+  window.addEventListener("resize", updateToTop);
+
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.1";
+  window.__APP_BUILD = "2026-12-20.3";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
@@ -1130,6 +1151,7 @@
     } else {
       fetchList(false);
     }
+    updateToTop();
   }
 
   var booting = false;

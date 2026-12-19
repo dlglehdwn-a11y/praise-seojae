@@ -12,8 +12,8 @@
 <meta name="application-name" content="찬양서재">
 <meta name="description" content="찬양 1,753곡 · 악보 6,493장 · 예배 콘티">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png?v=3" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700;800&family=Barlow+Condensed:wght@500;600&display=swap">
@@ -493,6 +493,23 @@
     .vfoot button,.vfoot a{flex:0 1 300px}
     .keybar,.verbar,.filebar,.vinfo{padding-left:max(12px,calc((100% - 900px)/2));padding-right:max(12px,calc((100% - 900px)/2))}
   }
+
+  /* ══════ 오른쪽 아래 최상단 이동 버튼 (v3) ══════ */
+  .toTop{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;
+    width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    box-shadow:0 2px 6px rgba(0,0,0,.14),0 10px 24px -10px rgba(0,0,0,.35);
+    display:grid;place-items:center;padding:0;cursor:pointer;
+    opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,transform .18s,visibility .18s}
+  .toTop.show{opacity:1;visibility:visible;transform:none}
+  .toTop:active{transform:scale(.94)}
+  .toTop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .toTop-view{position:absolute;right:12px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:65}
+  @media (prefers-color-scheme: dark){
+    .toTop{background:#2c2216;border-color:rgba(244,234,216,.22);box-shadow:0 2px 6px rgba(0,0,0,.5),0 10px 24px -10px rgba(0,0,0,.9)}
+  }
+  html[data-theme="dark"] .toTop{background:#2c2216;border-color:rgba(244,234,216,.22);box-shadow:0 2px 6px rgba(0,0,0,.5),0 10px 24px -10px rgba(0,0,0,.9)}
+  html[data-theme="light"] .toTop{background:#fffaf1;border-color:rgba(36,27,17,.16);box-shadow:0 2px 6px rgba(0,0,0,.14),0 10px 24px -10px rgba(0,0,0,.35)}
+  img.seal.seal-img{padding:0;display:block;object-fit:cover;background:#070d1a;box-shadow:0 2px 8px rgba(0,0,0,.35);overflow:hidden}
 </style>
 </head>
 <body>
@@ -500,7 +517,7 @@
 
   <header class="mast">
     <div class="brand">
-      <div class="seal" aria-hidden="true">歌</div>
+      <img class="seal seal-img" src="./icons/icon-192.png?v=3" alt="" aria-hidden="true" width="46" height="46">
       <div>
         <h1>찬양 서재</h1>
         <p class="sub">서동주 님의 악보 서재 · <span id="built">–</span> 기준</p>
@@ -628,6 +645,7 @@
     <button type="button" id="v-yt" hidden>▶ 유튜브 주소</button>
     <button type="button" id="v-back-foot">← 뒤로</button>
   </div>
+  <button type="button" class="toTop toTop-view" id="viewerTop" aria-label="악보 맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 </div>
 
 <div class="ct-sheet" id="ct-sheet" hidden>
@@ -647,7 +665,7 @@
 <!-- ══ 로그인 문 ══ -->
 <div class="gate" id="gate" hidden>
   <div class="gate-box">
-    <div class="seal" aria-hidden="true">歌</div>
+    <img class="seal seal-img" src="./icons/icon-192.png?v=3" alt="" aria-hidden="true" width="46" height="46">
     <h2>찬양 서재</h2>
     <p id="gateMsg">동주 님 구글 계정으로 열면 찬양 서재가 열립니다.
 곡 목록·악보·예배 콘티는 드라이브에서 바로 받아옵니다.</p>
@@ -677,12 +695,13 @@
   </aside>
 </div>
 
+<button type="button" class="toTop" id="toTop" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="./config.js?v=2"></script>
-<script src="./js/auth.js?v=2"></script>
-<script src="./js/data.js?v=2"></script>
-<script src="./js/app.js?v=2"></script>
+<script src="./config.js?v=3"></script>
+<script src="./js/auth.js?v=3"></script>
+<script src="./js/data.js?v=3"></script>
+<script src="./js/app.js?v=3"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
