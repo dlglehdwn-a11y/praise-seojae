@@ -308,6 +308,15 @@
     display:grid;place-items:center;
   }
   .zoomc button:active{background:var(--card2)}
+  .viewer.fs .vbar,.viewer.fs .vinfo,.viewer.fs .keybar,.viewer.fs .verbar,.viewer.fs .filebar,.viewer.fs .vfoot,.viewer.fs .toTop-view{display:none}
+  .viewer.fs .sheetinner{padding:0}
+  .fs-exit{
+    display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:70;
+    align-items:center;gap:4px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+    background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(6px);
+    color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .viewer.fs .fs-exit{display:flex}
   .loadmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:13px;text-align:center;padding:20px}
   .vfoot{
     flex:none;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
@@ -628,6 +637,7 @@
   <div class="vbar">
     <button class="back" id="v-back" type="button">‹ 서재</button>
     <div class="vt"><h2 id="v-title"></h2><p id="v-sub"></p></div>
+    <button class="ico" id="v-full" type="button" aria-label="전체 화면" title="전체 화면">⛶</button>
     <button class="ico" id="v-star" type="button" aria-label="즐겨찾기">☆</button>
   </div>
   <div class="vinfo"><div class="line" id="v-line"></div><div class="tags" id="v-tags"></div></div>
@@ -648,6 +658,7 @@
     <button type="button" id="v-yt" hidden>▶ 유튜브 주소</button>
     <button type="button" id="v-back-foot">← 뒤로</button>
   </div>
+  <button type="button" class="fs-exit" id="v-fs-exit" aria-label="전체 화면 닫기">✕ 원래대로</button>
   <button type="button" class="toTop toTop-view" id="viewerTop" aria-label="악보 맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 </div>
 
@@ -701,10 +712,10 @@
 <button type="button" class="toTop" id="toTop" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="./config.js?v=4"></script>
-<script src="./js/auth.js?v=4"></script>
-<script src="./js/data.js?v=4"></script>
-<script src="./js/app.js?v=4"></script>
+<script src="./config.js?v=5"></script>
+<script src="./js/auth.js?v=5"></script>
+<script src="./js/data.js?v=5"></script>
+<script src="./js/app.js?v=5"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
