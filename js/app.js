@@ -33,8 +33,29 @@
     return out;
   }
   function isFav(i){ return lsGet("fav:"+i) === "1"; }
+  // 즐겨찾기 순서: 'fav.order'에 곡 번호 배열로 저장한다.
+  // 저장된 순서가 없으면(이전 판) 기존처럼 곡 번호 오름차순, 새로 담은 곡은 뒤에 붙인다.
+  function favOrderRead(){
+    var ids = favKeys().map(Number).filter(function(n){ return !isNaN(n); });
+    var ord = null;
+    try { var raw = lsGet("fav.order"); ord = raw ? JSON.parse(raw) : null; } catch(e){ ord = null; }
+    if(!Array.isArray(ord)) ord = ids.slice().sort(function(a,b){ return a-b; });
+    var out = [], seen = {};
+    ord.forEach(function(v){ var i = Number(v); if(!isNaN(i) && isFav(i) && !seen[i]){ seen[i]=1; out.push(i); } });
+    ids.forEach(function(i){ if(!seen[i]){ seen[i]=1; out.push(i); } });
+    return out;
+  }
+  function favOrderSave(ids){ lsSet("fav.order", JSON.stringify(ids)); }
   function toggleFav(i){
-    if(isFav(i)) lsDel("fav:"+i); else lsSet("fav:"+i,"1");
+    if(isFav(i)){
+      lsDel("fav:"+i);
+      favOrderSave(favOrderRead());
+    } else {
+      var ord = favOrderRead();
+      lsSet("fav:"+i, "1");
+      if(ord.indexOf(i) < 0) ord.push(i);
+      favOrderSave(ord);
+    }
     paintCounts();
     var r = document.querySelector('.row[data-i="'+i+'"] .star');
     if(r){ r.classList.toggle("on", isFav(i)); r.textContent = isFav(i) ? "★" : "☆"; }
@@ -63,6 +84,14 @@
     a.o = ob; b.o = oa;
     lsSet("bag:"+a.i, JSON.stringify(a)); lsSet("bag:"+b.i, JSON.stringify(b));
     paintBag();
+  }
+  function writeBagOrder(ids){
+    for(var j=0;j<ids.length;j++){
+      var i = Number(ids[j]);
+      var rec; try{ rec = JSON.parse(lsGet("bag:"+i)||"{}"); }catch(e){ continue; }
+      rec.o = j+1;
+      lsSet("bag:"+i, JSON.stringify(rec));
+    }
   }
 
   /* ---------------- 공용 토스트 ---------------- */
@@ -431,14 +460,14 @@
 
   /* ---------------- 즐겨찾기 ---------------- */
   function paintFav(){
-    var ids = favKeys().map(Number).filter(function(n){ return !isNaN(n); });
+    var ids = favOrderRead();
     $("fav-count").textContent = ids.length;
+    var hint = $("fav-hint"); if(hint) hint.hidden = !ids.length;
     if(!ids.length){
       $("fav-list").innerHTML = '<div class="empty"><span class="big">☆</span>아직 담은 곡이 없습니다.<br>곡 목록에서 별을 누르면 여기에 모입니다.</div>';
       return;
     }
     var list = ids.map(function(i){ return songDetail(i); }).filter(Boolean);
-    list.sort(function(a,b){ return a.i-b.i; });
     $("fav-list").innerHTML = list.map(function(s){
       return rowHTML({ i:s.i, n:s.n, c:s.c, h:s.h, k:s.k, p:s.p, t:s.t, hc:s.hc, hs:s.hs });
     }).join("");
@@ -452,13 +481,15 @@
   function paintBag(){
     var items = bagEntries();
     $("bag-n").textContent = items.length ? items.length : "";
-    var sum = $("bag-sum"), acts = $("bag-acts");
+    var sum = $("bag-sum"), acts = $("bag-acts"), hint = $("bag-hint");
     if(!items.length){
       sum.innerHTML = "담은 곡이 없습니다. 곡을 열어 <b>콘티에 담기</b>를 누르면 차례대로 쌓입니다.";
       acts.hidden = true;
+      if(hint) hint.hidden = true;
       $("bag-list").innerHTML = '<div class="empty"><span class="big">🧺</span>콘티 바구니가 비어 있습니다.<br>서재에서 곡을 열어 담아 보세요.</div>';
       return;
     }
+    if(hint) hint.hidden = false;
     var mins = items.length * 5;
     sum.innerHTML = "<b>" + items.length + "곡</b> · 약 " + mins + "분 (곡당 5분 기준) · "
       + "차례대로 예배 흐름을 확인하세요.";
@@ -511,6 +542,272 @@
     var text = lines.join("\n");
     if(ctExecCopy(text)) ctToast("점검 문구를 복사했습니다 — 피클에게 붙여 넣어 주세요");
     else ctOpenSheet("콘티 점검 문구", text);
+  });
+
+  /* ---------------- 길게 눌러 끌어서 순서 바꾸기 (즐겨찾기 · 바구니) ----------------
+   * 터치: 340ms 정지 롱프레스 → 진동·떠오름, 손가락이 8px 이상 먼저 움직이면 일반 스크롤.
+   * 마우스: 누른 채 움직이거나(5px) 340ms 누르고 있으면 드래그 시작.
+   * 끌어 놓은 자리를 이웃 항목과 맞바꾸고, 바뀔 때마다 저장한다(opt.onChange).
+   * 드래그 직후의 클릭(악보 열기·별·삭제)은 잠가서 잘못 눌리지 않게 한다.
+   */
+  function attachReorder(list, opt){
+    if(!list) return null;
+    var itemSel = opt.item, idAttr = opt.idAttr;
+    var HOLD = 340, MOVE_CANCEL_TOUCH = 8, MOVE_START_MOUSE = 5;
+    var press = null, drag = null, raf = 0;
+    var suppressClickUntil = 0, lastTouchAt = 0;
+
+    function items(){
+      return Array.prototype.slice.call(list.children).filter(function(el){
+        return el.nodeType === 1 && el.matches && el.matches(itemSel);
+      });
+    }
+    function docOffset(el, prop){
+      var v = 0, n = el;
+      while(n){ v += n[prop] || 0; n = n.offsetParent; }
+      return v;
+    }
+    function layoutRect(el){
+      var t = docOffset(el, "offsetTop"), l = docOffset(el, "offsetLeft");
+      return { top:t, left:l, bottom:t + el.offsetHeight, right:l + el.offsetWidth };
+    }
+    function ids(){
+      return items().map(function(el){ return Number(el.getAttribute(idAttr)); })
+        .filter(function(n){ return !isNaN(n); });
+    }
+    function isControl(t){
+      return !!(t && t.closest && t.closest("button, select, input, textarea, label, a"));
+    }
+    function clearPress(){ if(press){ clearTimeout(press.timer); press = null; } }
+
+    function beginPress(item, x, y, src, touchId){
+      if(drag || press) return;
+      press = { item:item, x:x, y:y, src:src, touchId:(touchId==null?null:touchId), timer:null };
+      press.timer = setTimeout(function(){
+        var p = press; if(!p) return;
+        press = null;
+        startDrag(p.item, p.x, p.y, p.src, p.touchId);
+      }, HOLD);
+    }
+
+    function startDrag(item, x, y, src, touchId){
+      if(!item || !item.isConnected || drag) return;
+      var r = item.getBoundingClientRect();
+      drag = { item:item, src:src, touchId:(touchId==null?null:touchId),
+               grabX:x - r.left, grabY:y - r.top, lastX:x, lastY:y, changed:false };
+      item.classList.add("reordering-item");
+      list.classList.add("reordering-list");
+      document.body.classList.add("reordering-body");
+      if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
+      applyTransform();
+      startAutoScroll();
+    }
+
+    function applyTransform(){
+      if(!drag) return;
+      var el = drag.item;
+      var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var layoutTop = docOffset(el, "offsetTop") - sy;
+      var dy = (drag.lastY - drag.grabY) - layoutTop;
+      el.style.transform = "translate3d(0," + dy.toFixed(1) + "px,0) scale(1.04)";
+    }
+
+    function hitTest(x, y){
+      var sx = window.pageXOffset || document.documentElement.scrollLeft || 0;
+      var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var px = x + sx, py = y + sy;
+      var arr = items();
+      for(var i=0;i<arr.length;i++){
+        var el = arr[i];
+        if(el === drag.item) continue;
+        var r = layoutRect(el);
+        if(px >= r.left && px <= r.right && py >= r.top && py <= r.bottom) return el;
+      }
+      return null;
+    }
+
+    function swapNodes(a, b){
+      var pa = a.parentNode, pb = b.parentNode;
+      var p = document.createComment("");
+      pa.insertBefore(p, a);
+      pb.insertBefore(a, b);
+      pa.insertBefore(b, p);
+      pa.removeChild(p);
+    }
+
+    function swapWith(sib){
+      var el = drag.item, all = items();
+      if(all.indexOf(el) < 0 || all.indexOf(sib) < 0) return;
+      var first = all.indexOf(el) < all.indexOf(sib) ? el : sib;
+      var second = first === el ? sib : el;
+      var before = [];
+      all.forEach(function(n){
+        if(n === el) return;
+        var r = n.getBoundingClientRect();
+        before.push({ el:n, top:r.top, left:r.left });
+      });
+      before.forEach(function(b){
+        if(b.el.getAnimations) b.el.getAnimations().forEach(function(a){ a.cancel(); });
+      });
+      swapNodes(first, second);
+      before.forEach(function(b){
+        var r = b.el.getBoundingClientRect();
+        var dx = b.left - r.left, dy = b.top - r.top;
+        if((Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) && b.el.animate){
+          b.el.animate(
+            [{ transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)" }, { transform:"none" }],
+            { duration:150, easing:"cubic-bezier(.2,.7,.2,1)" }
+          );
+        }
+      });
+      drag.changed = true;
+      applyTransform();
+      if(opt.onChange) opt.onChange(ids());
+    }
+
+    function moveDrag(x, y){
+      if(!drag) return;
+      drag.lastX = x; drag.lastY = y;
+      applyTransform();
+      var hov = hitTest(x, y);
+      if(hov && hov !== drag.item) swapWith(hov);
+    }
+
+    function finishDrag(){
+      if(!drag) return;
+      var d = drag;
+      stopAutoScroll();
+      d.item.classList.remove("reordering-item");
+      d.item.style.transform = "";
+      list.classList.remove("reordering-list");
+      document.body.classList.remove("reordering-body");
+      drag = null;
+      suppressClickUntil = Date.now() + 400;
+      if(d.changed && opt.onEnd) opt.onEnd(ids());
+    }
+
+    function startAutoScroll(){ if(raf) return; raf = requestAnimationFrame(tickAuto); }
+    function stopAutoScroll(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+    function tickAuto(){
+      raf = 0;
+      if(!drag) return;
+      var y = drag.lastY, vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var edge = 64, sp = 0;
+      if(y < edge) sp = -Math.ceil((edge - y) / edge * 10);
+      else if(y > vh - edge) sp = Math.ceil((y - (vh - edge)) / edge * 10);
+      if(sp){
+        var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+        window.scrollBy(0, sp);
+        var sy2 = window.pageYOffset || document.documentElement.scrollTop || 0;
+        if(sy2 !== sy) moveDrag(drag.lastX, y);
+      }
+      if(drag) raf = requestAnimationFrame(tickAuto);
+    }
+
+    /* 터치 */
+    list.addEventListener("touchstart", function(e){
+      lastTouchAt = Date.now();
+      if(e.touches.length !== 1){ clearPress(); return; }
+      var t = e.target.closest ? e.target.closest(itemSel) : null;
+      if(!t || !list.contains(t) || isControl(e.target)) return;
+      var tt = e.touches[0];
+      beginPress(t, tt.clientX, tt.clientY, "touch", tt.identifier);
+    }, { passive:true });
+
+    list.addEventListener("touchmove", function(e){
+      if(drag && drag.src === "touch"){
+        if(e.cancelable) e.preventDefault();
+        var t = null, i;
+        for(i=0;i<e.touches.length;i++){
+          if(e.touches[i].identifier === drag.touchId){ t = e.touches[i]; break; }
+        }
+        if(!t && e.touches.length) t = e.touches[0];
+        if(t) moveDrag(t.clientX, t.clientY);
+        return;
+      }
+      if(press && press.src === "touch"){
+        var tt = null, j;
+        for(j=0;j<e.touches.length;j++){
+          if(e.touches[j].identifier === press.touchId){ tt = e.touches[j]; break; }
+        }
+        if(!tt) tt = e.touches[0];
+        if(!tt){ clearPress(); return; }
+        if(Math.abs(tt.clientX - press.x) > MOVE_CANCEL_TOUCH || Math.abs(tt.clientY - press.y) > MOVE_CANCEL_TOUCH) clearPress();
+      }
+    }, { passive:false });
+
+    function onTouchEnd(e){
+      if(drag && drag.src === "touch"){
+        if(e.cancelable) e.preventDefault();
+        finishDrag();
+      }
+      if(press && press.src === "touch") clearPress();
+      lastTouchAt = Date.now();
+    }
+    list.addEventListener("touchend", onTouchEnd, { passive:false });
+    list.addEventListener("touchcancel", function(){
+      if(press && press.src === "touch") clearPress();
+      if(drag && drag.src === "touch") finishDrag();
+    }, { passive:true });
+
+    /* 마우스 */
+    list.addEventListener("mousedown", function(e){
+      if(e.button !== 0) return;
+      if(Date.now() - lastTouchAt < 900) return;
+      var t = e.target.closest ? e.target.closest(itemSel) : null;
+      if(!t || !list.contains(t) || isControl(e.target)) return;
+      beginPress(t, e.clientX, e.clientY, "mouse", null);
+    });
+
+    document.addEventListener("mousemove", function(e){
+      if(drag && drag.src === "mouse"){ if(e.cancelable) e.preventDefault(); moveDrag(e.clientX, e.clientY); return; }
+      if(press && press.src === "mouse"){
+        if(Math.abs(e.clientX - press.x) > MOVE_START_MOUSE || Math.abs(e.clientY - press.y) > MOVE_START_MOUSE){
+          var p = press; clearPress();
+          startDrag(p.item, p.x, p.y, "mouse", null);
+          moveDrag(e.clientX, e.clientY);
+        }
+      }
+    });
+
+    document.addEventListener("mouseup", function(){
+      if(press && press.src === "mouse") clearPress();
+      if(drag && drag.src === "mouse") finishDrag();
+    });
+
+    list.addEventListener("contextmenu", function(e){
+      if(drag || (press && press.src === "touch")) e.preventDefault();
+    });
+
+    window.addEventListener("scroll", function(){ if(drag) applyTransform(); }, { passive:true });
+
+    list.addEventListener("click", function(e){
+      if(Date.now() < suppressClickUntil){
+        e.preventDefault();
+        e.stopPropagation();
+        if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      }
+    }, true);
+
+    return { ids: ids, active: function(){ return !!drag; } };
+  }
+
+  attachReorder($("fav-list"), {
+    item: ".row", idAttr: "data-i",
+    onChange: function(ord){ favOrderSave(ord); },
+    onEnd: function(){ toast("즐겨찾기 순서를 저장했습니다"); }
+  });
+  function renumberBagList(){
+    var els = $("bag-list").querySelectorAll(".bitem");
+    for(var j=0;j<els.length;j++){
+      var no = els[j].querySelector(".no");
+      if(no) no.textContent = String(j+1);
+    }
+  }
+  attachReorder($("bag-list"), {
+    item: ".bitem", idAttr: "data-bi",
+    onChange: function(ord){ writeBagOrder(ord); renumberBagList(); },
+    onEnd: function(){ renumberBagList(); toast("바구니 순서를 저장했습니다"); }
   });
 
   /* ---------------- 상세 보기 ---------------- */
@@ -1198,7 +1495,7 @@
   window.addEventListener("resize", updateToTop);
 
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.7";
+  window.__APP_BUILD = "2026-12-20.8";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
@@ -1244,7 +1541,8 @@
       return { tab:P.tab, q:P.q, cat:P.cat, key:P.key, pace:P.pace, theme:P.theme, total:P.total, offset:P.offset,
         loaded: !!DATA, ready: !!window.__praiseReady, view:!$("viewer").hidden, cur: CUR ? CUR.i : null,
         curKey: CURSC ? CURSC.k : null, curSc: CURSC ? CURSC.id : null, conti: !!CONTI,
-        ctSeg:CT.seg, ctSun:CT.sun, favorites:favKeys().length, bag:bagEntries().length };
+        ctSeg:CT.seg, ctSun:CT.sun, favorites:favKeys().length, bag:bagEntries().length,
+        favOrder:favOrderRead(), bagOrder:bagEntries().map(function(x){ return x.i; }) };
     },
     query: querySongs,
     song: songDetail,
