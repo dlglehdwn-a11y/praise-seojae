@@ -404,8 +404,12 @@
   $("more").addEventListener("click", function(){ fetchList(true); });
 
   /* ---------------- 탭 ---------------- */
-  function setTab(t){
+  function setTab(t, fromPop){
+    var prev = P.tab;
     P.tab = t;
+    if(!fromPop && prev !== t){
+      try { history.pushState({tab: t}, "", "#tab=" + t); } catch(e){}
+    }
     $("tab-shelf").classList.toggle("on", t==="shelf");
     $("tab-fav").classList.toggle("on", t==="fav");
     $("tab-bag").classList.toggle("on", t==="bag");
@@ -522,7 +526,7 @@
   function paintViewer(s, preferKey){
     CUR = s;
     if($("viewer").hidden && (!history.state || !history.state.viewer)){
-      try { history.pushState({viewer: true}, ""); } catch(e){}
+      try { history.pushState({tab: P.tab, viewer: true, i: s.i}, "", "#song=" + s.i); } catch(e){}
     }
     $("viewer").hidden = false;
     document.body.style.overflow = "hidden";
@@ -676,20 +680,28 @@
     clearTimeout(zoomTimer);
     var z = $("v-zoom"); if(z) z.classList.remove("show");
   }
-  function setFull(on){
+  function setFull(on, fromPop){
     var vw = $("viewer"); if(!vw) return;
     var next = !!on;
+    if(!next && !fromPop && history.state && history.state.fs){
+      try { history.back(); return; } catch(e){}
+    }
     vw.classList.toggle("fs", next);
-    if(next) showZoom(2800);
+    if(next){
+      if(!fromPop && (!history.state || !history.state.fs)){
+        try { history.pushState({tab: P.tab, viewer: true, fs: true, i: CUR ? CUR.i : ""}, "", "#fs=" + (CUR ? CUR.i : "")); } catch(e){}
+      }
+      showZoom(2800);
+    }
     setTimeout(function(){ if(!$("viewer").hidden) applyZoom(); }, 40);
   }
-  if($("v-full")) $("v-full").addEventListener("click", function(){ setFull(!$("viewer").classList.contains("fs")); });
-  if($("v-fs-exit")) $("v-fs-exit").addEventListener("click", function(e){ e.stopPropagation(); setFull(false); });
+  if($("v-full")) $("v-full").addEventListener("click", function(){ setFull(!$("viewer").classList.contains("fs"), false); });
+  if($("v-fs-exit")) $("v-fs-exit").addEventListener("click", function(e){ e.stopPropagation(); setFull(false, false); });
   $("v-sheet").addEventListener("click", function(e){
     if(e.target.closest("#v-zoom") || e.target.closest("#v-fs-exit")) return;
     clearTimeout(tapTimer);
     tapTimer = setTimeout(function(){
-      if(!$("viewer").hidden) setFull(!$("viewer").classList.contains("fs"));
+      if(!$("viewer").hidden) setFull(!$("viewer").classList.contains("fs"), false);
     }, 250);
   });
   $("z-in").addEventListener("click", function(){ ZOOM = Math.min(5, ZOOM * 1.35); applyZoom(); showZoom(3500); });
@@ -704,10 +716,14 @@
   });
   function closeViewer(fromPop){
     if(!$("viewer").hidden && !fromPop && history.state && history.state.viewer){
-      try { history.back(); return; } catch(e){}
+      try {
+        if(history.state.fs) history.go(-2);
+        else history.back();
+        return;
+      } catch(e){}
     }
     clearTimeout(tapTimer);
-    setFull(false);
+    setFull(false, true);
     $("viewer").hidden = true;
     hideZoom();
     document.body.style.overflow = "";
@@ -717,8 +733,22 @@
   }
   $("v-back").addEventListener("click", function(){ closeViewer(false); });
   $("v-back-foot").addEventListener("click", function(){ closeViewer(false); });
-  window.addEventListener("popstate", function(){
-    if(!$("viewer").hidden) closeViewer(true);
+  try {
+    if(!history.state || !history.state.tab){
+      history.replaceState({tab: P.tab || "shelf"}, "", "#tab=" + (P.tab || "shelf"));
+    }
+  } catch(e){}
+  window.addEventListener("popstate", function(e){
+    var st = e && e.state ? e.state : {};
+    var vw = $("viewer");
+    if(vw && !vw.hidden){
+      if(!st.viewer){ closeViewer(true); }
+      else if(vw.classList.contains("fs") && !st.fs){ setFull(false, true); return; }
+      else if(!vw.classList.contains("fs") && st.fs){ setFull(true, true); return; }
+      else return;
+    }
+    if(st.tab && st.tab !== P.tab) setTab(st.tab, true);
+    else if(!st.tab && P.tab !== "shelf") setTab("shelf", true);
   });
 
   /* 확대: 두 손가락 / 두 번 누르기 */
@@ -1168,7 +1198,7 @@
   window.addEventListener("resize", updateToTop);
 
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.6";
+  window.__APP_BUILD = "2026-12-20.7";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
