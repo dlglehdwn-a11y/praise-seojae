@@ -680,33 +680,11 @@
     var vw = $("viewer"); if(!vw) return;
     var next = !!on;
     vw.classList.toggle("fs", next);
-    if(next){
-      try {
-        if(!document.fullscreenElement && vw.requestFullscreen){
-          var p = vw.requestFullscreen();
-          if(p && p.catch) p.catch(function(){});
-        }
-      } catch(err){}
-      showZoom(2800);
-    } else {
-      try {
-        if(document.fullscreenElement && document.exitFullscreen){
-          var p2 = document.exitFullscreen();
-          if(p2 && p2.catch) p2.catch(function(){});
-        }
-      } catch(err){}
-    }
+    if(next) showZoom(2800);
     setTimeout(function(){ if(!$("viewer").hidden) applyZoom(); }, 40);
   }
   if($("v-full")) $("v-full").addEventListener("click", function(){ setFull(!$("viewer").classList.contains("fs")); });
   if($("v-fs-exit")) $("v-fs-exit").addEventListener("click", function(e){ e.stopPropagation(); setFull(false); });
-  document.addEventListener("fullscreenchange", function(){
-    var vw = $("viewer");
-    if(vw && !document.fullscreenElement && vw.classList.contains("fs")){
-      vw.classList.remove("fs");
-      if(!vw.hidden) applyZoom();
-    }
-  });
   $("v-sheet").addEventListener("click", function(e){
     if(e.target.closest("#v-zoom") || e.target.closest("#v-fs-exit")) return;
     clearTimeout(tapTimer);
@@ -1190,7 +1168,7 @@
   window.addEventListener("resize", updateToTop);
 
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.5";
+  window.__APP_BUILD = "2026-12-20.6";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
