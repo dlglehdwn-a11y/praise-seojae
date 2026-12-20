@@ -6,7 +6,7 @@
  *
  * 판을 올릴 때는 반드시 VERSION과 index.html의 ?v= 번호를 함께 올린다.
  */
-const VERSION = 'praise-v5';
+const VERSION = 'praise-v6';
 const SHELL = [
   './',
   './index.html',

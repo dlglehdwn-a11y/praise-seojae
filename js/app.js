@@ -1190,7 +1190,7 @@
   window.addEventListener("resize", updateToTop);
 
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.4";
+  window.__APP_BUILD = "2026-12-20.5";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
