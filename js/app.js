@@ -399,7 +399,7 @@
 
   /* ---------------- 필터 조작 ---------------- */
   document.addEventListener("click", function(e){
-    var t = e.target.closest ? e.target.closest("[data-cat],[data-key],[data-pace],[data-theme],[data-star]") : null;
+    var t = e.target.closest ? e.target.closest(".chips [data-cat],.chips [data-key],.chips [data-pace],.chips [data-theme],[data-star]") : null;
     if(!t) return;
     if(t.hasAttribute("data-star")){
       e.stopPropagation(); toggleFav(Number(t.getAttribute("data-star")));
@@ -1495,7 +1495,7 @@
   window.addEventListener("resize", updateToTop);
 
   /* ---------------- 시작 ---------------- */
-  window.__APP_BUILD = "2026-12-20.8";
+  window.__APP_BUILD = "2026-12-20.9";
 
   function bootApp(){
     paintMeta(); paintCounts(); buildFilters(); setTab("shelf");
