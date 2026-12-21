@@ -127,10 +127,24 @@ function demo(){
  S.deptId=Object.keys(S.data.departments)[0]||null;S.myDeptId=S.deptId;enter();
 }
 function mode(m){S.mode=m;$('joinBox').classList.toggle('hide',m!=='join');$('churchBox').classList.toggle('hide',m!=='create');$('authTitle').textContent={login:'로그인',join:'초대 코드로 가입',create:'새 교회 만들기'}[m]}
+function authErrText(e){
+ const map={'auth/invalid-email':'이메일 형식이 맞지 않습니다.','auth/wrong-password':'비밀번호가 맞지 않습니다.','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않습니다.','auth/user-not-found':'등록되지 않은 이메일입니다. 처음이면 새 교회 만들기를 눌러 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/email-already-in-use':'이미 가입된 이메일입니다. 비밀번호가 맞으면 그대로 이어서 진행합니다.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+ if(e&&e.code&&map[e.code])return map[e.code];
+ if(e&&(e.code==='PERMISSION_DENIED'||/permission/i.test(e.message||'')))return '접근 권한이 없습니다. 부서 초대 링크로 가입했는지 확인하세요. ('+(e.message||e.code)+')';
+ return (e&&e.message)||String(e);
+}
+function noChurchGuide(email){
+ mode('create');
+ if(email&&!$('email').value)$('email').value=email;
+ $('authMsg').textContent='계정은 있지만 연결된 교회가 없습니다. 처음 시작하는 분은 교회 이름과 첫 부서를 적고 시작하기를 눌러 주세요. 초대받으신 분은 아래 초대 코드로 가입을 눌러 주세요.';
+}
 function wsRef(){return S.db.ref('churchApp/workspaces/'+S.ws)}
 function listen(ref,cb){ref.on('value',cb);S.listeners.push(ref)}
 function clearListeners(){S.listeners.forEach(r=>r.off());S.listeners=[]}
 async function subscribe(){
+ try{return await subscribeInner()}catch(e){console.error('subscribe failed',e);throw e}
+}
+async function subscribeInner(){
  clearListeners();
  const ref=wsRef();
  const metaSnap=await ref.child('meta').once('value');
@@ -251,7 +265,7 @@ async function doAuth(){
   if(S.mode==='login')cred=await S.auth.signInWithEmailAndPassword(email,pw);
   else{
    try{cred=await S.auth.createUserWithEmailAndPassword(email,pw)}
-   catch(e){if(S.mode==='join'&&e.code==='auth/email-already-in-use')cred=await S.auth.signInWithEmailAndPassword(email,pw);else throw e}
+   catch(e){if(e.code==='auth/email-already-in-use')cred=await S.auth.signInWithEmailAndPassword(email,pw);else throw e}
   }
   S.user={uid:cred.user.uid,name:name||email,email};
   if(S.mode==='create'){
@@ -281,14 +295,14 @@ async function doAuth(){
    S.role='member';S.perms=perms;
   }else{
    const snap=await S.db.ref('churchApp/userWs/'+S.user.uid).once('value');
-   if(!snap.val())throw new Error('연결된 교회가 없습니다. 부서 초대 링크로 가입하세요.');
+   if(!snap.val()){const err=new Error('연결된 교회가 없습니다.');err.noChurch=true;throw err}
    S.ws=snap.val();
   }
   await S.db.ref('churchApp/userWs/'+S.user.uid).set(S.ws);
   localStorage.setItem('cm-ws',S.ws);
   await subscribe();
   enter();
- }catch(e){$('authMsg').textContent=(e.code==='PERMISSION_DENIED'||/permission/i.test(e.message||''))?'접근 권한이 없습니다. 부서 초대 링크로 가입했는지 확인하세요.':e.message}
+ }catch(e){console.error('auth failed',e);if(e.noChurch)noChurchGuide(email);else $('authMsg').textContent=authErrText(e)}
 }
 function enter(){$('setup').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');$('headBtns').classList.remove('hide');render()}
 function logout(){clearListeners();if(S.auth)S.auth.signOut();localStorage.removeItem('cm-ws');location.reload()}
@@ -1052,9 +1066,20 @@ async function copyInvite(){
  $('auth').classList.remove('hide');
  if(h.get('join')){mode('join');$('invite').value=h.get('join')}
  S.auth.onAuthStateChanged(async u=>{
-  if(u&&localStorage.getItem('cm-ws')&&!S.ws&&!h.get('join')){
-   S.user={uid:u.uid,name:u.email,email:u.email};S.ws=localStorage.getItem('cm-ws');
-   try{await subscribe();enter()}catch(e){localStorage.removeItem('cm-ws');S.ws=null;$('authMsg').textContent='연결된 교회에 접근할 수 없습니다. 부서 초대 링크로 가입하세요.'}
+  if(u&&!S.ws&&!h.get('join')){
+   S.user={uid:u.uid,name:u.email,email:u.email};
+   try{
+    S.ws=localStorage.getItem('cm-ws');
+    if(!S.ws){const snap=await S.db.ref('churchApp/userWs/'+u.uid).once('value');S.ws=snap.val()}
+    if(!S.ws){noChurchGuide(u.email);return}
+    localStorage.setItem('cm-ws',S.ws);
+    await subscribe();enter();
+   }catch(e){
+    console.error('auto login failed',e);
+    localStorage.removeItem('cm-ws');S.ws=null;
+    mode('create');if(u.email)$('email').value=u.email;
+    $('authMsg').textContent='연결된 교회에 접근할 수 없습니다. 원인: '+authErrText(e)+' 처음 시작하는 분은 교회 이름과 첫 부서를 적고 시작하기를, 초대받으신 분은 초대 코드로 가입을 눌러 주세요.';
+   }
   }
  });
 })();
