@@ -64,6 +64,7 @@ label{font-size:14px;color:#475569}
 .micbtn{background:#e8eef7;color:#1c2733;padding:12px 14px;font-size:18px;line-height:1;white-space:nowrap}
 .micbtn.on{background:#dc2626;color:#fff;animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #dc262655}50%{transform:scale(1.08);box-shadow:0 0 0 8px #dc262600}}
+@media print{header,nav,.headbtns{display:none!important}body{padding:0;background:#fff}main{max-width:none}.card{box-shadow:none;border:1px solid #ddd}button{display:none!important}}
 </style></head><body>
 <header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
@@ -608,7 +609,7 @@ const MEMBER_STATUS=['활동','새신자','휴면','전출'];
 const EXPENSE_CATS=['사례비','예배·행사','교육','선교·구제','시설·관리','사무·행정','식사·교제','기타'];
 const VISIT_TYPES=['가정','병원','전화','교회상담','사업장'];
 const SERVICES=['주일예배','주일오후예배','수요예배','금요기도회','새벽예배','유초등부','중고등부','청년부'];
-S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);
+S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);S.monthlyMonth=today().slice(0,7);
 S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
 S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
 S.edit=null;S.qa=[];S.qaText='';
@@ -1242,6 +1243,117 @@ function askSubmit(text){stopMic();
  const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
 }
 
+function monthLabel(m){const p=String(m||'').split('-');return p.length===2?p[0]+'년 '+Number(p[1])+'월':m}
+function monthStats(m){
+ const mems=list('members');
+ const kids=mems.filter(x=>isChildMember(x[1]));
+ const teachers=mems.filter(x=>isTeacherMember(x[1]));
+ const officers=mems.filter(x=>isOfficerMember(x[1]));
+ const targetIds=new Set((isClassDept()?kids:mems).map(x=>x[0]));
+ const recMap={};
+ Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+  const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+  if(!date.startsWith(m))return;
+  if(isClassDept()&&service!=='주일예배'&&service!=='유초등부')return;
+  const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
+  Object.keys(rec||{}).forEach(id=>{if(targetIds.has(id))recMap[k].ids[id]=1});
+ });
+ const sessions=Object.values(recMap).sort((a,b)=>a.date.localeCompare(b.date));
+ const attTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).length,0);
+ const attAvg=sessions.length?attTotal/sessions.length:0;
+ const denom=targetIds.size;
+ const attRate=denom&&sessions.length?attAvg/denom*100:0;
+ const classAtt={};
+ deptClassNames().forEach(g=>classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0});
+ kids.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].kids++});
+ teachers.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].teachers++});
+ sessions.forEach(r=>Object.keys(r.ids).forEach(id=>{const mem=D().members[id];const g=classNameOf(mem)||'(반 없음)';if(classAtt[g])classAtt[g].total++}));
+ Object.values(classAtt).forEach(v=>{v.avg=sessions.length?v.total/sessions.length:0;v.rate=v.kids&&sessions.length?v.avg/v.kids*100:0});
+ const income=sumMonth('offerings',m),expense=sumMonth('expenses',m);
+ const incomeTypes={};INCOME_TYPES.forEach(t=>incomeTypes[t]=sumIncomeType(t,m));
+ const offeringTypes={};OFFERING_TYPES.forEach(t=>offeringTypes[t]=sumOfferingType(t,m));
+ const expenseCats={};EXPENSE_CATS.forEach(c=>expenseCats[c]=sumExpenseCat(c,m));
+ const talentRows=Object.values(D().talentLedger||{}).filter(o=>(o.date||'').startsWith(m));
+ const talentPlus=talentRows.filter(o=>Number(o.amount)>0).reduce((a,o)=>a+Number(o.amount),0);
+ const talentMinus=Math.abs(talentRows.filter(o=>Number(o.amount)<0).reduce((a,o)=>a+Number(o.amount),0));
+ const bals=talentBalances();
+ const talentBalance=bals.reduce((a,b)=>a+b.balance,0);
+ const visits=list('visits').filter(x=>(x[1].date||'').startsWith(m)).length;
+ const prayersNew=allPrayers().filter(x=>(x.o.date||'').startsWith(m)).length;
+ const prayersAnswered=allPrayers().filter(x=>(x.o.answeredAt||'').startsWith(m)).length;
+ const praying=allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length;
+ const registered=mems.filter(x=>String(x[1].regDate||x[1].date||'').startsWith(m));
+ const newKids=registered.filter(x=>isChildMember(x[1]));
+ const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===m.slice(5,7));
+ return {month:m,members:mems.length,kids:kids.length,teachers:teachers.length,officers:officers.length,
+  sessions:sessions.length,attTotal,attAvg,attRate,classAtt,income,expense,diff:income-expense,
+  incomeTypes,offeringTypes,expenseCats,talentPlus,talentMinus,talentNet:talentPlus-talentMinus,
+  talentBalance,talentAvg:bals.length?talentBalance/bals.length:0,visits,prayersNew,prayersAnswered,praying,
+  registered:registered.length,newKids:newKids.length,birthdays:birthdays.length};
+}
+function deltaText(cur,prev,unit,digits){
+ const d=Number(cur||0)-Number(prev||0);
+ const fmt=v=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0});
+ if(Math.abs(d)<0.05)return '변화 없음';
+ return (d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+(unit||'');
+}
+function monthlyReportText(m){
+ const cur=monthStats(m),prev=monthStats(shiftMonth(m,-1));
+ const lines=[];
+ lines.push('['+deptName(S.deptId)+' 월례회 자료] '+monthLabel(m));
+ lines.push('지난달('+monthLabel(prev.month)+')과 이번달('+monthLabel(cur.month)+') 비교');
+ lines.push('');
+ if(can('members')){
+  lines.push('■ 인원');
+  lines.push('아이 '+prev.kids+'명 → '+cur.kids+'명 ('+deltaText(cur.kids,prev.kids,'명')+')');
+  lines.push('교사 '+prev.teachers+'명 → '+cur.teachers+'명');
+  lines.push('새로 등록한 아이 '+cur.newKids+'명');
+ }
+ if(can('attendance')){
+  lines.push('');
+  lines.push('■ 출석 보고');
+  lines.push('주일 출석 '+prev.sessions+'회 평균 '+prev.attAvg.toFixed(1)+'명('+prev.attRate.toFixed(1)+'%) → '+cur.sessions+'회 평균 '+cur.attAvg.toFixed(1)+'명('+cur.attRate.toFixed(1)+'%)');
+  Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).forEach(([g,v])=>{
+   const pv=prev.classAtt[g]||{avg:0,rate:0};
+   lines.push(classIcon(g)+' '+g+': 아이 '+v.kids+'명, 교사 '+v.teachers+'명, 평균 출석 '+pv.avg.toFixed(1)+'명 → '+v.avg.toFixed(1)+'명('+v.rate.toFixed(1)+'%)');
+  });
+ }
+ if(can('financeView')){
+  lines.push('');
+  lines.push('■ 재정보고');
+  lines.push('수입 '+won(prev.income)+' → '+won(cur.income)+' ('+deltaText(cur.income,prev.income,'원')+')');
+  lines.push('지출 '+won(prev.expense)+' → '+won(cur.expense)+' ('+deltaText(cur.expense,prev.expense,'원')+')');
+  lines.push('차액 '+won(prev.diff)+' → '+won(cur.diff)+' ('+deltaText(cur.diff,prev.diff,'원')+')');
+  lines.push('수입 구분: '+INCOME_TYPES.map(t=>t+' '+won(cur.incomeTypes[t])).join(', '));
+  lines.push('지출 분류: '+EXPENSE_CATS.filter(c=>cur.expenseCats[c]).map(c=>c+' '+won(cur.expenseCats[c])).join(', '));
+ }
+ if(can('talent')&&talentEnabled()){
+  lines.push('');
+  lines.push('■ 달란트');
+  lines.push('적립 '+cur.talentPlus.toLocaleString()+', 사용 '+cur.talentMinus.toLocaleString()+', 현재 잔액 합계 '+cur.talentBalance.toLocaleString()+' (아이 평균 '+cur.talentAvg.toFixed(1)+')');
+ }
+ if(can('visits')||can('ministry')){
+  lines.push('');
+  lines.push('■ 심방·기도');
+  if(can('visits'))lines.push('심방 '+prev.visits+'건 → '+cur.visits+'건');
+  if(can('ministry')||canPrivatePrayer())lines.push('새 기도제목 '+cur.prayersNew+'건, 응답 '+cur.prayersAnswered+'건, 기도 중 '+cur.praying+'건');
+ }
+ return lines.join('\n');
+}
+async function copyMonthlyReport(){
+ const text=monthlyReportText(S.monthlyMonth||today().slice(0,7));
+ try{await navigator.clipboard.writeText(text);alert('월례회 자료를 복사했습니다.')}
+ catch(e){
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');alert('월례회 자료를 복사했습니다.')}catch(e2){alert('복사에 실패했습니다. 아래 자료를 직접 복사해 주세요.')}
+  ta.remove();
+ }
+}
+function downloadMonthlyReport(){
+ const m=S.monthlyMonth||today().slice(0,7);
+ const blob=new Blob(['\ufeff'+monthlyReportText(m)],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='월례회자료-'+deptName(S.deptId)+'-'+m+'.txt';a.click();
+}
 function render(){
  $('who').textContent=S.user?(S.user.name+(isAdmin()?' (관리자)':S.officerRole?' ('+S.officerRole+(S.className?' · '+S.className:'')+')':'')):'';
  $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
@@ -1288,7 +1400,7 @@ function render(){
  if(can('visits')||can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('financeView')||can('members')||can('ministry')||can('visits')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
- const subTabs=['settings','excel','import','groups','report','talent','kids','ask','allmembers'];
+ const subTabs=['settings','excel','import','groups','report','monthly','talent','kids','ask','allmembers'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
@@ -1313,13 +1425,14 @@ function render(){
   if(can('ministry')||canPrivatePrayer())menu.push(['🙏','기도제목',"go('care',{careTab:'prayers'})"]);
   if(can('attendance'))menu.push(['✅','출석체크',"go('att')"]);
   if(can('financeView')||can('members'))menu.push(['📊','리포트',"go('report')"]);
+  if(can('members')||can('financeView')||can('attendance'))menu.push(['🗂️','월례회 자료',"go('monthly')"]);
   if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
   if(can('members'))menu.push(['➕','교인등록',"go('members')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
   if(talentEnabled()&&can('members'))menu.push(['🧒','아이들 한눈에',"S.kidId='';go('kids')"]);
   if(talentEnabled()&&can('talent'))menu.push(['🪙','달란트통장',"go('talent')"]);
   if(isAdmin())menu.push(['⛪','전교인',"go('allmembers')"]);
   menu.push(['💬','질문하기',"go('ask')"]);
-  const menuOrder={'아이들 한눈에':0,'출석체크':1,'달란트통장':2,'심방기록':3,'수입입력':4,'재정 보기':4,'지출입력':5,'교인관리':6,'리포트':7,'기도제목':8,'질문하기':9,'교인등록':10,'엑셀가져오기':11,'새신자':12,'모임·구역':13,'Excel공유':14,'전교인':15};
+  const menuOrder={'아이들 한눈에':0,'출석체크':1,'달란트통장':2,'심방기록':3,'수입입력':4,'재정 보기':4,'지출입력':5,'교인관리':6,'리포트':7,'월례회 자료':8,'기도제목':9,'질문하기':10,'교인등록':11,'엑셀가져오기':12,'새신자':13,'모임·구역':14,'Excel공유':15,'전교인':16};
   menu.sort((a,b)=>(menuOrder[a[1]]??99)-(menuOrder[b[1]]??99));
   const dashUrl=S.deptId?dashboardUrlForDept(S.deptId):'';
   const acts=[];
@@ -1506,6 +1619,58 @@ function render(){
   <div class="attgrid">${shown.map(x=>`<button class="${S.attDraft[x[0]]?'on':''}" onclick="attToggle('${x[0]}')">${esc(x[1].name)}${S.attDraft[x[0]]?' ✓':''}<br><small>${isClassDept()?(x[1].group?classIcon(x[1].group)+' '+esc(x[1].group)+' · ':'')+memberKind(x[1]):esc(x[1].group||'')}</small></button>`).join('')}||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>
   <button class="sub" onclick="attAll(true)">전체 선택</button> <button class="sub" onclick="attAll(false)">전체 해제</button> <button onclick="attSave()">출석 저장</button>`
   :'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}</div>`;
+ }
+ if(S.tab==='monthly'){
+  if(!can('members')&&!can('financeView')&&!can('attendance')){v.innerHTML='<div class="card warn">월례회 자료를 볼 권한이 없습니다.</div>';return}
+  const m=S.monthlyMonth||today().slice(0,7);
+  const cur=monthStats(m),prev=monthStats(shiftMonth(m,-1));
+  const row=(label,p,c,unit,digits)=>`<div class="row"><span>${label}</span><span style="text-align:right"><small>${monthLabel(prev.month)}</small> <b>${Number(p||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0})}${unit||''}</b> → <small>${monthLabel(cur.month)}</small> <b style="color:#1d4ed8">${Number(c||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0})}${unit||''}</b><br><small>${deltaText(c,p,unit,digits)}</small></span></div>`;
+  const wonRow=(label,p,c)=>`<div class="row"><span>${label}</span><span style="text-align:right"><small>${monthLabel(prev.month)}</small> <b>${won(p)}</b> → <small>${monthLabel(cur.month)}</small> <b style="color:#1d4ed8">${won(c)}</b><br><small>${deltaText(c,p,'원')}</small></span></div>`;
+  const maxAtt=Math.max(1,prev.attAvg,cur.attAvg);
+  const maxFin=Math.max(1,prev.income,cur.income,prev.expense,cur.expense);
+  v.innerHTML=dashboardBannerHtml()+`<div class="card"><div class="classhead"><div><h3>🗂️ ${esc(deptName(S.deptId))} 월례회 자료</h3><small>지난달 통계와 이번달 통계를 한눈에 비교합니다. 출석 보고와 재정보고를 먼저 보여줍니다.</small></div>
+  <span><button class="sub" onclick="copyMonthlyReport()">자료 복사</button> <button class="sub" onclick="downloadMonthlyReport()">파일 받기</button> <button onclick="window.print()">인쇄</button></span></div>
+  <div class="monthnav"><button class="sub" onclick="S.monthlyMonth=shiftMonth(S.monthlyMonth||'${m}',-1);render()">◀ 이전 달</button><input type="month" value="${m}" onchange="S.monthlyMonth=this.value;render()"><button class="sub" onclick="S.monthlyMonth=shiftMonth(S.monthlyMonth||'${m}',1);render()">다음 달 ▶</button></div>
+  <div class="grid" style="margin-top:12px">
+  ${can('attendance')?`<div class="stat"><span>이번달 평균 출석</span><b>${cur.attAvg.toFixed(1)}명</b><small>${cur.sessions}회 · 출석률 ${cur.attRate.toFixed(1)}% · 지난달 ${prev.attAvg.toFixed(1)}명</small></div>`:''}
+  ${can('financeView')?`<div class="stat"><span>이번달 수입</span><b>${won(cur.income)}</b><small>지난달 ${won(prev.income)} · ${deltaText(cur.income,prev.income,'원')}</small></div>
+  <div class="stat"><span>이번달 지출</span><b>${won(cur.expense)}</b><small>지난달 ${won(prev.expense)} · ${deltaText(cur.expense,prev.expense,'원')}</small></div>
+  <div class="stat"><span>이번달 차액</span><b>${won(cur.diff)}</b><small>지난달 ${won(prev.diff)} · ${deltaText(cur.diff,prev.diff,'원')}</small></div>`:''}
+  ${can('members')?`<div class="stat"><span>아이 / 교사</span><b>${cur.kids}명 / ${cur.teachers}명</b><small>새로 등록한 아이 ${cur.newKids}명</small></div>`:''}
+  </div></div>
+  ${can('attendance')?`<div class="card"><h3>✅ 출석 보고</h3>
+  <div class="hbar"><span>${monthLabel(prev.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(prev.attAvg/maxAtt*100)}%"></div></div><b>${prev.attAvg.toFixed(1)}명</b></div>
+  <div class="hbar"><span>${monthLabel(cur.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(cur.attAvg/maxAtt*100)}%;background:#16a34a"></div></div><b>${cur.attAvg.toFixed(1)}명</b></div>
+  ${row('주일 출석 횟수',prev.sessions,cur.sessions,'회')}
+  ${row('평균 출석 인원',prev.attAvg,cur.attAvg,'명',1)}
+  ${row('출석률',prev.attRate,cur.attRate,'%',1)}
+  <h4>반별 출석</h4>
+  ${Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).map(([g,val])=>{const pv=prev.classAtt[g]||{avg:0,rate:0};return `<div class="row"><span><b>${classIcon(g)} ${esc(g)}</b><br><small>아이 ${val.kids}명 · 교사 ${val.teachers}명</small></span><span style="text-align:right">평균 ${pv.avg.toFixed(1)}명 → <b>${val.avg.toFixed(1)}명</b><br><small>출석률 ${val.rate.toFixed(1)}% · ${deltaText(val.avg,pv.avg,'명',1)}</small></span></div>`}).join('')||'<p>반 자료가 없습니다.</p>'}
+  </div>`:''}
+  ${can('financeView')?`<div class="card"><h3>💰 재정보고</h3>
+  <div class="hbar"><span>지난달 수입</span><div class="track"><div class="fill" style="width:${Math.round(prev.income/maxFin*100)}%"></div></div><b>${won(prev.income)}</b></div>
+  <div class="hbar"><span>이번달 수입</span><div class="track"><div class="fill" style="width:${Math.round(cur.income/maxFin*100)}%;background:#16a34a"></div></div><b>${won(cur.income)}</b></div>
+  <div class="hbar"><span>지난달 지출</span><div class="track"><div class="fill" style="width:${Math.round(prev.expense/maxFin*100)}%;background:#f59e0b"></div></div><b>${won(prev.expense)}</b></div>
+  <div class="hbar"><span>이번달 지출</span><div class="track"><div class="fill" style="width:${Math.round(cur.expense/maxFin*100)}%;background:#dc2626"></div></div><b>${won(cur.expense)}</b></div>
+  ${wonRow('수입',prev.income,cur.income)}
+  ${wonRow('지출',prev.expense,cur.expense)}
+  ${wonRow('차액',prev.diff,cur.diff)}
+  <h4>이번달 수입 구분</h4>
+  ${INCOME_TYPES.map(t=>wonRow(t,prev.incomeTypes[t],cur.incomeTypes[t])).join('')}
+  <h4>이번달 헌금 종류</h4>
+  ${OFFERING_TYPES.map(t=>wonRow(t,prev.offeringTypes[t],cur.offeringTypes[t])).join('')}
+  <h4>이번달 지출 분류</h4>
+  ${EXPENSE_CATS.map(c=>wonRow(c,prev.expenseCats[c],cur.expenseCats[c])).join('')}
+  ${!can('finance')?'<div class="warn">재정 보기 전용입니다. 입력·수정·삭제는 회계와 관리자만 합니다.</div>':''}
+  </div>`:''}
+  <div class="card"><h3>📌 그 밖의 통계</h3>
+  ${can('members')?row('전체 교인',prev.members,cur.members,'명')+row('아이',prev.kids,cur.kids,'명')+row('교사',prev.teachers,cur.teachers,'명')+row('새로 등록한 아이',prev.newKids,cur.newKids,'명')+row('생일인 사람',prev.birthdays,cur.birthdays,'명'):''}
+  ${can('talent')&&talentEnabled()?row('달란트 적립',prev.talentPlus,cur.talentPlus,'')+row('달란트 사용',prev.talentMinus,cur.talentMinus,'')+row('달란트 잔액 합계',prev.talentBalance,cur.talentBalance,''):''}
+  ${can('visits')?row('심방',prev.visits,cur.visits,'건'):''}
+  ${(can('ministry')||canPrivatePrayer())?row('새 기도제목',prev.prayersNew,cur.prayersNew,'건')+row('기도 응답',prev.prayersAnswered,cur.prayersAnswered,'건')+row('기도 중',prev.praying,cur.praying,'건'):''}
+  </div>
+  <div class="card"><h3>복사해서 쓰는 월례회 자료</h3><textarea rows="14" readonly>${esc(monthlyReportText(m))}</textarea>
+  <p><button onclick="copyMonthlyReport()">자료 복사</button> <button class="sub" onclick="downloadMonthlyReport()">파일 받기</button></p></div>`;
  }
  if(S.tab==='report'){
   const m=S.reportMonth;
