@@ -1,53 +1,112 @@
 {
-    "rules": {
-        "churchApp": {
-            "inviteCodes": {
-                "$code": {
-                    ".read": "auth != null",
-                    ".write": "auth != null && ((data.exists() && root.child('churchApp/workspaces').child(data.val()).child('meta/admin').val() === auth.uid) || (!data.exists() && newData.exists() && root.child('churchApp/workspaces').child(newData.val()).child('meta/admin').val() === auth.uid))"
-                }
-            },
-            "userWs": {
-                "$uid": {
-                    ".read": "auth != null && auth.uid === $uid",
-                    ".write": "auth != null && auth.uid === $uid"
-                }
-            },
-            "workspaces": {
-                "$ws": {
-                    ".read": "auth != null && (data.child('meta/admin').val() === auth.uid || data.child('authMembers').child(auth.uid).exists())",
-                    ".write": "auth != null && !data.exists() && newData.child('meta/admin').val() === auth.uid && newData.child('authMembers').child(auth.uid).child('role').val() === 'admin'",
-                    "attendance": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    },
-                    "authMembers": {
-                        "$uid": {
-                            ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || (auth.uid === $uid && newData.exists() && newData.child('role').val() === 'member' && root.child('churchApp/workspaces').child($ws).child('meta/invite').exists() && newData.child('invite').val() === root.child('churchApp/workspaces').child($ws).child('meta/invite').val()))"
-                        }
-                    },
-                    "departments": {
-                        ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
-                    },
-                    "expenses": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    },
-                    "members": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    },
-                    "meta": {
-                        ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
-                    },
-                    "offerings": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    },
-                    "prayers": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    },
-                    "visits": {
-                        ".write": "auth != null && (root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())"
-                    }
-                }
-            }
+  "rules": {
+    "churchApp": {
+      "inviteCodes": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((data.exists() && root.child('churchApp/workspaces').child(data.child('ws').val()).child('meta/admin').val() === auth.uid) || (!data.exists() && newData.exists() && root.child('churchApp/workspaces').child(newData.child('ws').val()).child('meta/admin').val() === auth.uid))"
         }
+      },
+      "userWs": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "workspaces": {
+        "$ws": {
+          ".write": "auth != null && !data.exists() && newData.child('meta/admin').val() === auth.uid && newData.child('authMembers').child(auth.uid).child('role').val() === 'admin'",
+          "meta": {
+            ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).exists())",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "authMembers": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            "$uid": {
+              ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && auth.uid === $uid)",
+              ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && auth.uid === $uid && newData.exists() && newData.child('role').val() === 'member' && root.child('churchApp/workspaces').child($ws).child('deptSecrets').child(newData.child('deptId').val()).child('invite').exists() && newData.child('invite').val() === root.child('churchApp/workspaces').child($ws).child('deptSecrets').child(newData.child('deptId').val()).child('invite').val() && ((!data.exists() && newData.child('perms/members').val() === false && newData.child('perms/finance').val() === false && newData.child('perms/ministry').val() === false && newData.child('perms/attendance').val() === false && newData.child('perms/delete').val() === false && newData.child('perms/export').val() === false) || (data.exists() && data.child('deptId').val() === newData.child('deptId').val() && newData.child('perms/members').val() === data.child('perms/members').val() && newData.child('perms/finance').val() === data.child('perms/finance').val() && newData.child('perms/ministry').val() === data.child('perms/ministry').val() && newData.child('perms/attendance').val() === data.child('perms/attendance').val() && newData.child('perms/delete').val() === data.child('perms/delete').val() && newData.child('perms/export').val() === data.child('perms/export').val())))"
+            }
+          },
+          "departments": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            "$deptId": {
+              ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId)"
+            }
+          },
+          "deptSecrets": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "deptData": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            "$deptId": {
+              "members": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/members').val() === true)",
+                "$id": {
+                  ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || ((auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/members').val() === true) && (newData.exists() || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/delete').val() === true))"
+                }
+              },
+              "offerings": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/finance').val() === true)",
+                "$id": {
+                  ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || ((auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/finance').val() === true) && (newData.exists() || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/delete').val() === true))"
+                }
+              },
+              "expenses": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/finance').val() === true)",
+                "$id": {
+                  ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || ((auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/finance').val() === true) && (newData.exists() || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/delete').val() === true))"
+                }
+              },
+              "visits": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/ministry').val() === true)",
+                "$id": {
+                  ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || ((auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/ministry').val() === true) && (newData.exists() || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/delete').val() === true))"
+                }
+              },
+              "prayers": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/ministry').val() === true)",
+                "$id": {
+                  ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || ((auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/ministry').val() === true) && (newData.exists() || root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/delete').val() === true))"
+                }
+              },
+              "attendance": {
+                ".read": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/attendance').val() === true)",
+                "$date": {
+                  "$mid": {
+                    ".write": "(auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid) || (auth != null && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('deptId').val() === $deptId && root.child('churchApp/workspaces').child($ws).child('authMembers').child(auth.uid).child('perms/attendance').val() === true)"
+                  }
+                }
+              }
+            }
+          },
+          "members": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "offerings": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "expenses": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "visits": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "prayers": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          },
+          "attendance": {
+            ".read": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid",
+            ".write": "auth != null && root.child('churchApp/workspaces').child($ws).child('meta/admin').val() === auth.uid"
+          }
+        }
+      }
     }
+  }
 }
