@@ -71,6 +71,9 @@ function empty(){return{meta:{church:''},authMembers:{},departments:{},deptSecre
 function isAdmin(){return S.demo||S.role==='admin'}
 function can(p){return isAdmin()||!!S.perms[p]}
 const KIND_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'ministry',prayers:'ministry',attendance:'attendance'};
+const INCOME_TYPES=['헌금','교회 재정','찬조','기타'];
+function incomeType(x){return x&&INCOME_TYPES.includes(x.type)?x.type:'헌금'}
+function sumIncomeType(t){const m=today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
 function canKind(k){return can(KIND_PERM[k])}
 function delBtn(kind,id){return can('delete')?`<button class="del" onclick="del('${kind}','${id}')">삭제</button>`:''}
 function D(){if(!S.deptId)return emptyDept();if(!S.data.deptData[S.deptId])S.data.deptData[S.deptId]=emptyDept();const d=S.data.deptData[S.deptId];for(const k in emptyDept())if(!d[k])d[k]={};return d}
@@ -346,11 +349,11 @@ function render(){
   if(can('members'))stats.push(['이달 생일',list('members').filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7)).length+'명']);
   const menu=[];
   if(can('members'))menu.push(['members','👥','교인관리'],['members','➕','교인등록']);
-  if(can('finance'))menu.push(['money','💵','헌금입력'],['money','🧾','지출입력'],['money','📊','리포트']);
+  if(can('finance'))menu.push(['money','💵','수입입력'],['money','🧾','지출입력'],['money','📊','리포트']);
   if(can('ministry'))menu.push(['care','🏠','심방기록'],['care','🙏','기도제목']);
   if(can('attendance'))menu.push(['att','✅','출석체크']);
   const recent=[];
-  if(can('finance'))recent.push(...list('offerings').map(x=>['헌금',x]));
+  if(can('finance'))recent.push(...list('offerings').map(x=>['수입·'+incomeType(x[1]),x]));
   if(can('ministry'))recent.push(...list('visits').map(x=>['심방',x]),...list('prayers').map(x=>['기도',x]));
   v.innerHTML=(stats.length?`<div class="grid">${stats.map(s2=>`<div class="stat"><span>${s2[0]}</span><b>${s2[1]}</b></div>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
   +((menu.length||(S.data.departments[S.deptId]||{}).dashboardUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}${(S.data.departments[S.deptId]||{}).dashboardUrl?`<button onclick="window.open(decodeURIComponent('${encodeURIComponent(S.data.departments[S.deptId].dashboardUrl)}'),'_blank','noopener')"><i>📊</i>대시보드</button>`:''}</div></div>`:'')
@@ -363,13 +366,19 @@ function render(){
   <div class="card">${list('members').map(x=>`<div class="row"><span><b>${esc(x[1].name)}</b> <small>${esc(x[1].group||'')} ${esc(x[1].phone||'')}</small></span>${delBtn('members',x[0])}</div>`).join('')||'교인이 없습니다.'}</div>`;
  }
  if(S.tab==='money'){
-  const row=k=>list(k).map(x=>`<div class="row"><span>${esc(x[1].date)} ${esc(x[1].name||x[1].title||'')} <small>${esc(x[1].memo||'')}</small></span><span>${won(x[1].amount)} ${delBtn(k,x[0])}</span></div>`).join('');
-  v.innerHTML=`<div class="card"><h3>헌금 입력</h3><input id="oDate" type="date" value="${today()}"><input id="oName" placeholder="이름/항목"><input id="oAmt" type="number" placeholder="금액"><input id="oMemo" placeholder="메모">
-  <button onclick="add('offerings',{date:oDate.value,name:oName.value,amount:+oAmt.value,memo:oMemo.value})">헌금 저장</button></div>
+  const row=k=>list(k).map(x=>`<div class="row"><span>${esc(x[1].date)} ${k==='offerings'?'<b>['+esc(incomeType(x[1]))+']</b> ':''}${esc(x[1].name||x[1].title||'')} <small>${esc(x[1].memo||'')}</small></span><span>${won(x[1].amount)} ${delBtn(k,x[0])}</span></div>`).join('');
+  const inSum=sum('offerings'),outSum=sum('expenses');
+  v.innerHTML=`<div class="card"><h3>이달 재정 리포트</h3>
+  <div class="row"><span><b>이달 수입 합계</b></span><b>${won(inSum)}</b></div>
+  ${INCOME_TYPES.map(t=>`<div class="row"><span>&nbsp;&nbsp;${t}</span><span>${won(sumIncomeType(t))}</span></div>`).join('')}
+  <div class="row"><span><b>이달 지출 합계</b></span><b>${won(outSum)}</b></div>
+  <div class="row"><span><b>이달 잔액 (수입-지출)</b></span><b>${won(inSum-outSum)}</b></div></div>
+  <div class="card"><h3>수입 입력</h3><label>수입 구분<select id="oType">${INCOME_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('')}</select></label><input id="oDate" type="date" value="${today()}"><input id="oName" placeholder="이름/항목 (예: 홍길동, 교회 지원금, 찬조자 이름)"><input id="oAmt" type="number" placeholder="금액"><input id="oMemo" placeholder="메모">
+  <button onclick="add('offerings',{date:oDate.value,type:oType.value,name:oName.value,amount:+oAmt.value,memo:oMemo.value})">수입 저장</button></div>
   <div class="card"><h3>지출 입력</h3><input id="eDate" type="date" value="${today()}"><input id="eName" placeholder="항목"><input id="eAmt" type="number" placeholder="금액"><input id="eMemo" placeholder="메모">
   <button onclick="add('expenses',{date:eDate.value,name:eName.value,amount:+eAmt.value,memo:eMemo.value})">지출 저장</button></div>
-  <div class="card"><h3>헌금 (이달 ${won(sum('offerings'))})</h3>${row('offerings')||'없음'}</div>
-  <div class="card"><h3>지출 (이달 ${won(sum('expenses'))})</h3>${row('expenses')||'없음'}</div>`;
+  <div class="card"><h3>수입 (이달 ${won(inSum)})</h3>${row('offerings')||'없음'}</div>
+  <div class="card"><h3>지출 (이달 ${won(outSum)})</h3>${row('expenses')||'없음'}</div>`;
  }
  if(S.tab==='care'){
   v.innerHTML=`<div class="card"><h3>심방 기록</h3><input id="vDate" type="date" value="${today()}"><input id="vName" placeholder="이름"><textarea id="vMemo" placeholder="내용"></textarea>
@@ -407,8 +416,9 @@ async function copyInvite(){
 }
 function exportCsv(){
  if(!can('export')){alert('엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.');return}
- let rows=[['부서','종류','날짜','이름/항목','금액','메모']];
- for(const k of['members','offerings','expenses','visits','prayers'])if(canKind(k))for(const x of list(k))rows.push([deptName(S.deptId),k,x[1].date||'',x[1].name||'',x[1].amount||'',x[1].memo||x[1].phone||'']);
+ let rows=[['부서','종류','수입 구분','날짜','이름/항목','금액','메모']];
+ const kindLabel={members:'교인',offerings:'수입',expenses:'지출',visits:'심방',prayers:'기도'};
+ for(const k of['members','offerings','expenses','visits','prayers'])if(canKind(k))for(const x of list(k))rows.push([deptName(S.deptId),kindLabel[k],k==='offerings'?incomeType(x[1]):'',x[1].date||'',x[1].name||'',x[1].amount||'',x[1].memo||x[1].phone||'']);
  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='교회자료-'+deptName(S.deptId)+'.csv';a.click();
 }
