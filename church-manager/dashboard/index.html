@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>2027 유초등부 사역 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+:root{
+  --bg:#e9edf4; --surface:#ffffff; --surface2:#f4f6fb; --ink:#16213a; --sub:#5a6a86;
+  --line:#d8dfec; --navy:#16213a; --amber:#e8930c; --amber-soft:#fdf0da;
+  --teal:#177a6b; --teal-soft:#e0f2ee; --coral:#d94f26; --coral-soft:#fdeae3;
+  --blue:#2b5fc7; --blue-soft:#e4ecfc; --shadow:0 10px 30px rgba(22,33,58,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1322; --surface:#182238; --surface2:#1e2a44; --ink:#eef2fa; --sub:#a7b4cc;
+    --line:#2c3a58; --amber-soft:#3a2c12; --teal-soft:#12332d; --coral-soft:#3d2115;
+    --blue-soft:#1c2c52; --shadow:0 10px 30px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  font-size:19px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{min-height:44px;font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 70px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#101c36 0%,#1b2f5c 62%,#274a86 100%);color:#fff;
+  border-radius:0 0 28px 28px;padding:44px 0 34px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,167,27,.55),rgba(242,167,27,0) 68%)}
+.hero .wrap{padding-bottom:0;position:relative;z-index:1}
+.hero .kicker{font-size:17px;font-weight:700;color:#f6c453;letter-spacing:.04em;margin:0 0 8px}
+.hero h1{margin:0;font-size:clamp(38px,6vw,62px);line-height:1.14;font-weight:800;letter-spacing:-.02em}
+.hero h1 .hl{color:#f6c453}
+.hero .verse{margin:14px 0 0;font-size:clamp(18px,2.6vw,23px);color:#d7e1f5;max-width:760px}
+.hero .meta{margin:10px 0 0;font-size:16px;color:#9fb2d4}
+.hero-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.hk{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px;backdrop-filter:blur(4px)}
+.hk .lab{font-size:15px;font-weight:700;color:#b9c9e8;margin:0}
+.hk .val{font-size:clamp(26px,3.6vw,38px);font-weight:800;margin:4px 0 0;line-height:1.15}
+.hk .val small{font-size:.52em;font-weight:700;color:#d7e1f5}
+.hk .note{font-size:15px;color:#b9c9e8;margin:4px 0 0}
+
+/* tabs */
+.tabbar{position:sticky;top:0;z-index:50;background:var(--bg);padding:14px 0 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:9px 18px;font-size:18px;font-weight:700;transition:all .22s ease}
+.tab:hover{border-color:var(--amber);transform:translateY(-1px)}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){.tab[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:#1c1405}}
+.tab .tn{color:var(--amber);margin-right:5px}
+.tab[aria-selected="true"] .tn{color:#f6c453}
+.tab.church-tab{border-style:dashed;border-color:#546e9e;color:#3d5582;background:var(--surface2)}
+.tab.church-tab[aria-selected="true"]{background:#2c3e63;border-color:#2c3e63;color:#fff;border-style:solid}
+.church-band{background:linear-gradient(135deg,#101c36,#2c3e63);color:#fff;border-radius:var(--radius);padding:26px 28px;margin:26px 0 22px}
+.church-band h2{margin:0;font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em}
+.church-band p{margin:8px 0 0;color:#c3d2ee;font-size:19px;max-width:900px}
+.church-band .scope{display:inline-block;background:#f6c453;color:#1c1405;font-weight:800;font-size:15px;padding:4px 14px;border-radius:999px;margin-bottom:12px}
+.church-zone{background:var(--surface2);border:2px dashed #8fa3c4;border-radius:var(--radius);padding:22px;margin-top:18px}
+.church-pointer{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#101c36;color:#fff;border-radius:var(--radius);padding:22px 26px;margin-top:34px}
+.church-pointer p{margin:0;font-size:20px}
+.church-pointer small{display:block;color:#b9c9e8;font-size:16px;margin-top:2px}
+.church-pointer button{border:2px solid #f6c453;background:transparent;color:#f6c453;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:800}
+.allbtn{margin-left:auto;border:2px dashed var(--line);background:transparent;color:var(--sub);
+  border-radius:999px;padding:9px 16px;font-size:16px;font-weight:700}
+.allbtn.on{border-style:solid;border-color:var(--teal);color:var(--teal)}
+
+.panel{display:none}
+.panel.active{display:block;animation:panelIn .38s ease both}
+body.show-all .panel{display:block;margin-bottom:56px}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.reveal{opacity:.35;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .panel.active{animation:none}.reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}.tab:hover{transform:none}
+}
+
+h2.sec{font-size:clamp(28px,4vw,38px);margin:26px 0 6px;font-weight:800;letter-spacing:-.02em}
+h2.sec .no{color:var(--amber)}
+.lead{color:var(--sub);font-size:20px;margin:0 0 22px;max-width:900px}
+h3.sub{font-size:24px;margin:34px 0 14px;font-weight:800}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kpi .lab{font-size:16px;font-weight:700;color:var(--sub);margin:0}
+.kpi .val{font-size:34px;font-weight:800;margin:6px 0 2px;line-height:1.2}
+.kpi .val small{font-size:19px;color:var(--sub);font-weight:700}
+.kpi .note{font-size:16px;color:var(--sub);margin:0}
+.kpi{border-top:6px solid var(--amber)}
+.kpi.teal{border-top-color:var(--teal)} .kpi.coral{border-top-color:var(--coral)} .kpi.blue{border-top-color:var(--blue)}
+
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:16px;color:var(--sub);font-weight:700;background:var(--surface2)}
+td.r,th.r{text-align:right}
+tr.total td{font-weight:800;background:var(--amber-soft);border-bottom:none}
+.tblwrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.note{font-size:16px;color:var(--sub);margin:12px 2px 0}
+.note b{color:var(--ink)}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;font-size:15px;font-weight:700;background:var(--amber-soft);color:var(--amber)}
+.chip.teal{background:var(--teal-soft);color:var(--teal)} .chip.coral{background:var(--coral-soft);color:var(--coral)}
+.chip.blue{background:var(--blue-soft);color:var(--blue)}
+@media (prefers-color-scheme: dark){.chip{color:#f6c453}.chip.teal{color:#5fd3bd}.chip.coral{color:#ff9a75}.chip.blue{color:#93b6f5}}
+
+/* month cards */
+.seg{display:inline-flex;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 20px;font-size:18px;font-weight:700;color:var(--sub);transition:all .2s}
+.seg button.on{background:var(--amber);color:#fff}
+.months{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.half-head{grid-column:1/-1;font-size:25px;font-weight:800;margin:14px 0 -2px}
+.half-head:first-child{margin-top:0}
+.half-head span{color:var(--sub);font-size:17px;font-weight:700;margin-left:8px}
+.month{padding:0;overflow:hidden}
+.month header{padding:18px 22px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.month header .m{font-size:27px;font-weight:800;margin:0}
+.month header .unit{font-size:17px;color:var(--sub);margin:2px 0 0;font-weight:600}
+.month ul{list-style:none;margin:0;padding:10px 22px 16px}
+.month li{display:flex;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:17px;align-items:baseline}
+.month li:last-child{border-bottom:none}
+.month .d{flex:0 0 52px;font-weight:800;color:var(--blue);font-size:18px}
+.month .what{flex:1}
+.month .what .fest{font-weight:800;color:var(--coral)}
+.month .what .hol{display:block;font-size:15px;color:var(--sub)}
+.month .empty{color:var(--sub)}
+
+/* bars */
+.bar-row{display:grid;grid-template-columns:190px 1fr 150px;gap:14px;align-items:center;padding:8px 0;font-size:17px}
+.bar-track{height:22px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:999px;background:var(--amber);transition:width 1s cubic-bezier(.22,.8,.3,1)}
+.bar-fill.teal{background:var(--teal)} .bar-fill.coral{background:var(--coral)} .bar-fill.blue{background:var(--blue)}
+.bar-val{font-weight:800;text-align:right}
+@media (prefers-reduced-motion: reduce){.bar-fill{transition:none}}
+
+/* donut */
+.donut-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.donut{width:210px;height:210px;border-radius:50%;flex:0 0 auto;position:relative;
+  background:conic-gradient(var(--blue) 0 53.7%,var(--amber) 53.7% 66.8%,var(--teal) 66.8% 78.1%,var(--coral) 78.1% 84.7%,#9aa8c2 84.7% 100%)}
+.donut::after{content:"수입 구성";position:absolute;inset:38px;background:var(--surface);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;text-align:center}
+.legend{list-style:none;margin:0;padding:0;font-size:18px;flex:1;min-width:260px}
+.legend li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.legend li:last-child{border-bottom:none}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:9px;vertical-align:-1px}
+
+/* timeline (worship) */
+.tl{display:flex;flex-wrap:nowrap;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:6px 0 20px}
+.tl div{padding:14px 5px;text-align:center;color:#fff;font-weight:700;font-size:15px;line-height:1.35;min-width:66px;word-break:keep-all}
+.tl div span{display:block;font-size:19px;font-weight:800;white-space:nowrap}
+.tl .a{background:#2b5fc7}.tl .b{background:#177a6b}.tl .c{background:#e8930c}.tl .d{background:#7a5fc0}
+.tl .e{background:#d94f26}.tl .f{background:#3d8b37}.tl .g{background:#8a6d3b}.tl .h{background:#546e9e}.tl .i{background:#a34a7c}.tl .j{background:#16213a}
+/* pad: keep the timetable on one row, labels unbroken */
+@media (min-width:641px) and (max-width:1024px){
+  .tl div{font-size:13.5px;padding:12px 4px}
+  .tl div span{font-size:17px}
+}
+@media (min-width:641px) and (max-width:900px){
+  .timetable table{font-size:16.5px}
+  .timetable th,.timetable td{padding:11px 10px}
+  .timetable th:nth-child(1){width:112px!important}
+  .timetable th:nth-child(2){width:158px!important}
+  .timetable th:nth-child(4){width:168px!important}
+  .timetable td:first-child{white-space:nowrap}
+  .timetable td:nth-child(2){word-break:keep-all}
+}
+/* phone only: timetable wraps into rows */
+@media (max-width:640px){.tl{flex-wrap:wrap}.tl div{flex:1 1 30%!important;min-width:0}}
+
+.flow{display:flex;gap:0;flex-wrap:wrap;align-items:stretch;margin:8px 0 4px}
+.flow .step{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.flow .arr{align-self:center;font-size:26px;color:var(--amber);padding:0 6px;font-weight:800}
+.flow .step .big{font-size:30px;font-weight:800;margin:0}
+.flow .step .sm{font-size:16px;color:var(--sub);margin:4px 0 0}
+.flow .step.final{background:var(--amber-soft);border-color:var(--amber)}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arr{transform:rotate(90deg);padding:2px 0}}
+
+.decide{list-style:none;margin:0;padding:0}
+.decide li{display:flex;gap:16px;padding:16px 20px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;margin-bottom:12px;font-size:19px;align-items:flex-start;box-shadow:var(--shadow)}
+.decide .mark{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--coral-soft);color:var(--coral);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;margin-top:2px}
+.decide b{font-weight:800}
+.two{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.two{grid-template-columns:1fr}.hero-kpis{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:120px 1fr 110px;font-size:15px}body{font-size:18px}}
+@media (max-width:860px){.card .note[style]{margin-left:0!important}}
+@media (max-width:480px){.hero-kpis{grid-template-columns:1fr 1fr}.months{grid-template-columns:1fr}
+  th,td{padding:10px 9px;font-size:16px}.card{padding:18px}.tab{font-size:16px;padding:8px 14px}}
+footer{color:var(--sub);font-size:16px;margin-top:50px;border-top:1px solid var(--line);padding-top:18px}
+@media print{.tabbar{display:none}.panel{display:block!important;margin-bottom:40px}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">금천중앙교회 유초등부 · 팻머스 홀리키즈 「Salt &amp; Light」</p>
+    <h1>2027년, <span class="hl">소금과 빛</span>으로<br>자라나는 어린이</h1>
+    <p class="verse">마태복음 5:13-16 · 12단원 52과를 52주일에 1:1로 놓고, 예배 40분 + 반별 공과 25분으로 한 해를 돕니다.</p>
+    <p class="meta">2027년 유초등부 사역 종합서 · 12월 월례회 확정 내용 기준 · 기준일 2026. 12. 21.<br>담임목사님 교회 전체 사역은 이 계획과 섞지 않고 「교회 전체」 탭에 따로 뒀습니다.</p>
+    <div class="hero-kpis">
+      <div class="hk"><p class="lab">2027 필요 예산</p><p class="val num"><span data-count="12200000">0</span><small> 원</small></p><p class="note">교회 배정 700만 + 찬조 목표 520만 (야외예배·물놀이 예산 제외)</p></div>
+      <div class="hk"><p class="lab">커리큘럼</p><p class="val num"><span data-count="52">0</span><small> 주일 · 52과</small></p><p class="note">2027-01-03 ~ 12-26, 12단원</p></div>
+      <div class="hk"><p class="lab">반 / 교사</p><p class="val num"><span data-count="5">0</span><small> 개 반 · 교사 </small><span data-count="7">0</span><small>명</small></p><p class="note">학생 25명 기준 (초등 10·유년 10·유치 5)</p></div>
+      <div class="hk"><p class="lab">THE BASIC</p><p class="val num">연 <span data-count="4">0</span><small>회 · 추가 비용 0원</small></p><p class="note">1/31 · 5/30 · 8/29 · 10/31</p></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabbar" aria-label="부별 탭">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="overview">한눈에</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part1"><span class="tn">1부</span>연간계획</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part2"><span class="tn">2부</span>주일 예배</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part3"><span class="tn">3부</span>결산·예산</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part4"><span class="tn">4부</span>2026 비교</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part5"><span class="tn">5부</span>앤드류 작전</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="part6"><span class="tn">6부</span>THE BASIC</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="decide">협의 사항</button>
+      <button class="tab church-tab" role="tab" aria-selected="false" data-tab="church">교회 전체 · 참고</button>
+      <button class="allbtn" id="allBtn" type="button">전체 펼치기</button>
+    </div>
+  </nav>
+
+  <!-- 한눈에 -->
+  <section class="panel active" id="panel-overview">
+    <h2 class="sec">한눈에 보는 2027년</h2>
+    <p class="lead">주제·예배·예산·프로그램을 한 화면에 모았습니다. 자세한 내용은 위 탭에서 부별로 봅니다.</p>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><p class="lab">2027 주제</p><p class="val">소금과 빛</p><p class="note">마태복음 5:13-16 · 팻머스 홀리키즈 「Salt &amp; Light」</p></div>
+      <div class="card kpi teal reveal"><p class="lab">주일 시간</p><p class="val num">10:55~12:00</p><p class="note">기도회 10:05 · 예배 40분 · 반별 공과 25분 (2026년 공과 11:45~12:10에서 앞당김)</p></div>
+      <div class="card kpi blue reveal"><p class="lab">공과 교재</p><p class="val num"><span data-count="29">0</span><small> 권</small></p><p class="note">학생 25권 + 티처북 4권 · 1/3 전 발주·수령</p></div>
+      <div class="card kpi coral reveal"><p class="lab">2026 1~11월 지출</p><p class="val num"><span data-count="11939257">0</span><small> 원</small></p><p class="note">당초 예산 11,000,000원의 108.5% · 11월 말 잔액 1,088,038원</p></div>
+      <div class="card kpi reveal"><p class="lab">2027 필요액</p><p class="val num"><span data-count="12200000">0</span><small> 원</small></p><p class="note">홀리파티 연 1회(11/21) 확정 · 2026 예산 대비 +10.9% (야외예배·물놀이 예산 별도 협의)</p></div>
+      <div class="card kpi teal reveal"><p class="lab">10월 앤드류 작전</p><p class="val num">10/3~10/31</p><p class="note">다섯 주일 · 40~44과 · 예산 215,000원 · D-Day 10/31</p></div>
+      <div class="card kpi blue reveal"><p class="lab">겨울나들이</p><p class="val num">1/16 <small>(토)</small></p><p class="note">천안 상록리조트 씽씽 눈썰매장 당일 왕복 · 1,200,000원</p></div>
+      <div class="card kpi teal reveal"><p class="lab">야외예배 (의견)</p><p class="val num">4/25 <small>(주일)</small></p><p class="note">간단한 게임 준비 · 장소 미정(배수지공원·한라비발디 뒤 공원·체육관)</p></div>
+      <div class="card kpi reveal"><p class="lab">여름성경학교</p><p class="val num">7/17~19 <small>(토~월)</small></p><p class="note">3일 집중 · 7/24(토) 물놀이 · 교회 전체 일정과 겹침 — 「교회 전체」 탭에서 확인</p></div>
+      <div class="card kpi coral reveal"><p class="lab">홀리파티 (연 1회)</p><p class="val num">11/21 <small>(주일)</small></p><p class="note">전도축제 후속 프로그램 · 중간 보상(더블 달란트 데이·뽑기 상품) · 달란트 통장은 반별 선생님 기입·관리</p></div>
+      <div class="card kpi coral reveal"><p class="lab">성탄 발표회</p><p class="val num">12/19 <small>(주일)</small></p><p class="note">수료·졸업·진급 예배 12/26 · 교회 전체 일정과 겹침 — 「교회 전체」 탭에서 확인</p></div>
+      <div class="card kpi blue reveal"><p class="lab">월례회</p><p class="val num" style="font-size:26px;line-height:1.35">매달 셋째 주일<br>점심시간</p><p class="note">1/17 · 2/21 · 3/21 · 4/18 · 5/16 · 6/20 · 7/18 · 8/15 · 9/19 · 10/17 · 11/21 · 12/19</p></div>
+    </div>
+
+    <h3 class="sub">유초등부가 지키는 절기 주일 7일</h3>
+    <div class="card reveal" style="display:flex;flex-wrap:wrap;gap:10px">
+      <span class="chip coral" style="font-size:18px;padding:8px 16px">종려주일 3/21</span>
+      <span class="chip coral" style="font-size:18px;padding:8px 16px">부활주일 3/28</span>
+      <span class="chip" style="font-size:18px;padding:8px 16px">어린이주일 5/2</span>
+      <span class="chip" style="font-size:18px;padding:8px 16px">어버이주일 5/9</span>
+      <span class="chip" style="font-size:18px;padding:8px 16px">스승의주일 5/16</span>
+      <span class="chip teal" style="font-size:18px;padding:8px 16px">홀리파티 11/21</span>
+      <span class="chip blue" style="font-size:18px;padding:8px 16px">성탄 발표회 12/19</span>
+    </div>
+
+    <h3 class="sub">이 책을 펴는 순서</h3>
+    <div class="grid two">
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>교사 회의</b> — 1부(연간계획)와 2부(주일 예배)를 먼저 펴고, 반별 공과 11:35~12:00과 절기 운영을 확인합니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>예산</b> — 3부에서 교회 배정 7,000,000원과 찬조 5,200,000원을 나눠 봅니다. 홀리파티 연 1회 기준 12,200,000원이고, 야외예배·물놀이 예산은 별도로 정합니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>10월과 THE BASIC</b> — 5부·6부의 주차별 표와 준비물을 그대로 출력해 그 주일에 씁니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>협의가 필요한 것</b> — 야외예배 장소·예산, 여름성경학교 날짜 조율, 찬조 목표 확정 등 <b>7건</b>이 「협의 사항」 탭에 모여 있습니다.</p></div>
+    </div>
+    <div class="church-pointer reveal">
+      <p><b>담임목사님 교회 전체 사역</b>은 여기 섞지 않았습니다.<small>교회 표어·공동의회·전교인 행사와 유초등부와 겹치는 날은 별도 영역에서 봅니다.</small></p>
+      <button type="button" data-goto="church">교회 전체 탭 열기 →</button>
+    </div>
+  </section>
+
+  <!-- 1부 -->
+  <section class="panel" id="panel-part1">
+    <h2 class="sec"><span class="no">1부</span> 2027년 연간계획표 &amp; 부서 현황</h2>
+    <p class="lead">「소금과 빛」(마태복음 5:13-16) · 팻머스 2027 52과 · 5개 반 · 교사 7명 · 52주일. 매주 기도회 10:05 · 예배 10:55 · 반별 공과 11:35~12:00. <b>월례회는 매달 셋째 주일 점심시간</b>에 합니다 — 1/17 · 2/21 · 3/21 · 4/18 · 5/16 · 6/20 · 7/18 · 8/15 · 9/19 · 10/17 · 11/21 · 12/19.</p>
+    <div class="seg" role="group" aria-label="연간계획 기간 선택">
+      <button type="button" class="on" data-half-btn="all">한 해 전체 1~12월</button>
+      <button type="button" data-half-btn="first">상반기 1~6월</button>
+      <button type="button" data-half-btn="second">하반기 7~12월</button>
+    </div>
+    <div class="grid months" id="months2027"></div>
+    <p class="note">공과 단원·과는 팻머스 2027 커리큘럼 표기 그대로이고 52주일에 1:1로 놓입니다(5·22·35·44과는 THE BASIC). 암송은 이달의 말씀 1구절을 매주 찬양 시간에 반복해 외우고 월말에 확인하며, 그 주의 말씀은 말씀챈트 시간에 팻머스 힙합 챈트로 진행합니다.</p>
+
+    <h3 class="sub">부서 현황 — 2027년 반편성 (2026-12-13 확정)</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:190px">구분</th><th>내용</th></tr>
+      <tr><td><b>반 편성</b></td><td>유아·유치 1반 김주영 · 유년 1반 이종희 · 유년 2반 조향신·서진성 / 초등 1반 장유림 · 초등 2반 송태영·신해슬 — <b>교사 7명</b></td></tr>
+      <tr><td><b>섬기는 사람들</b></td><td>교역자 서동주 · 부장 이종희 · 총무 김영효 · 회계 장유림 · 서기 <span class="chip coral">미정</span></td></tr>
+      <tr><td><b>공과 교재</b></td><td>팻머스 2027 — 공과 교재 <b>29권</b> (학생 25권 + 티처북 4권)<br><span style="color:var(--sub);font-size:16px">유초등부 학생 20권 + 유초등부 티처북 4권 + 유치부(예꼬클럽) 학생 5권. 예꼬클럽은 종이 티처북이 없어 사이트 교사 지도안 무료 다운로드 활용.</span></td></tr>
+    </table></div>
+    <p class="note">겨울나들이는 1/16(토) 천안 상록리조트 씽씽 눈썰매장 당일 왕복, 예산 1,200,000원. 홀리파티는 연 1회로 11/21(주일, 전도축제 후속 프로그램)에 하고, 중간 보상(더블 달란트 데이, 일정 달란트 도달 시 뽑기 상품)을 두며 달란트 통장은 각 반 선생님이 기입·관리합니다. 12/19(주일)는 성탄 발표회입니다. 4/25(주일)는 야외예배(의견) — 간단한 게임을 준비하고 장소는 미정(배수지공원·한라비발디 뒤 공원·체육관)입니다. 여름성경학교는 7/17(토)~19(월) 3일 집중, 7/24(토)는 물놀이만 합니다. 교회 전체 일정과 겹치는 날은 「교회 전체」 탭의 조율 표에서 따로 확인합니다.</p>
+  </section>
+
+  <!-- 2부 -->
+  <section class="panel" id="panel-part2">
+    <h2 class="sec"><span class="no">2부</span> 주일 예배 표준 콘티 &amp; 시간표</h2>
+    <p class="lead">팻머스 콘텐츠를 활용하는 홀리키즈 표준 예배 순서 <b>총 9단계</b> · 찬양 인도자 → 큐맨 → 대표기도 → 설교자 순으로 이어집니다. <b>큐맨은 한 사람이 아니라 여러 명이 분담</b>해 부담을 줄이고, 큐맨 순서는 <b>카운트다운(영상) → 큐맨 퀴즈(PPT) → MIT 활동 → 말씀챈트</b>로 이어집니다. 기도회 10:05 · 예배 10:55~11:35(40분) · 반별 공과 11:35~12:00(25분).</p>
+
+    <div class="tl reveal" aria-label="팻머스 홀리키즈 표준 예배 순서 9단계 시간 배분">
+      <div class="a" style="flex:2"><span>2분</span>1 사도신경</div>
+      <div class="b" style="flex:7"><span>7분</span>2 찬양 율동</div>
+      <div class="c" style="flex:3"><span>3분</span>3 카운트다운·주제발표</div>
+      <div class="d" style="flex:4"><span>4분</span>4 M.I.T.</div>
+      <div class="e" style="flex:2"><span>2분</span>5 말씀챈트</div>
+      <div class="f" style="flex:2"><span>2분</span>6 대표기도</div>
+      <div class="g" style="flex:15"><span>15분</span>7 말씀의 시간</div>
+      <div class="h" style="flex:3"><span>3분</span>8 헌금</div>
+      <div class="i" style="flex:2"><span>2분</span>9 주기도문</div>
+      <div class="j" style="flex:25"><span>25분</span>★ 반별 공과</div>
+    </div>
+
+    <div class="tblwrap timetable reveal"><table>
+      <tr><th style="width:140px">시각</th><th style="width:210px">순서</th><th>무엇을 하는가</th><th style="width:240px">담당 · 준비 자료</th></tr>
+      <tr><td class="num"><b>10:55~10:57</b></td><td><b>1. 사도신경</b> (2분)</td><td>사도신경송을 함께 부르며 예배를 시작합니다.</td><td><span class="chip blue">찬양 인도자</span><br>사도신경송 음원·가사PPT</td></tr>
+      <tr><td class="num"><b>10:57~11:04</b></td><td><b>2. 찬양 율동</b> (7분)</td><td>2~3곡을 율동과 함께 찬양한 뒤, “뮤직 큐!” 멘트로 큐맨을 불러냅니다. 이달의 말씀 1구절은 이 시간에 매주 반복해 외웁니다.</td><td><span class="chip blue">찬양 인도자</span><br>율동 영상·음원, 가사PPT, 이달의 말씀 카드</td></tr>
+      <tr><td class="num"><b>11:04~11:07</b></td><td><b>3. 카운트다운 / 주제발표</b> (3분)</td><td>카운트다운(영상)을 본 뒤 큐맨 퀴즈(PPT)와 재미있는 복장·동작·퀴즈 힌트로 오늘 예배의 주제를 맞히며 발표합니다. 큐맨은 여러 명이 나눠 맡아 부담을 줄입니다.</td><td><span class="chip">큐맨·보조큐맨</span><br>카운트다운 영상, 큐맨 퀴즈 PPT, 큐맨 복장·소품·퀴즈 힌트</td></tr>
+      <tr><td class="num"><b>11:07~11:11</b></td><td><b>4. M.I.T. (다중지능 활동)</b> (4분)</td><td>주제에 맞는 간략한 MIT 활동(게임·체험)을 진행한 뒤 말씀챈트로 이어 갑니다. 대결 시 “잘해라”로 응원하고 잘한 팀에 점수를 줍니다.</td><td><span class="chip">큐맨</span><br>M.I.T. 활동 재료·소품, 점수판</td></tr>
+      <tr><td class="num"><b>11:11~11:13</b></td><td><b>5. 말씀챈트</b> (2분)</td><td>신나는 리듬·박수(무릎·박수)에 맞춰 오늘 요절 말씀을 게임처럼 암송하고 주제와 연결합니다.</td><td><span class="chip">큐맨</span><br>챈트 음원, 가사PPT</td></tr>
+      <tr><td class="num"><b>11:13~11:15</b></td><td><b>6. 대표기도</b> (2분)</td><td>준비된 어린이가 나와 예배를 위해 대표기도합니다. 기도문은 미리 써 오게 지도하고 교사가 예배 전에 읽어 봅니다.</td><td><span class="chip teal">어린이 대표</span><br>기도문 카드, 반별 명단</td></tr>
+      <tr><td class="num"><b>11:15~11:30</b></td><td><b>7. 말씀의 시간 (설교)</b> (15분)</td><td>기도 직후 등장해 홀리TV·오브젝트 레슨·클릭PPT 등을 활용해 설교합니다. 마지막에는 ‘오늘의 한 문장’으로 닫습니다.</td><td><span class="chip coral">설교자</span><br>성경·예배PPT, 홀리TV 영상·오브젝트 소품</td></tr>
+      <tr><td class="num"><b>11:30~11:33</b></td><td><b>8. 헌금</b> (3분)</td><td>헌금송과 함께 헌금을 드린 뒤 설교자(또는 담당자)가 헌금기도합니다.</td><td><span class="chip">큐맨·설교자</span><br>헌금함·봉투, 헌금송 음원</td></tr>
+      <tr><td class="num"><b>11:33~11:35</b></td><td><b>9. 주기도문</b> (2분)</td><td>주기도문송을 함께 부르며 예배를 마칩니다.</td><td><span class="chip">큐맨</span><br>주기도문송 음원·가사PPT</td></tr>
+      <tr class="total"><td class="num">11:35~12:00</td><td>★ 반별 공과 (25분)</td><td>예배 뒤 공과 시간(Step 1)에 티처북 뒤 <b>성경 골든벨 큐카드</b>를 진행하고, 공과 공부·활동·기도로 마무리합니다.</td><td>공과책(골든벨 큐카드)·활동 재료, 암송 카드</td></tr>
+    </table></div>
+    <p class="note">예배 마침 시각(11:35)이 반별 공과 시작 시각입니다. 순서가 늦어지면 찬양 곡 수와 M.I.T. 활동으로 조정합니다.</p>
+
+    <h3 class="sub">암송 이중 운영 — 두 구절을 자리를 나눠 씁니다</h3>
+    <div class="grid two">
+      <div class="card reveal"><p style="margin:0 0 6px"><span class="chip">이달의 말씀 · 1구절</span></p><p style="margin:0;font-size:20px">찬양 시간에 매주 같은 구절을 반복해 외웁니다. 매월 마지막 주일에 확인하고 달란트를 줍니다.</p></div>
+      <div class="card reveal"><p style="margin:0 0 6px"><span class="chip teal">그 주의 말씀 · 매주 1구절</span></p><p style="margin:0;font-size:20px">말씀챈트 시간에 팻머스 힙합 챈트로 익힙니다.</p></div>
+    </div>
+
+    <h3 class="sub">절기 · 월말 운영 포인트</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:230px">시기</th><th>운영 포인트</th></tr>
+      <tr><td><b>매월 첫 주일</b></td><td>생일파티 — 생일자를 이름으로 부르고 선물·케익으로 축하합니다.</td></tr>
+      <tr><td><b>매달 셋째 주일 점심시간</b></td><td>월례회 — 1/17 · 2/21 · 3/21 · 4/18 · 5/16 · 6/20 · 7/18 · 8/15 · 9/19 · 10/17 · 11/21 · 12/19. 한 달 사역을 점검하고 다음 달을 준비합니다.</td></tr>
+      <tr><td><b>매월 마지막 주일</b></td><td>말씀암송 확인 · 성경 골든벨로 한 달을 닫습니다.</td></tr>
+      <tr><td><b>1/3 신년주일</b></td><td>신입생 환영회와 반 편성, 반별 친교 모임으로 한 해를 엽니다.</td></tr>
+      <tr><td><b>1/31 · 5/30 · 8/29 · 10/31</b></td><td>THE BASIC 4회 — 그 과의 핵심을 한 문장으로 정해 공과책에 직접 적고, 다음 회에 그 문장을 다시 확인합니다.</td></tr>
+      <tr><td><b>절기 주일 7일</b></td><td>종려 3/21 · 부활 3/28 · 어린이 5/2 · 어버이 5/9 · 스승 5/16 · 홀리파티 11/21 · 성탄 발표회 12/19 — 유초등부 예배 순서는 그대로 두고 그 자리의 내용만 바꿉니다.</td></tr>
+      <tr><td><b>4월 · 7월 · 11월 · 12월 행사</b></td><td>4/25 야외예배(의견, 장소 미정 — 배수지공원·한라비발디 뒤 공원·체육관), 여름성경학교(7/17~19, 3일 집중)와 7/24 물놀이, 11/21 홀리파티(연 1회, 중간 보상·달란트 통장 반별 관리), 12/19 성탄 발표회는 반별 공과 자리를 행사로 대체합니다.</td></tr>
+    </table></div>
+
+    <h3 class="sub">핵심 팁 — 이 세 가지만 지키면 됩니다</h3>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>1.</b> 카운트다운·주제발표·M.I.T.·말씀챈트는 팻머스 홀리키즈 주차별 예배자료에 들어 있어 따로 만들 것이 없습니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>2.</b> 교사는 토요일까지 예배PPT·영상·공과 재료를 미리 확인하고, 주일에는 10:05 기도회 전에 도착해 점검합니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>3.</b> 모든 활동은 주일 교회 안에서 끝냅니다. 아이들이 한 활동과 그날의 한 문장을 공과책에 그대로 남깁니다.</p></div>
+    </div>
+  </section>
+
+  <!-- 3부 -->
+  <section class="panel" id="panel-part3">
+    <h2 class="sec"><span class="no">3부</span> 2026년 결산 &amp; 2027년 예산안</h2>
+    <p class="lead">2026년 1~11월 11개월 장부를 1원 단위로 다시 검산했습니다. 12월 예정분 600,000원은 따로 표시합니다.</p>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><p class="lab">2026 당초 예산</p><p class="val num"><span data-count="11000000">0</span><small> 원</small></p><p class="note">교회재정 7,000,000 + 자체 4,000,000 (23항목 합계 표기는 11,100,000)</p></div>
+      <div class="card kpi teal reveal"><p class="lab">1~11월 누적 수입</p><p class="val num"><span data-count="13027295">0</span><small> 원</small></p><p class="note">교회재정 · 후원 · 헌금</p></div>
+      <div class="card kpi coral reveal"><p class="lab">1~11월 누적 지출</p><p class="val num"><span data-count="11939257">0</span><small> 원</small></p><p class="note">예산의 <b>108.5%</b></p></div>
+      <div class="card kpi blue reveal"><p class="lab">11월 말 잔액</p><p class="val num"><span data-count="1088038">0</span><small> 원</small></p><p class="note">12월 예정 600,000원 포함 시 연 지출 12,539,257원 = 예산의 114.0%</p></div>
+    </div>
+
+    <h3 class="sub">월별 검산 — 전월 이월 + 수입 − 지출 = 월말 잔액</h3>
+    <div class="card reveal" id="monthlyChart"></div>
+    <p class="note">11개월 모두 1원 차이 없이 맞습니다. 1월 1일 잔액은 0원(2025년 결산 후 교회 반환)이고, 장부의 ‘오월드 이월금 626,541원’은 수입에 들어 있습니다. 교회재정은 1/4과 6/21에 3,500,000원씩 두 번 들어왔습니다.</p>
+    <div class="tblwrap reveal" style="margin-top:16px"><table id="monthlyTable"></table></div>
+
+    <h3 class="sub">수입 구성 (1~11월 13,027,295원)</h3>
+    <div class="card reveal"><div class="donut-wrap">
+      <div class="donut" role="img" aria-label="수입 구성: 교회재정 53.7%, 성경학교 후원 13.1%, 주일헌금 11.3%, 여름행사 목적헌금 6.6%, 기타 15.3%"></div>
+      <ul class="legend num">
+        <li><span><span class="dot" style="background:var(--blue)"></span>교회재정</span><b>7,000,000원 · 53.7%</b></li>
+        <li><span><span class="dot" style="background:var(--amber)"></span>성경학교 후원</span><b>1,700,000원 · 13.1%</b></li>
+        <li><span><span class="dot" style="background:var(--teal)"></span>주일헌금</span><b>1,475,700원 · 11.3%</b></li>
+        <li><span><span class="dot" style="background:var(--coral)"></span>여름행사 목적헌금</span><b>860,000원 · 6.6%</b></li>
+        <li><span><span class="dot" style="background:#9aa8c2"></span>기타</span><b>1,991,595원 · 15.3%</b></li>
+      </ul>
+    </div></div>
+
+    <h3 class="sub">주요 항목 집행률 (2026 예산 대비 1~11월)</h3>
+    <div class="card reveal" id="execChart"></div>
+    <p class="note">위 9개 항목이 1~11월 지출의 93.7%(10,594,587원)입니다. 예산 내 집행 11,307,717원(101.9%) + 예산 외 지출 631,540원(단체 티셔츠 303,500 · 간식 133,640 · 출산선물 107,900 · 사순절 말씀달력 57,600 · 설 선물 28,900) = 총지출 11,939,257원. 키즈데이·전도·심방·예비비 1,200,000원은 집행하지 않았습니다.</p>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>여름성경학교는 찬조로 감당했습니다.</b><br>후원 1,700,000 + 목적헌금 860,000 + 참가비 390,000 = 2,950,000원 vs 지출 3,290,820원. 부족 340,820원은 부서 예산 (77.8%를 찬조로).</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>12월에 600,000원이 남아 있습니다.</b><br>성탄준비 500,000원 · 진급·졸업 100,000원. 11,939,257 + 600,000 = 12,539,257원 (예산의 114.0%).</p></div>
+    </div>
+
+    <h3 class="sub" style="margin-top:44px">2027년 예산안 — 홀리파티 연 1회</h3>
+    <p class="lead" style="margin-bottom:16px">교회 배정 7,000,000원(2026-12-13 확정)은 ‘매주 돌아가는 것’에, 찬조·특별후원은 ‘여름과 행사’에 씁니다. 홀리파티는 연 1회로 11/21(전도축제 후속 프로그램)에 하기로 확정했고, 4/25 야외예배(의견)와 7/24 물놀이 활동 예산은 아직 정하지 않아 아래 합계에 넣지 않았습니다.</p>
+    <div class="grid kpis">
+      <div class="card kpi blue reveal"><p class="lab">교회 배정 (확정)</p><p class="val num">7,000,000<small> 원</small></p><p class="note">11항목 정기 지출 + 예비비</p></div>
+      <div class="card kpi reveal"><p class="lab">찬조 · 특별후원 (목표)</p><p class="val num"><span id="sponsorVal">5,200,000</span><small> 원</small></p><p class="note" id="sponsorNote">여름성경학교 · 홀리파티 연 1회(11/21) · 겨울나들이 (야외예배·물놀이 제외)</p></div>
+      <div class="card kpi coral reveal"><p class="lab">2027 필요액</p><p class="val num"><span id="totalVal">12,200,000</span><small> 원</small></p><p class="note" id="totalNote">2026 예산 대비 +1,200,000원 (+10.9%) · 1~11월 지출 대비 +260,743원 (+2.2%)</p></div>
+    </div>
+    <p class="note">찬조 목표 5,200,000원은 2026년 여름 후원·목적헌금·찬조 3,210,000원의 <b>1.6배</b>입니다. 확정 여부는 임원회의에서 정합니다.</p>
+
+    <h3 class="sub">① 교회 배정 7,000,000원 — 연중 정기 지출</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:130px">구분</th><th>항목</th><th class="r" style="width:170px">금액(원)</th></tr>
+      <tr><td>교재</td><td><b>공과책값 — 팻머스 2027</b> (멤버십 605,000 + 2~4분기 교재 573,000) · 학생 25권 + 티처북 4권 = 29권</td><td class="r num"><b>1,178,000</b></td></tr>
+      <tr><td>주일 운영</td><td>공과재료·활동재료 150,000 · 사무용품 100,000 · 환경정리 200,000</td><td class="r num">450,000</td></tr>
+      <tr><td>주일 운영</td><td>오브젝트 레슨·큐(Q) 소품·MIT 다중지능 체험 재료 (180,000 + 120,000) — THE BASIC 4회는 공과책 기본 수록(0원)</td><td class="r num">300,000</td></tr>
+      <tr><td>주일 운영</td><td>달란트 통장(각 반 선생님 기입·관리)·금액 단위별 도장·중간 보상(더블 달란트 데이, 일정 달란트 도달 시 뽑기 상품) (통장 20권 30,000 + 도장 5종 90,000 + 보상·복습퀴즈 상품 160,000)</td><td class="r num">280,000</td></tr>
+      <tr><td>주일 운영</td><td><b>주일 간식비</b></td><td class="r num"><b>1,100,000</b></td></tr>
+      <tr><td>주일 운영</td><td>교사 간식 및 교제</td><td class="r num">600,000</td></tr>
+      <tr><td>절기·선물</td><td>단체 티셔츠 (2026년 303,500원)</td><td class="r num">300,000</td></tr>
+      <tr><td>절기·선물</td><td><b>생일·새친구·어린이날·스승의날·진급·졸업</b> (홀리파티 선물은 11/21 홀리파티 찬조에 포함)</td><td class="r num"><b>1,050,000</b></td></tr>
+      <tr><td>절기·선물</td><td>종려·부활 절기 활동 · 레크레이션</td><td class="r num">150,000</td></tr>
+      <tr><td>연중행사</td><td>반별친교모임</td><td class="r num">300,000</td></tr>
+      <tr><td>전도·심방</td><td>10월 전도축제(앤드류 작전) 포함 — 초청 선물 125,000 · D-Day 간식 70,000 · 출력 20,000 · 학교 앞 전도·심방 135,000</td><td class="r num">350,000</td></tr>
+      <tr><td>예비</td><td>예비비</td><td class="r num">942,000</td></tr>
+      <tr class="total"><td>합계</td><td>11항목 + 예비비</td><td class="r num">7,000,000</td></tr>
+    </table></div>
+    <p class="note">공과책값 1,178,000원은 실비입니다. 1분기 교재 191,000 · 티처북 201,600 · 1월 멤버십 55,000(합 447,600원)은 2026년 12월 선결제로 이 예산에 없습니다.</p>
+
+    <h3 class="sub">② 찬조 · 특별후원 — 여름과 행사</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th>항목</th><th>근거 · 비고</th><th class="r" style="width:170px">금액(원)</th></tr>
+      <tr><td><b>여름성경학교</b> (7/17~19, 3일)</td><td>2026년 실제 3,290,820원 → 2027년 3,000,000원으로 정리 (찬조·후원). 7/24(토) 물놀이 예산은 별도 협의</td><td class="r num"><b>3,000,000</b></td></tr>
+      <tr><td><b>홀리파티(달란트 잔치) 연 1회</b></td><td>11/21(주일) 1,000,000원 — 전도축제 후속 프로그램. 중간 보상(더블 달란트 데이·뽑기 상품), 달란트 통장 반별 선생님 기입·관리.</td><td class="r num"><b>1,000,000</b></td></tr>
+      <tr><td><b>겨울나들이</b> (눈썰매장)</td><td>1/16(토) 천안 상록리조트 씽씽 눈썰매장 당일 왕복</td><td class="r num"><b>1,200,000</b></td></tr>
+      <tr><td><b>야외예배 · 물놀이</b></td><td>4/25 야외예배(의견, 간단한 게임 준비, 장소 미정 — 배수지공원·한라비발디 뒤 공원·체육관) · 7/24 물놀이 — 장소와 예산은 교사 회의에서 정합니다</td><td class="r num"><b>협의 필요</b></td></tr>
+      <tr class="total"><td>합계 (연 1회)</td><td>배정 7,000,000 + 찬조 5,200,000 = 12,200,000원 (야외예배·물놀이 예산 제외)</td><td class="r num">5,200,000</td></tr>
+    </table></div>
+  </section>
+
+  <!-- 4부 -->
+  <section class="panel" id="panel-part4">
+    <h2 class="sec"><span class="no">4부</span> 2026년 연간계획표 <span class="chip blue" style="font-size:17px;vertical-align:6px">비교 참고</span></h2>
+    <p class="lead">표어 「구원에 이르는 지혜로 자라나는 어린이」(디모데후서 3:15) · 유초등부 단일 부서 · 예배 10:55~12:10 (반별 공과 11:45~12:10). 작년 계획표를 그대로 옮긴 비교 자료입니다.</p>
+    <div class="grid months" id="months2026"></div>
+    <div class="tblwrap reveal" style="margin-top:22px"><table>
+      <tr><th style="width:190px">2026년 운영</th><th>내용</th></tr>
+      <tr><td><b>부서 운영</b></td><td>유치부와 초등부를 나누지 않은 단일 부서 — 예배는 한 번, 반별 공과만 나누었습니다. 반별친교모임(1·9월)·반별회식(9월)·반별 기도위원·헌금위원으로 한 해를 돌렸습니다.</td></tr>
+      <tr><td><b>섬기는 사람들</b></td><td>교역자 서동주 · 부장 이종희 · 부감(차장) 김영효 · 회계 신진슬 · 총무·서기·반 교사 이름은 자료에 없습니다.</td></tr>
+      <tr><td><b>예산</b></td><td>11,000,000원 — 교회재정 7,000,000 + 자체 수입 4,000,000 · 지출 항목 23개(더하면 11,100,000원, 표기 총액과 100,000원 차이)</td></tr>
+    </table></div>
+
+    <h3 class="sub">2027년 계획과 견줄 때 달라진 것</h3>
+    <div class="grid two">
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>겨울나들이</b> — 계획은 눈썰매장 500,000원, 실제는 대전오월드로 가 1,233,490원(예산의 2.5배)을 썼습니다. 2027년은 1,200,000원으로 현실화했습니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>여름성경학교</b> — 실제 지출 3,290,820원. 그중 2,560,000원을 찬조·목적헌금으로 감당했습니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>홀리파티</b> — 계획은 어린이주일(5/3)과 추수감사주일(11/15) 두 번, 실제 5월 1,116,197 + 10월 35,000 + 11월 1,498,860 = 2,650,057원(예산의 176.7%).</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>월례회 셋째 주로 통일</b> — 2026년 본문 ‘셋째 주 12:20’과 연중표 ‘매월 마지막 주’가 섞여 있었습니다. 2027년은 <b>매달 셋째 주일 점심시간</b>으로 확정했습니다(1/17 · 2/21 · 3/21 · 4/18 · 5/16 · 6/20 · 7/18 · 8/15 · 9/19 · 10/17 · 11/21 · 12/19).</p></div>
+    </div>
+  </section>
+
+  <!-- 5부 -->
+  <section class="panel" id="panel-part5">
+    <h2 class="sec"><span class="no">5부</span> 10월 전도 프로그램 「앤드류 작전」</h2>
+    <p class="lead">10/3~10/31 다섯 주일 · 40~44과 · 전도설교 4편 + 친구 초청 주일(D-Day). 별도 행사를 얹는 것이 아니라 10월 한 달 교육과정 자체가 전도가 되도록 짜인 단원입니다.</p>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><p class="lab">기간</p><p class="val num">10/3 ~ 10/31</p><p class="note">다섯 주일</p></div>
+      <div class="card kpi teal reveal"><p class="lab">구성</p><p class="val num">40 ~ 44과</p><p class="note">10단원 「복음을 전하신 예수님」 전체</p></div>
+      <div class="card kpi blue reveal"><p class="lab">설교</p><p class="val">전도 4편 + 복음 1편</p><p class="note">D-4주 ~ D-Day</p></div>
+      <div class="card kpi coral reveal"><p class="lab">예산</p><p class="val num"><span data-count="215000">0</span><small> 원</small></p><p class="note">초청 선물·간식 실비</p></div>
+    </div>
+    <div class="card reveal" style="margin-top:16px">
+      <p style="margin:0;font-size:21px;line-height:1.65">“‘앤드류 작전’은 ‘어린이 전도축제’를 말합니다. 여기서 앤드류는 예수님의 제자 안드레입니다. 안드레는 오병이어 사건에서 아이의 보리떡과 물고기를 예수님께 전달했고, 또 제자가 되기 전인 베드로를 예수님께 데려갔던 제자로 유명합니다. 이에 우리 어린이들도 안드레처럼 복음을 알지 못하는 사람과 예수님을 이어주는 다리 역할을 하길 바라는 마음으로 ‘앤드류 작전’이라고 이름 짓게 되었습니다.”</p>
+      <p class="note" style="margin-top:10px">— 팻머스몰 자주 묻는 질문 「〈홀리키즈 예배 용어〉」 · 같은 주 예꼬클럽은 10단원 「복음파티」로 함께 합니다.</p>
+    </div>
+
+    <h3 class="sub">주차별 흐름 — D-4주에서 D-Day까지</h3>
+    <div class="flow reveal" id="andrewFlow"></div>
+    <div class="tblwrap reveal" style="margin-top:18px"><table>
+      <tr><th style="width:110px">주일</th><th style="width:90px">과</th><th>제목 · 본문</th><th style="width:190px">팻머스 표기</th><th>그 주일에 할 일 (제안)</th></tr>
+      <tr><td class="num"><b>10/3</b></td><td>40과</td><td><b>예수님은 복음을 전하셨어요</b> · 눅 4:42-44</td><td><span class="chip blue">전도설교 1 · D-4주</span></td><td>전도할 친구 작정, 기도문 카드 작성</td></tr>
+      <tr><td class="num"><b>10/10</b></td><td>41과</td><td><b>나는 그리스도의 편지예요</b> · 고후 3:1-5</td><td><span class="chip blue">전도설교 2 · D-3주</span></td><td>초대 카드 만들기, 친구 이름 적기</td></tr>
+      <tr><td class="num"><b>10/17</b></td><td>42과</td><td><b>에스겔을 따라가요</b> · 겔 3:16-21</td><td><span class="chip blue">전도설교 3 · D-2주</span></td><td>친구에게 선물 전하기</td></tr>
+      <tr><td class="num"><b>10/24</b></td><td>43과</td><td><b>어린이 전도왕</b> · 롬 10:13-15</td><td><span class="chip blue">전도설교 4 · D-1주</span></td><td>초대장 전달, 참석 명단 확인</td></tr>
+      <tr class="total"><td class="num">10/31</td><td>44과</td><td>바르게 알아요 · 행 9:1-7</td><td>복음설교 1 · D-Day</td><td>친구 초청 주일 — 환영·복음·선물</td></tr>
+    </table></div>
+
+    <h3 class="sub">필요 물품과 예산 — 215,000원의 내역</h3>
+    <div class="card reveal" id="andrewBudget"></div>
+    <p class="note">교회 배정의 전도·심방 350,000원 = 전도축제 215,000 + 학교 앞 전도·결석자 심방 135,000원. 금액은 학생 25명(초등 10·유년 10·유치 5) 기준입니다.</p>
+
+    <h3 class="sub">준비사항 — 언제 무엇을 갖추는가</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:150px">때</th><th style="width:220px">할 일</th><th>내용</th></tr>
+      <tr><td><b>9월 중</b></td><td>교재·자료 확인</td><td>팻머스 멤버십에서 10단원 5주차 예배자료를 미리 내려받아 40~44과 전체를 한 번 훑습니다.</td></tr>
+      <tr><td><b>9월 말</b></td><td>명단·작정 준비</td><td>반 교사에게 작정카드를 미리 나눠 주고, 작정 인원을 9월 마지막 주에 취합합니다.</td></tr>
+      <tr><td><b>10/3 전</b></td><td>물품 준비</td><td>초대장·작정카드·기도문카드, 이름표, 환영 팻말을 D-4주 전까지 출력·준비합니다.</td></tr>
+      <tr><td><b>10/24</b></td><td>최종 확인</td><td>참석 명단·인원을 확정해 간식·선물 수량을 맞추고, D-Day 순서와 교사별 역할(맞이·등록·사진·간식)을 정합니다.</td></tr>
+      <tr><td><b>10/31</b></td><td>D-Day 운영</td><td>친구 맞이 → 복음설교(44과) → 반별 환영·선물 → 사진. 새 친구는 이후 4주 돌봄(1주 환영 / 2주 성경 / 3주 복음 / 4주 정식 등반)으로 이어 줍니다.</td></tr>
+    </table></div>
+
+    <h3 class="sub">D-Day(10/31) 당일 순서 (제안)</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:130px">시간</th><th style="width:230px">순서</th><th>내용</th></tr>
+      <tr><td class="num"><b>10:05</b></td><td>교사 기도회</td><td>D-Day 점검 — 명단·역할·돌발 상황 분담, 합심기도</td></tr>
+      <tr><td class="num"><b>10:30</b></td><td>등록·명찰</td><td>새 친구 이름표 작성, 반 배정, 보호자 연락처 확인</td></tr>
+      <tr><td class="num"><b>10:40</b></td><td>맞이·차량</td><td>복도에서 맞이, 차량 운행, 새 친구는 담당 교사가 직접 안내</td></tr>
+      <tr><td class="num"><b>10:55</b></td><td>1 사도신경 · 2 찬양 율동</td><td>사도신경송으로 시작해 아이들이 아는 곡 위주로 2~3곡 — 새 친구도 따라 부를 수 있게</td></tr>
+      <tr><td class="num"><b>11:04</b></td><td>3 카운트다운/주제발표 · 4 M.I.T. · 5 말씀챈트</td><td>큐맨(여러 명 분담)이 카운트다운(영상) → 큐맨 퀴즈(PPT)로 주제를 발표하고 MIT 활동 → 말씀챈트로 이어 갑니다</td></tr>
+      <tr><td class="num"><b>11:13</b></td><td>6 대표기도</td><td>초등 어린이 1명 (미리 연습)</td></tr>
+      <tr><td class="num"><b>11:15</b></td><td>7 말씀의 시간</td><td>복음설교 1 — 44과 ‘바르게 알아요’(행 9:1-7), 친구에게 복음을 분명하게</td></tr>
+      <tr><td class="num"><b>11:30</b></td><td>8 헌금</td><td>헌금송과 헌금기도 — 헌금은 새 친구에게 부담 주지 않게 안내</td></tr>
+      <tr><td class="num"><b>11:33</b></td><td>9 주기도문 · 환영</td><td>주기도문송으로 예배를 마치고 새 친구 이름 부르고 선물·기념품 전달, 단체 사진</td></tr>
+      <tr><td class="num"><b>11:35</b></td><td>반별 공과·간식</td><td>반별 환영 인사와 간식·다과, 보호자께 안내지 전달 (공과 11:35~12:00)</td></tr>
+    </table></div>
+    <p class="note">평주일 시간을 그대로 두고 D-Day 순서만 예배 안에 끼워 넣은 안입니다. 예배 총 길이는 평주일과 같습니다.</p>
+  </section>
+
+  <!-- 6부 -->
+  <section class="panel" id="panel-part6">
+    <h2 class="sec"><span class="no">6부</span> 말씀 교육 「THE BASIC」 4회</h2>
+    <p class="lead">단원 5주차 신앙의 기초 훈련 · 1/31 · 5/30 · 8/29 · 10/31. ‘5과짜리 교리 과정’이 아니라, 1·5·8·10단원 5주차에 한 번씩 들어가는 자리입니다.</p>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><p class="lab">횟수</p><p class="val">연 4회</p><p class="note">1·5·8·10단원</p></div>
+      <div class="card kpi teal reveal"><p class="lab">자리</p><p class="val">단원 5주차</p><p class="note">1회분 = 1과 (5·22·35·44과)</p></div>
+      <div class="card kpi blue reveal"><p class="lab">날짜</p><p class="val num" style="font-size:29px">1/31 · 5/30 · 8/29 · 10/31</p><p class="note">네 주일</p></div>
+      <div class="card kpi coral reveal"><p class="lab">추가 비용</p><p class="val num">0<small> 원</small></p><p class="note">팻머스 멤버십 기본 제공</p></div>
+    </div>
+    <div class="card reveal" style="margin-top:16px">
+      <p style="margin:0;font-size:21px;line-height:1.65">“5주차 THE BASIC · 신앙의 기초 훈련 — 소금과 빛의 삶을 지속 가능하게 하는 핵심 신앙 가치를 배우고, 말씀 위에 신앙의 뿌리를 깊게 내리는 기초 훈련을 합니다.”</p>
+      <p class="note" style="margin-top:10px">— 팻머스 2027 유초등부 홀리키즈 커리큘럼 2쪽</p>
+    </div>
+
+    <h3 class="sub">4회 일정과 각 회의 내용</h3>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))" id="basicCards"></div>
+
+    <h3 class="sub">한 단원 안에서 THE BASIC이 놓이는 자리 (1단원 예)</h3>
+    <div class="flow reveal">
+      <div class="step"><p class="big">L</p><p class="sm"><b>Lord</b> · 1주차 1/3 (1과)<br>참된 주인이신 예수님을 만납니다.</p></div><div class="arr">→</div>
+      <div class="step"><p class="big">I</p><p class="sm"><b>Identity</b> · 2주차 1/10 (2과)<br>‘소금이 되어라’가 아니라 ‘너희가 소금이라’.</p></div><div class="arr">→</div>
+      <div class="step"><p class="big">F</p><p class="sm"><b>Followship</b> · 3주차 1/17 (3과)<br>소금과 빛으로 산 인물을 따라갑니다.</p></div><div class="arr">→</div>
+      <div class="step"><p class="big">E</p><p class="sm"><b>Execute</b> · 4주차 1/24 (4과)<br>세상에 선한 영향력을 끼치는 삶을 실천합니다.</p></div><div class="arr">→</div>
+      <div class="step final"><p class="big">THE BASIC</p><p class="sm"><b>5주차</b> · 1/31 (5과)<br>핵심 신앙 가치를 배우고 뿌리를 깊게 내립니다.</p></div>
+    </div>
+    <p class="note">5주차는 4주 순환의 반복이 아니라 그 단원을 닫는 기초 훈련입니다. 5주가 있는 달만 생기고, 나머지 8개 단원은 4주(L-I-F-E)로 끝납니다.</p>
+
+    <h3 class="sub">진행 방식 — 우리 부서에서 이렇게 돌립니다</h3>
+    <div class="grid two">
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>예배 안에서</b> — 5주차 주일은 그 과(5·22·35·44과)의 본문으로 예배를 드립니다. 말씀챈트·말씀의 시간을 그 과에 맞춥니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>공과에서</b> — 반별 공과(11:35~12:00)에도 그 과의 공과로 진행합니다. 예배와 공과가 같은 주제인 원포인트 구조입니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>네 번을 하나로</b> — 회마다 달란트 도장을 찍고, 4회를 마친 어린이에게 수료증을 줍니다. ‘기본기 4단계’로 기억되게 합니다.</p></div>
+      <div class="card reveal"><p style="margin:0;font-size:20px"><b>아이에게 남기는 한 문장</b> — 회마다 핵심을 한 문장으로 정해 공과책에 적게 하고, 다음 회 시작 때 지난 문장을 다시 확인합니다.</p></div>
+    </div>
+    <p class="note">수료 기준(예: 4회 가운데 3회 이상)은 1월 첫 주(1/3)에 교사와 아이들에게 미리 알립니다. 활동 재료·도장·수료증 모두 기존 예산 안에서 해결되어 <b>추가 비용 0원</b>입니다.</p>
+
+    <h3 class="sub">회차별 운영 카드 — 그 주에 준비하고 남길 것</h3>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:130px">회차</th><th>그 주 예배·공과</th><th style="width:280px">준비물</th><th style="width:230px">남길 기록</th></tr>
+      <tr><td><b>1회 · 1/31</b></td><td>5과 ‘유일한 기준’(딤후 3:15-17) — 1단원 마무리</td><td>멤버십 기본 제공(예배PPT·공과책), 달란트 도장</td><td>도장 1개, 1회 기억 문장</td></tr>
+      <tr><td><b>2회 · 5/30</b></td><td>22과 ‘예수님 안에 거하는 삶’(요 15:4-7) — 5단원 마무리</td><td>멤버십 기본 제공, 달란트 도장</td><td>도장 2개, 1회 문장 확인</td></tr>
+      <tr><td><b>3회 · 8/29</b></td><td>35과 ‘서로 용서해요’(창 50:15-21) — 8단원 마무리</td><td>멤버십 기본 제공, 달란트 도장</td><td>도장 3개, 2회 문장 확인</td></tr>
+      <tr><td><b>4회 · 10/31</b></td><td>44과 ‘바르게 알아요’(행 9:1-7) — 10단원·전도축제 D-Day</td><td>멤버십 기본 제공, 수료증 출력</td><td>수료증 수여, 4회 문장 확인</td></tr>
+    </table></div>
+  </section>
+
+  <!-- 협의 -->
+  <section class="panel" id="panel-decide">
+    <h2 class="sec">협의 · 결정 필요 사항</h2>
+    <p class="lead">아직 정해야 할 것들을 한곳에 모았습니다. 설명할 때 이 화면에서 바로 정하면 됩니다.</p>
+    <ul class="decide">
+      <li class="reveal"><span class="mark">1</span><span><b>야외예배·물놀이 장소와 예산</b> — 4/25(주일) 야외예배(의견, 간단한 게임 준비)의 장소(배수지공원·한라비발디 뒤 공원·체육관 중 미정)와 7/24(토) 물놀이의 장소·예산을 정하고, 찬조 목표에 포함할지 결정합니다. <span class="chip">현재 합계 12,200,000원에 미포함</span></span></li>
+      <li class="reveal"><span class="mark">2</span><span><b>여름성경학교 날짜 조율</b> — 7/17(토)~19(월) 3일 집중 + 7/24(토) 물놀이로 두되, 교회 전체 일정과 겹치는 부분은 「교회 전체」 탭 조율 표를 보고 날짜를 확정합니다.</span></li>
+      <li class="reveal"><span class="mark">3</span><span><b>임원회의에서 정할 것</b> — 찬조 목표 5,200,000원 확정 여부 / 11/21 홀리파티(연 1회) 1,000,000원·중간 보상 운영 / 1/16 눈썰매장 버스 단가·인원.</span></li>
+      <li class="reveal"><span class="mark">4</span><span><b>서기 미정</b> — 2027년 섬기는 사람들 중 서기가 비어 있습니다.</span></li>
+      <li class="reveal"><span class="mark">5</span><span><b>10/31 겹침</b> — 44과 THE BASIC 4회차 + 전도축제 D-Day. 친구 초청 주일 중심으로 운영하고 THE BASIC은 수료증 수여만 흡수하는 안 권장 (팻머스 담당자 확인 권장).</span></li>
+      <li class="reveal"><span class="mark">6</span><span><b>앤드류 작전 D-Day 담당자</b> — 진행·등록·간식·사진 담당 미정, 교사 회의에서 지정. 유아부(예꼬클럽 「복음파티」)와 통합 여부도 결정 필요.</span></li>
+      <li class="reveal"><span class="mark">7</span><span><b>THE BASIC 수료 기준</b> — 예: 4회 중 3회 이상. 연초 1/3에 공지합니다.</span></li>
+    </ul>
+  </section>
+
+
+  <!-- 교회 전체 (별도 영역) -->
+  <section class="panel" id="panel-church">
+    <div class="church-band">
+      <span class="scope">별도 영역 · 참고용</span>
+      <h2>담임목사님 교회 전체 사역</h2>
+      <p>2027년 목회계획서 기준입니다. <b>유초등부 계획이 아닙니다.</b> 유초등부 일정과 섞지 않고, 겹치는 날을 확인할 때만 이 영역을 봅니다.</p>
+    </div>
+    <div class="grid kpis">
+      <div class="card kpi blue reveal"><p class="lab">교회 표어</p><p class="val" style="font-size:28px;line-height:1.3">하나님을 가까이하는 교회</p><p class="note">야고보서 4:8</p></div>
+      <div class="card kpi blue reveal"><p class="lab">교육위원장</p><p class="val">조성환</p><p class="note">교회 전체 교육 조직</p></div>
+    </div>
+
+    <h3 class="sub">교회 전체 주요 절기 · 행사</h3>
+    <div class="church-zone reveal">
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">1/24 공동의회</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">2/10 재의수요일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">2/10~3/27 153 성경쓰기</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">3/21 종려주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">3/28 부활주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">4/25 오후 열린구역예배</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">5/2 어린이주일 온세대예배</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">5/9 어버이주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">5/16 스승의주일 · 성령강림주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">7/4 맥추감사주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">7/18 상반기 공동의회</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">7/25 주간 교육부서 여름성경학교</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">10/31 종교개혁주일</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">11/21 추수감사절</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">12/19 성탄주일 · 예산 공동의회</span>
+        <span class="chip blue" style="font-size:18px;padding:8px 16px">12/25 전교인성탄절예배</span>
+      </div>
+    </div>
+
+    <h3 class="sub">유초등부와 겹치는 날 — 조율 확인용</h3>
+    <p class="lead" style="margin-bottom:16px">왼쪽은 교회 전체, 오른쪽은 유초등부입니다. 두 계획을 합치는 표가 아니라, 날짜가 겹치는지만 확인하는 표입니다.</p>
+    <div class="tblwrap reveal"><table>
+      <tr><th style="width:130px">날짜</th><th>교회 전체 (담임목사님 계획서)</th><th>유초등부 (월례회 확정)</th><th style="width:200px">확인할 것</th></tr>
+      <tr><td class="num"><b>4/25</b> (주일)</td><td>오후 열린구역예배</td><td>야외예배(의견) · 간단한 게임 준비 · 장소 미정</td><td>야외예배 시간·장소</td></tr>
+      <tr><td class="num"><b>5/2</b> (주일)</td><td>어린이주일 온세대예배</td><td>어린이주일 · 생일파티</td><td>예배 형태</td></tr>
+      <tr><td class="num"><b>7/18</b> (주일)</td><td>상반기 공동의회</td><td>여름성경학교 7/17~19 가운데 날 · 월례회</td><td><b>날짜 조율 필요</b></td></tr>
+      <tr><td class="num"><b>7/25</b> 주간</td><td>교육부서 여름성경학교</td><td>7/24(토) 물놀이</td><td><b>날짜 조율 필요</b></td></tr>
+      <tr><td class="num"><b>10/31</b> (주일)</td><td>종교개혁주일</td><td>전도축제 D-Day · 친구 초청 · THE BASIC 4회</td><td>운영 중심 정하기</td></tr>
+      <tr><td class="num"><b>11/21</b> (주일)</td><td>추수감사절</td><td>홀리파티(연 1회) · 월례회</td><td>시간 배분</td></tr>
+      <tr><td class="num"><b>12/19</b> (주일)</td><td>성탄주일 · 예산 공동의회</td><td>성탄 발표회 · 월례회</td><td>시간 배분</td></tr>
+      <tr><td class="num"><b>12/25</b> (토)</td><td>전교인성탄절예배</td><td>유초등부 행사 없음</td><td>—</td></tr>
+    </table></div>
+    <p class="note">기준일 2026. 12. 21. · 교회 전체 일정이 바뀌면 이 영역만 고치고, 유초등부 계획은 월례회 확정 내용으로 따로 관리합니다.</p>
+  </section>
+
+  <footer>
+    금천중앙교회 유초등부 · 서동주 · 「2027년 금천중앙교회 유초등부 사역 종합서 (계획·예배·예산·프로그램)」를 화면으로 옮긴 것으로, 기준일 2026. 12. 21. — 유초등부 계획(12월 월례회 확정: 공과 교재 29권, 홀리파티 11/21 연 1회·중간 보상·달란트 통장 반별 관리, 월례회 매달 셋째 주일 점심시간, 팻머스 콘텐츠·큐맨 분담, 4/25 야외예배 장소 미정, 여름성경학교 7/17~19·7/24 물놀이)과 담임목사님 교회 전체 사역(2027년 목회계획서)은 섞지 않고, 교회 전체는 「교회 전체 · 참고」 탭에 따로 뒀습니다.
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fmt(n){ return n.toLocaleString("ko-KR"); }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- data: 2027 months ---------- */
+/* [월, 단원, 주일행 [일, 절기, 활동, 공휴일]] */
+var M27 = [
+[1,"1단원 · 소금이신 예수님 · 1~5과",[[3,"신년주일","신입생 환영회 · 반 편성 / 반별 친교 모임","1일(금) 신정"],[10,"","생일파티",""],[17,"","월례회(점심시간)","16일(토) 겨울나들이 — 상록리조트 눈썰매장 (당일 왕복)"],[24,"","",""],[31,"","말씀암송 · 성경 골든벨","THE BASIC 1회 (5과)"]]],
+[2,"2단원 · 빛이신 예수님 · 6~9과",[[7,"설날","설맞이 민속놀이 · 레크레이션","6(토)~8(월) 설 연휴 / 9(화) 대체"],[14,"사순절 1주","생일파티",""],[21,"사순절 2주","월례회(점심시간)",""],[28,"사순절 3주","말씀암송 · 성경 골든벨",""]]],
+[3,"3단원 · 고난받으신 예수님 · 10~13과",[[7,"사순절 4주","생일파티","1일(월) 삼일절"],[14,"사순절 5주","",""],[21,"종려주일","월례회(점심시간)","고난주간 22~27일"],[28,"부활주일","말씀암송 · 성경 골든벨",""]]],
+[4,"4단원 · 부활하신 예수님 · 14~17과",[[4,"","생일파티",""],[11,"","",""],[18,"","월례회(점심시간)",""],[25,"","야외예배(의견) · 간단한 게임 준비 · 말씀암송 · 성경 골든벨","장소 미정 — 배수지공원·한라비발디 뒤 공원·체육관"]]],
+[5,"5단원 · 사랑의 예수님 · 18~22과",[[2,"어린이주일","생일파티","1일(토) 노동절 / 5일(수) 어린이날"],[9,"어버이주일","",""],[16,"스승의주일 · 성령강림주일","교사 감사 편지 · 월례회(점심시간)","13일(목) 부처님오신날"],[23,"","",""],[30,"","말씀암송 · 성경 골든벨","THE BASIC 2회 (22과)"]]],
+[6,"6단원 · 말씀이신 예수님 · 23~26과",[[6,"","생일파티","6일(일) 현충일"],[13,"","여름사역 자체세미나",""],[20,"","월례회(점심시간)",""],[27,"","말씀암송 · 성경 골든벨",""]]],
+[7,"7단원 · 성령을 약속하신 예수님 · 27~30과",[[4,"","생일파티 · 성경학교 홍보영상","교회 전체 일정과 겹침 — 「교회 전체」 탭 참고"],[11,"","여름사역 준비",""],[18,"","여름성경학교 (17일(토)~19일(월), 3일 집중) · 월례회(점심시간)","17일(토) 제헌절 / 19일(월) 대체공휴일 · 교회 전체 일정과 겹침 — 날짜 조율 필요"],[25,"","","24일(토) 물놀이만 · 교회 전체 일정과 겹침 — 날짜 조율 필요"]]],
+[8,"8단원 · 평화의 왕이신 예수님 · 31~35과",[[1,"","생일파티",""],[8,"","여름사역 후기 · 연결활동",""],[15,"","월례회(점심시간)","15일(일) 광복절 / 16일(월) 대체"],[22,"","",""],[29,"","말씀암송 · 성경 골든벨","THE BASIC 3회 (35과)"]]],
+[9,"9단원 · 자연을 다스리시는 예수님 · 36~39과",[[5,"","생일파티 · 반별친교모임",""],[12,"","","14(화)~16(목) 추석 연휴"],[19,"","월례회(점심시간)",""],[26,"","말씀암송 · 성경 골든벨",""]]],
+[10,"10단원 · 복음을 전하신 예수님 · 40~44과",[[3,"","생일파티 · 전도축제 시작 (앤드류 작전 D-4주)","3일(일) 개천절 / 4일(월) 대체"],[10,"","전도설교 2 · 친구 초청","9일(토) 한글날 / 11일(월) 대체"],[17,"","전도설교 3 · 친구 초청 · 월례회(점심시간)",""],[24,"","전도설교 4 · 초청장 나눔",""],[31,"","전도축제 D-Day · 친구 초청","THE BASIC 4회 (44과)와 같은 날"]]],
+[11,"11단원 · 감사의 왕이신 예수님 · 45~48과",[[7,"","생일파티",""],[14,"","",""],[21,"","홀리파티(연 1회·전도축제 후속) · 중간 보상 · 월례회(점심시간)","달란트 통장 반별 선생님 기입·관리"],[28,"대림절 1주","말씀암송 · 성경 골든벨",""]]],
+[12,"12단원 · 섬김의 왕이신 예수님 · 49~52과",[[5,"대림절 2주","생일파티 · 성탄 준비",""],[12,"대림절 3주","",""],[19,"","성탄 발표회 · 월례회(점심시간)","교회 전체 일정과 겹침 — 「교회 전체」 탭 참고"],[26,"수료주일","수료 · 졸업 · 진급 예배","27일(월) 대체공휴일"]]]
+];
+function monthCard(m, unit, rows, half){
+  var lis = rows.map(function(r){
+    var what = "";
+    if(r[1]) what += '<span class="fest">'+esc(r[1])+'</span>' + (r[2] ? " · " : "");
+    what += esc(r[2]);
+    if(!r[1] && !r[2]) what = '<span class="empty">평주일 예배 · 반별 공과</span>';
+    if(r[3]) what += '<span class="hol">'+esc(r[3])+'</span>';
+    return '<li><span class="d num">'+r[0]+'일</span><span class="what">'+what+'</span></li>';
+  }).join("");
+  return '<article class="card month reveal" data-half="'+half+'"><header><p class="m">'+m+'월</p><p class="unit">'+esc(unit)+'</p></header><ul>'+lis+'</ul></article>';
+}
+document.getElementById("months2027").innerHTML = M27.map(function(x){
+  var head = "";
+  if(x[0] === 1) head = '<h3 class="half-head" data-half-head="first">상반기<span>1~6월 · 1~6단원 · 1~26과</span></h3>';
+  if(x[0] === 7) head = '<h3 class="half-head" data-half-head="second">하반기<span>7~12월 · 7~12단원 · 27~52과</span></h3>';
+  return head + monthCard(x[0], x[1], x[2], x[0] <= 6 ? "first" : "second");
+}).join("");
+
+/* ---------- data: 2026 months (비교) ---------- */
+var M26 = [
+[1,"주제 · 서원기도",[[4,"신년주일","반편성 · 반별친교모임","1일 신정 · 신년특새"],[11,"","생일파티",""],[18,"","","눈썰매장"],[25,"","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[2,"주제 · 실천",[[1,"","생일파티",""],[15,"","명절놀이 · 레크레이션","16~18일 설 명절 · 18일 재의수요일"],[22,"사순절","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[3,"주제 · 봉사",[[1,"사순절","생일파티","1일 삼일절 · 2일 대체휴일"],[29,"종려주일","말씀암송 · 복습퀴즈","월례회 및 기도회 · 고난주간"]]],
+[4,"주제 · 헌신",[[5,"부활주일","생일파티","성금요일 4/3(금)"],[26,"","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[5,"주제 · 가정",[[3,"어린이주일","생일파티 · 홀리파티","5일 어린이날 · 온세대예배"],[10,"어버이주일","",""],[17,"스승의주일","",""],[24,"성령강림절","","여름사역 준비 시작"],[31,"삼위일체주일","말씀암송 · 복습퀴즈","월례회 및 기도회 · 2학기 공과교재 구입"]]],
+[6,"주제 · 애국",[[7,"","생일파티","6일(토) 현충일"],[14,"","","여름사역 자체세미나"],[28,"","","여름사역 홍보 시작"]]],
+[7,"주제 · 교육",[[5,"맥추감사주일","생일파티","여름 홍보영상 · 교사특송"],[12,"","","여름성경학교 11~12일 (표기)"],[19,"","","여름성경학교 18~19일 (표기)"],[26,"","말씀암송 · 성경학교 복습퀴즈","월례회 및 기도회 (여름사역 후기)"]]],
+[8,"주제 · 수양",[[2,"","생일파티",""],[9,"","여름사역 연결활동","15일(토) 광복절"],[30,"","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[9,"주제 · 기도",[[6,"","생일파티 · 반별친교모임",""],[27,"","말씀암송 · 복습퀴즈","월례회 및 기도회 · 24~26일 추석"]]],
+[10,"주제 · 전도",[[4,"","생일파티","3일 개천절 · 9일 한글날"],[25,"종교개혁주일","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[11,"주제 · 감사",[[1,"","생일파티",""],[15,"추수감사주일","홀리파티","성탄축하·대림절 준비 시작"],[29,"대림절","말씀암송 · 복습퀴즈","월례회 및 기도회"]]],
+[12,"주제 · 결산과 준비",[[6,"대림절","생일파티",""],[20,"대림절","성탄축하발표","25일 성탄절 · 2027년 공과교재 구입"],[27,"진급예배","말씀암송 · 복습퀴즈","31일 송구영신 · 월례회 및 기도회"]]]
+];
+document.getElementById("months2026").innerHTML = M26.map(function(x){
+  return monthCard(x[0], x[1], x[2], x[0] <= 6 ? "first" : "second");
+}).join("");
+
+/* ---------- finance ---------- */
+var FIN = [
+[1,0,4600691,1596020,3004671],[2,3004671,141230,274650,2871251],[3,2871251,270617,313690,2828178],
+[4,2828178,180000,1200407,1807771],[5,1807771,129600,937660,999711],[6,999711,3851384,1563450,3287645],
+[7,3287645,2858530,2693520,3452655],[8,3452655,111201,690600,2873256],[9,2873256,138650,453250,2558656],
+[10,2558656,81164,316340,2323480],[11,2323480,664228,1899670,1088038]
+];
+var maxFin = 4600691;
+document.getElementById("monthlyChart").innerHTML =
+  '<p style="margin:0 0 10px;font-weight:800;font-size:19px">월별 수입 <span class="chip teal">초록</span> · 지출 <span class="chip coral">주황</span> <span style="color:var(--sub);font-weight:600;font-size:16px">(교회재정은 1월·6월에 350만 원씩)</span></p>' +
+  FIN.map(function(r){
+    return '<div class="bar-row"><span><b>'+r[0]+'월</b> 수입</span><div class="bar-track"><div class="bar-fill teal" data-w="'+(r[2]/maxFin*100).toFixed(1)+'"></div></div><span class="bar-val num">'+fmt(r[2])+'</span></div>' +
+           '<div class="bar-row"><span style="color:var(--sub)">'+r[0]+'월 지출</span><div class="bar-track"><div class="bar-fill coral" data-w="'+(r[3]/maxFin*100).toFixed(1)+'"></div></div><span class="bar-val num">'+fmt(r[3])+'</span></div>';
+  }).join("");
+document.getElementById("monthlyTable").innerHTML =
+  '<tr><th>월</th><th class="r">전월 이월</th><th class="r">수입</th><th class="r">지출</th><th class="r">월말 잔액</th></tr>' +
+  FIN.map(function(r){ return '<tr><td><b>'+r[0]+'월</b></td><td class="r num">'+fmt(r[1])+'</td><td class="r num">'+fmt(r[2])+'</td><td class="r num">'+fmt(r[3])+'</td><td class="r num"><b>'+fmt(r[4])+'</b></td></tr>'; }).join("") +
+  '<tr class="total"><td>1~11월</td><td class="r">—</td><td class="r num">13,027,295</td><td class="r num">11,939,257</td><td class="r num">1,088,038</td></tr>';
+
+var EXEC = [
+["겨울나들이 (눈썰매장 → 대전오월드)",500000,1233490,246.7],
+["달란트시장 (홀리파티)",1500000,2650057,176.7],
+["어린이날",300000,387000,129.0],
+["여름성경학교",3000000,3290820,109.7],
+["반별친교모임",300000,302700,100.9],
+["주일 간식비",1200000,1167180,97.3],
+["공과책값 (2학기분)",500000,472000,94.4],
+["교사 간식 및 교제",800000,724200,90.5],
+["생일",500000,367140,73.4]
+];
+document.getElementById("execChart").innerHTML = EXEC.map(function(r){
+  var cls = r[3] >= 130 ? "coral" : (r[3] > 100 ? "" : "teal");
+  return '<div class="bar-row"><span>'+esc(r[0])+'</span><div class="bar-track"><div class="bar-fill '+cls+'" data-w="'+Math.min(r[3]/2.6,100).toFixed(1)+'"></div></div><span class="bar-val num">'+r[3].toFixed(1)+'%</span></div>' +
+    '<p class="note" style="margin:0 0 8px 204px">예산 '+fmt(r[1])+'원 → 집행 '+fmt(r[2])+'원</p>';
+}).join("") + '<p class="note">23항목 계: 예산 11,100,000원 → 집행 11,307,717원 (101.9%). 달란트시장은 5월 1,116,197 · 10월 35,000 · 11월 1,498,860원.</p>';
+
+var ANDREW = [
+["초청 선물·기념품","25명(초청 20 + 여유 5) × 5,000원",125000,""],
+["D-Day 간식·다과","35명(어린이 25 + 새 친구·교사 여유) × 2,000원",70000,"teal"],
+["초대장·이름표 출력","교회 프린터 출력(용지·토너)",20000,"blue"]
+];
+document.getElementById("andrewBudget").innerHTML = ANDREW.map(function(r){
+  return '<div class="bar-row"><span>'+esc(r[0])+'</span><div class="bar-track"><div class="bar-fill '+r[3]+'" data-w="'+(r[2]/215000*100).toFixed(1)+'"></div></div><span class="bar-val num">'+fmt(r[2])+'원</span></div>' +
+    '<p class="note" style="margin:0 0 8px 204px">'+esc(r[1])+'</p>';
+}).join("") + '<p style="margin:10px 0 0;font-size:20px"><b>계 215,000원</b> — 전도축제(앤드류 작전) 몫</p>';
+
+document.getElementById("andrewFlow").innerHTML = [
+["D-4주","10/3 · 40과<br>친구 작정·기도문 카드",0],["D-3주","10/10 · 41과<br>초대 카드 만들기",0],
+["D-2주","10/17 · 42과<br>친구에게 선물 전하기",0],["D-1주","10/24 · 43과<br>초대장 전달·명단 확인",0],
+["D-Day","10/31 · 44과<br>친구 초청 주일",1]
+].map(function(s,i,arr){
+  return '<div class="step'+(s[2]?" final":"")+'"><p class="big">'+s[0]+'</p><p class="sm">'+s[1]+'</p></div>' + (i<arr.length-1?'<div class="arr">→</div>':"");
+}).join("");
+
+var BASIC = [
+[1,"1/31","1단원 소금이신 예수님","5과 · 유일한 기준","딤후 3:15-17","1단원 마무리"],
+[2,"5/30","5단원 사랑의 예수님","22과 · 예수님 안에 거하는 삶","요 15:4-7","어린이주일(5/2) 뒤"],
+[3,"8/29","8단원 평화의 왕이신 예수님","35과 · 서로 용서해요","창 50:15-21","여름성경학교 뒤"],
+[4,"10/31","10단원 복음을 전하신 예수님","44과 · 바르게 알아요","행 9:1-7","전도축제 D-Day와 같은 날"]
+];
+document.getElementById("basicCards").innerHTML = BASIC.map(function(b){
+  return '<div class="card reveal"><p style="margin:0"><span class="chip'+(b[0]===4?" coral":"")+'">'+b[0]+'회 · '+b[1]+'</span></p>' +
+    '<p style="margin:12px 0 2px;font-size:23px;font-weight:800">'+esc(b[3])+'</p>' +
+    '<p style="margin:0;color:var(--sub);font-size:17px">'+esc(b[2])+'<br>본문 '+esc(b[4])+' · '+esc(b[5])+'</p></div>';
+}).join("");
+
+/* ---------- count-up ---------- */
+function countUp(el){
+  var target = parseInt(el.getAttribute("data-count"),10);
+  if(reduced || !target){ el.textContent = fmt(target||0); return; }
+  var dur = 1300, start = null;
+  function tick(t){
+    if(!start) start = t;
+    var p = Math.min((t-start)/dur, 1);
+    var eased = 1 - Math.pow(1-p, 3);
+    el.textContent = fmt(Math.round(target*eased));
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function animateNum(el, target){
+  var from = parseInt(el.textContent.replace(/[^0-9]/g,""),10) || 0;
+  if(reduced){ el.textContent = fmt(target); return; }
+  var dur = 700, start = null;
+  function tick(t){
+    if(!start) start = t;
+    var p = Math.min((t-start)/dur, 1);
+    var eased = 1 - Math.pow(1-p, 3);
+    el.textContent = fmt(Math.round(from + (target-from)*eased));
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- reveal + bars + counters ---------- */
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(!en.isIntersecting) return;
+    en.target.classList.add("in");
+    en.target.querySelectorAll("[data-count]").forEach(function(c){
+      if(!c.dataset.done){ c.dataset.done = "1"; countUp(c); }
+    });
+    en.target.querySelectorAll(".bar-fill").forEach(function(b){ b.style.width = b.getAttribute("data-w") + "%"; });
+    io.unobserve(en.target);
+  });
+},{threshold:0.05, rootMargin:"0px 0px 500px 0px"});
+/* counters show their final value until the count-up runs, so a static
+   capture never reads 0 */
+document.querySelectorAll("[data-count]").forEach(function(c){
+  c.textContent = fmt(parseInt(c.getAttribute("data-count"),10)||0);
+});
+function observeAll(){
+  document.querySelectorAll(".reveal:not(.in), .hk").forEach(function(el){ io.observe(el); });
+}
+observeAll();
+
+/* ---------- tabs ---------- */
+var tabs = document.querySelectorAll(".tab");
+function showTab(id){
+  document.body.classList.remove("show-all");
+  document.getElementById("allBtn").classList.remove("on");
+  document.getElementById("allBtn").textContent = "전체 펼치기";
+  tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-tab")===id ? "true":"false"); });
+  document.querySelectorAll(".panel").forEach(function(p){
+    p.classList.toggle("active", p.id === "panel-"+id);
+  });
+  observeAll();
+  window.scrollTo({top: document.querySelector(".tabbar").offsetTop - 4, behavior: reduced ? "auto":"smooth"});
+}
+tabs.forEach(function(t){ t.addEventListener("click", function(){ showTab(t.getAttribute("data-tab")); }); });
+document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-goto")); }); });
+document.getElementById("allBtn").addEventListener("click", function(){
+  var on = document.body.classList.toggle("show-all");
+  this.classList.toggle("on", on);
+  this.textContent = on ? "탭으로 보기" : "전체 펼치기";
+  if(on){ document.querySelectorAll(".panel").forEach(function(p){ p.classList.add("active"); }); }
+  else { showTab("overview"); }
+  observeAll();
+});
+
+/* ---------- half filter (default: 한 해 전체 1~12월) ---------- */
+document.querySelectorAll("[data-half-btn]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("[data-half-btn]").forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on");
+    var half = btn.getAttribute("data-half-btn");
+    document.querySelectorAll("#months2027 .month").forEach(function(card){
+      var show = (half==="all" || card.getAttribute("data-half")===half);
+      card.style.display = show ? "" : "none";
+      if(show) card.classList.add("in");
+    });
+    document.querySelectorAll("#months2027 [data-half-head]").forEach(function(head){
+      head.style.display = (half==="all" || head.getAttribute("data-half-head")===half) ? "" : "none";
+    });
+    observeAll();
+  });
+});
+
+})();
+</script>
+</body>
+</html>

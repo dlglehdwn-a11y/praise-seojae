@@ -634,10 +634,11 @@ async function transferOwner(uid){
  }catch(e){alert('넘기기 실패: '+e.message)}
  render();
 }
-const ELEMENTARY_DASHBOARD_URL='https://muse.ai/s/2027-yucodeungbu-sayeog-daesibodeu-wxm7expxt7xaxtsu/0sWszn9jFyDZopB7V5pkp5V94WmvHsF0DbLWXlGqdR8';
+const ELEMENTARY_DASHBOARD_URL='https://dlglehdwn-a11y.github.io/church-manager/dashboard/';
+const OLD_MUSE_DASHBOARD_URL='https://muse.ai/s/2027-yucodeungbu-sayeog-daesibodeu-wxm7expxt7xaxtsu/0sWszn9jFyDZopB7V5pkp5V94WmvHsF0DbLWXlGqdR8';
 function dashboardUrlForDept(deptId){
  const d=S.data.departments[deptId||S.deptId]||{};
- if(d.dashboardUrl!==undefined)return d.dashboardUrl||'';
+ if(d.dashboardUrl!==undefined)return d.dashboardUrl===OLD_MUSE_DASHBOARD_URL?ELEMENTARY_DASHBOARD_URL:(d.dashboardUrl||'');
  return String(d.name||'').includes('유초등부')?ELEMENTARY_DASHBOARD_URL:'';
 }
 function openDashboard(url){
