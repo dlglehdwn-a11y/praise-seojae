@@ -1598,7 +1598,8 @@ function render(){
  }
  $('topCard').classList.toggle('hide',S.tab!=='settings');
  const tabs=[['home','🏠','홈','']];
- const teacherNav=S.isTeacher&&!isAdmin();
+ const myMemberRec=(S.memberId&&deptDataOf(S.deptId).members&&deptDataOf(S.deptId).members[S.memberId])||Object.values(deptDataOf(S.deptId).members||{}).find(o=>o&&S.user&&o.name===S.user.displayName);
+ const teacherNav=(S.isTeacher||(myMemberRec&&isTeacherMember(myMemberRec)))&&!isAdmin();
  if(teacherNav){tabs.push(['kids','🧒','반','']);if(can('talent'))tabs.push(['talent','🪙','달란트',''])}
  else{
   if(can('members'))tabs.push(['members','👥','교인','']);
