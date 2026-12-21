@@ -12,13 +12,13 @@
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f6f4ef;color:#1c2733;padding-bottom:76px}
 header{background:#f6f4ef;color:#1c2430;padding:16px;border-bottom:1px solid #e4dfd2;position:sticky;top:0;z-index:8}
 header b{font-size:22px}header small{color:#7c7668;display:block;margin-top:4px}
-main{max-width:980px;margin:0 auto;padding:14px}
-.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 2px 10px #1e3a5f14}
+main{max-width:980px;margin:0 auto;padding:10px}
+.card{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;box-shadow:0 2px 10px #1e3a5f14}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(min-width:1024px){.grid{grid-template-columns:repeat(6,1fr)}.menu{grid-template-columns:repeat(7,1fr)}}
-.stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 10px #1e3a5f14}.stat span{color:#64748b;font-size:14px}.stat b{font-size:26px;display:block;margin-top:6px;color:#1d4ed8}
-.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.menu button{background:#fff;color:#1c2733;border-radius:18px;padding:18px 6px;box-shadow:0 2px 10px #1e3a5f14;font-size:14px}
-.menu i{display:block;font-size:28px;font-style:normal;margin-bottom:8px}
+.stat{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px #1e3a5f14}.stat span{color:#64748b;font-size:14px}.stat b{font-size:21px;display:block;margin-top:3px;color:#1d4ed8}
+.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.menu button{background:#fff;color:#1c2733;border-radius:14px;padding:10px 4px;box-shadow:0 2px 10px #1e3a5f14;font-size:14px}
+.menu i{display:block;font-size:22px;font-style:normal;margin-bottom:4px}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d7e0ea;border-radius:12px;font-size:16px;background:#f8fafc}
 button{background:#1e3a5f;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer}
 button.sub{background:#e8eef7;color:#1c2733}button.del{background:#fee2e2;color:#b91c1c;padding:6px 10px;font-size:13px}
@@ -71,6 +71,7 @@ label{font-size:14px;color:#475569}
 .micbtn.on{background:#dc2626;color:#fff;animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #dc262655}50%{transform:scale(1.08);box-shadow:0 0 0 8px #dc262600}}
 @media print{header,nav,.headbtns{display:none!important}body{padding:0;background:#fff}main{max-width:none}.card{box-shadow:none;border:1px solid #ddd}button{display:none!important}}
+h3{margin:6px 0 8px}h4{margin:10px 0 6px}.row{padding:8px 0}
 </style></head><body>
 <header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
