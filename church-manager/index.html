@@ -1521,8 +1521,9 @@ function monthlyReportText(m){
  if(can('attendance')){
   lines.push('');
   lines.push('■ 출석 보고');
-  lines.push('아이 주일 출석 '+prev.sessions+'회 평균 '+prev.attAvg.toFixed(1)+'명('+prev.attRate.toFixed(1)+'%) → '+cur.sessions+'회 평균 '+cur.attAvg.toFixed(1)+'명('+cur.attRate.toFixed(1)+'%)');
-  lines.push('교사 주일 출석 평균 '+prev.teacherAttAvg.toFixed(1)+'명('+prev.teacherAttRate.toFixed(1)+'%) → '+cur.teacherAttAvg.toFixed(1)+'명('+cur.teacherAttRate.toFixed(1)+'%)');
+  lines.push('아이 평균 '+prev.attAvg.toFixed(1)+'명 → '+cur.attAvg.toFixed(1)+'명');
+  lines.push('교사 평균 '+prev.teacherAttAvg.toFixed(1)+'명 → '+cur.teacherAttAvg.toFixed(1)+'명');
+  lines.push('아이 출석률 '+prev.attRate.toFixed(1)+'% → '+cur.attRate.toFixed(1)+'%');
   Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).forEach(([g,v])=>{
    const pv=prev.classAtt[g]||{avg:0,rate:0};
    lines.push(classIcon(g)+' '+g+': 아이 '+v.kids+'명, 교사 '+v.teachers+'명, 평균 출석 '+pv.avg.toFixed(1)+'명 → '+v.avg.toFixed(1)+'명('+v.rate.toFixed(1)+'%)');
