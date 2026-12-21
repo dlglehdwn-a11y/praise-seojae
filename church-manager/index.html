@@ -221,7 +221,7 @@ async function subscribeInner(){
   S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;
   S.officerRole=mine.officerRole||'';S.className=mine.className||'';S.memberId=mine.memberId||'';
   S.perms=Object.assign(noPerms(),mine.perms||{});
-  S.tab=S.officerRole==='교사'?'kids':S.officerRole==='회계'?'money':'home';
+  S.tab='home';
   if(S.officerRole==='교사')S.kidsGroup=S.className||'전체';
   const depSnap=await ref.child('departments/'+S.deptId).once('value');
   S.data.departments={};if(depSnap.val())S.data.departments[S.deptId]=depSnap.val();
@@ -233,7 +233,7 @@ async function subscribeInner(){
    if(changed){
     const wasTeacher=S.officerRole==='교사';
     S.perms=np;S.officerRole=m.officerRole||'';S.className=m.className||'';S.memberId=m.memberId||'';
-    if(S.officerRole==='교사'&&!wasTeacher){S.tab='kids';S.kidsGroup=S.className||'전체'}
+    if(S.officerRole==='교사'&&!wasTeacher){S.kidsGroup=S.className||'전체'}
     if(S.officerRole==='교사'&&S.className&&(!S.kidsGroup||S.kidsGroup==='전체'))S.kidsGroup=S.className;
     if(S.officerRole==='회계'&&S.tab==='home')S.tab='money';
     subscribeDeptNodes();render();
