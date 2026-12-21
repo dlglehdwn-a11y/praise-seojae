@@ -115,14 +115,14 @@ label{font-size:14px;color:#475569}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,isOwner:false,perms:noPerms(),listeners:[],officerRole:'',className:'',memberId:''};
+let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,isOwner:false,perms:noPerms(),listeners:[],officerRole:'',className:'',memberId:'',isTeacher:false};
 function noPerms(){return{members:false,finance:false,financeView:false,ministry:false,visits:false,attendance:false,delete:false,export:false,privatePrayer:false,talent:false}}
 function allPerms(){return{members:true,finance:true,financeView:true,ministry:true,visits:true,attendance:true,delete:true,export:true,privatePrayer:false,talent:true}}
-function officerPerms(role){
+function officerPerms(role,isTeacher){
  const p=noPerms();
- if(role==='교사'){p.members=true;p.attendance=true;p.talent=true;p.visits=true}
- else if(role==='부장'||role==='총무'){p.members=true;p.financeView=true;p.ministry=true;p.visits=true;p.attendance=true;p.talent=true}
+ if(role==='부장'||role==='총무'){p.members=true;p.financeView=true;p.ministry=true;p.visits=true;p.attendance=true;p.talent=true}
  else if(role==='회계'){p.members=true;p.finance=true;p.financeView=true;p.export=true}
+ if(isTeacher||role==='교사'){p.members=true;p.attendance=true;p.talent=true;p.visits=true}
  return p;
 }
 function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},prayersPrivate:{},attendance:{},talentLedger:{},classList:{},classIcons:{}}}
@@ -219,23 +219,22 @@ async function subscribeInner(){
  }else{
   if(!mine||!mine.deptId)throw new Error('이 교회의 부서 담당자로 등록되어 있지 않습니다. 부서 초대 링크로 가입하세요.');
   S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;
-  S.officerRole=mine.officerRole||'';S.className=mine.className||'';S.memberId=mine.memberId||'';
+  S.officerRole=mine.officerRole==='교사'?'':(mine.officerRole||'');S.isTeacher=!!mine.isTeacher||mine.officerRole==='교사';S.className=mine.className||'';S.memberId=mine.memberId||'';
   S.perms=Object.assign(noPerms(),mine.perms||{});
   S.tab='home';
-  if(S.officerRole==='교사')S.kidsGroup=S.className||'전체';
+  if(S.isTeacher)S.kidsGroup=S.className||'전체';
   const depSnap=await ref.child('departments/'+S.deptId).once('value');
   S.data.departments={};if(depSnap.val())S.data.departments[S.deptId]=depSnap.val();
   subscribeDeptNodes();
   listen(ref.child('authMembers/'+S.user.uid),s=>{
    const m=s.val();if(!m)return;
    const np=Object.assign(noPerms(),m.perms||{});
-   const changed=JSON.stringify(np)!==JSON.stringify(S.perms)||(m.officerRole||'')!==S.officerRole||(m.className||'')!==S.className||(m.memberId||'')!==S.memberId;
+   const changed=JSON.stringify(np)!==JSON.stringify(S.perms)||(m.officerRole||'')!==S.officerRole||!!m.isTeacher!==S.isTeacher||(m.className||'')!==S.className||(m.memberId||'')!==S.memberId;
    if(changed){
-    const wasTeacher=S.officerRole==='교사';
-    S.perms=np;S.officerRole=m.officerRole||'';S.className=m.className||'';S.memberId=m.memberId||'';
-    if(S.officerRole==='교사'&&!wasTeacher){S.kidsGroup=S.className||'전체'}
-    if(S.officerRole==='교사'&&S.className&&(!S.kidsGroup||S.kidsGroup==='전체'))S.kidsGroup=S.className;
-    if(S.officerRole==='회계'&&S.tab==='home')S.tab='money';
+    const wasTeacher=S.isTeacher;
+    S.perms=np;S.officerRole=m.officerRole==='교사'?'':(m.officerRole||'');S.isTeacher=!!m.isTeacher||m.officerRole==='교사';S.className=m.className||'';S.memberId=m.memberId||'';
+    if(S.isTeacher&&!wasTeacher){S.kidsGroup=S.className||'전체'}
+    if(S.isTeacher&&S.className&&(!S.kidsGroup||S.kidsGroup==='전체'))S.kidsGroup=S.className;
     subscribeDeptNodes();render();
    }
   });
@@ -576,15 +575,17 @@ async function setOfficer(uid){
  if(!isAdmin())return;
  const m=S.data.authMembers[uid];if(!m)return;
  if(uid===S.data.meta.admin||m.role==='admin'){alert('관리자는 임원 권한 프리셋을 적용하지 않습니다.');return}
- const roleEl=$('officerRole-'+uid),classEl=$('officerClass-'+uid),newEl=$('officerClassNew-'+uid);
+ const roleEl=$('officerRole-'+uid),classEl=$('officerClass-'+uid),newEl=$('officerClassNew-'+uid),teacherEl=$('officerTeacher-'+uid);
  const role=roleEl?roleEl.value:'';
+ const isTeacher=!!(teacherEl&&teacherEl.checked);
  const className=((newEl&&newEl.value.trim())||(classEl?classEl.value:'')||'').trim();
- if(role&&!m.deptId){alert('먼저 부서 초대 링크로 가입한 사람만 임원으로 지정할 수 있습니다.');return}
- const desc=role==='교사'?'아이들 현황을 바로 보고 출석·달란트·심방을 관리합니다. 재정·삭제·엑셀·비공개 기도는 볼 수 없습니다.'
-  :role==='부장'||role==='총무'?'자기 부서 전체를 보고 관리하되 재정은 보기만 합니다. 수입·지출 입력과 수정은 할 수 없습니다.'
-  :role==='회계'?'수입·지출을 입력하고 수정할 수 있습니다. 출석·달란트·심방 관리는 하지 않습니다.'
-  :'임원 지정을 해제합니다. 아래 권한 체크는 그대로 둡니다.';
- if(!confirm((m.name||m.email)+' 님을 '+(role||'일반 담당자')+'(으)로 지정할까요?\n'+desc+(className?'\n담당 반: '+className:'')))return;
+ if((role||isTeacher)&&!m.deptId){alert('먼저 부서 초대 링크로 가입한 사람만 임원·교사로 지정할 수 있습니다.');return}
+ const roleLabel=[role,isTeacher?'반교사':''].filter(Boolean).join(' · ')||'일반 담당자';
+ const desc=(role==='부장'||role==='총무'?'자기 부서 전체를 보고 관리하되 재정은 보기만 합니다. 수입·지출 입력과 수정은 할 수 없습니다. '
+  :role==='회계'?'수입·지출을 입력하고 수정할 수 있습니다. ':'')
+  +(isTeacher?'반교사로 아이들 출석·달란트·심방을 관리합니다.':'')
+  +(!role&&!isTeacher?'임원·교사 지정을 해제합니다. 아래 권한 체크는 그대로 둡니다.':'');
+ if(!confirm((m.name||m.email)+' 님을 '+roleLabel+'(으)로 지정할까요?\n'+desc+(className?'\n담당 반: '+className:'')))return;
  try{
   const deptId=m.deptId||S.deptId;
   const d=deptDataOf(deptId);
@@ -598,16 +599,17 @@ async function setOfficer(uid){
    name:m.name||old.name||'',dept:deptName(deptId),officerRole:role,
    group:className||old.group||'',status:old.status||'활동',date:old.date||today()
   });
-  if(role==='교사'){memberObj.memberType='교사';memberObj.isTeacher=true;if(!memberObj.position||memberObj.position==='성도')memberObj.position='교사'}
-  else if(role){if(!memberObj.position||memberObj.position==='성도')memberObj.position=role;if(memberObj.memberType==='아이'){memberObj.memberType='';memberObj.isTeacher=false}}
-  else if(m.officerRole==='교사'){memberObj.memberType='';memberObj.isTeacher=false}
-  const authUpdate={officerRole:role,className,memberId,isTeacher:role==='교사'};
-  if(role)authUpdate.perms=officerPerms(role);
+  if(isTeacher){memberObj.memberType='교사';memberObj.isTeacher=true}
+  else{memberObj.memberType=memberObj.memberType==='아이'?'아이':'';memberObj.isTeacher=false}
+  if(role&&(!memberObj.position||memberObj.position==='성도'||memberObj.position==='교사'))memberObj.position=role;
+  if(!role&&isTeacher&&(!memberObj.position||memberObj.position==='성도'))memberObj.position='교사';
+  const authUpdate={officerRole:role,className,memberId,isTeacher};
+  if(role||isTeacher)authUpdate.perms=officerPerms(role,isTeacher);
   await wsRef().child('authMembers/'+uid).update(authUpdate);
   if(deptId)await wsRef().child('deptData/'+deptId+'/members/'+memberId).set(memberObj);
   S.data.authMembers[uid]=Object.assign({},m,authUpdate);
   if(deptId){if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();S.data.deptData[deptId].members[memberId]=memberObj}
-  alert((m.name||m.email)+' 님을 '+(role||'일반 담당자')+'(으)로 지정했습니다.');
+  alert((m.name||m.email)+' 님을 '+roleLabel+'(으)로 지정했습니다.');
   render();
  }catch(e){alert('임원 지정 실패: '+e.message);render()}
 }
@@ -730,7 +732,7 @@ function memberStatus(x){return MEMBER_STATUS.includes(x.status)?x.status:'활�
 function isTeacherMember(x){return !!x&&(x.memberType==='교사'||x.isTeacher===true||x.position==='교사'||x.officerRole==='교사')}
 function isOfficerMember(x){return !!x&&['부장','총무','회계'].includes(x.officerRole)}
 function isChildMember(x){return !!x&&!isTeacherMember(x)&&!isOfficerMember(x)}
-function memberKind(x){return isTeacherMember(x)?'교사':isOfficerMember(x)?x.officerRole:'아이'}
+function memberKind(x){const parts=[];if(isOfficerMember(x))parts.push(x.officerRole);if(isTeacherMember(x))parts.push('교사');return parts.join('·')||'아이'}
 function classNameOf(x){return String((x&&x.group)||'').trim()}
 function classSort(a,b){if(a==='(반 없음)')return 1;if(b==='(반 없음)')return -1;return String(a).localeCompare(String(b),'ko',{numeric:true})}
 function deptClassNames(){
@@ -1561,15 +1563,18 @@ function render(){
     if(isAdm&&S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'member\')">관리자 해제</button>';
     if(S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="transferOwner(\''+uid+'\')">최고 관리자 넘기기</button>';
    }
-   const officer=m.officerRole||'';
+   const officer=['부장','총무','회계'].includes(m.officerRole)?m.officerRole:'';
+   const teacherChecked=!!m.isTeacher||m.officerRole==='교사';
+   const roleBadge=[officer,teacherChecked?'반교사':''].filter(Boolean).join(' · ');
    const classOpts=m.deptId?classNamesForDept(m.deptId):[];
    const officerHtml=isAdm?'':`<br><span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0">
-    <select id="officerRole-${uid}" style="width:auto;padding:8px"><option value="" ${!officer?'selected':''}>일반 담당자</option>${['부장','총무','회계','교사'].map(r=>`<option value="${r}" ${officer===r?'selected':''}>${r}</option>`).join('')}</select>
+    <select id="officerRole-${uid}" style="width:auto;padding:8px"><option value="" ${!officer?'selected':''}>일반 담당자</option>${['부장','총무','회계'].map(r=>`<option value="${r}" ${officer===r?'selected':''}>${r}</option>`).join('')}</select>
     <select id="officerClass-${uid}" style="width:auto;padding:8px"><option value="">담당 반 없음</option>${classOpts.map(c=>`<option value="${esc(c)}" ${m.className===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <input id="officerClassNew-${uid}" placeholder="새 반 직접 입력" style="width:150px;padding:8px">
+    <label style="font-size:14px"><input type="checkbox" id="officerTeacher-${uid}" style="width:auto" ${teacherChecked?'checked':''}> 반교사 겸임</label>
     <button class="sub" style="padding:8px 12px;font-size:13px" onclick="setOfficer('${uid}')">임원 지정·권한 적용</button></span>
-    <br><small>부장·총무: 부서 전체 보기·관리, 반별 수정 가능, 재정은 보기만 · 회계: 수입·지출 입력·수정 · 교사: 아이들 현황·출석·달란트·심방</small>`;
-   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':officer?'<span class="badge amber">'+esc(officer)+(m.className?' · '+esc(m.className):'')+'</span>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${officerHtml}${isAdm?(uid===ownerUid?'':'<br><label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" '+(p.privatePrayer?'checked':'')+' onchange="setPerm(\''+uid+'\',\'privatePrayer\',this.checked)"> 비공개 기도(사역자)</label>'):'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
+    <br><small>부장·총무: 부서 전체 보기·관리, 반별 수정 가능, 재정은 보기만 · 회계: 수입·지출 입력·수정 · 반교사 겸임: 임원과 함께 담당 반 아이들 출석·달란트·심방 관리</small>`;
+   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':roleBadge?'<span class="badge amber">'+esc(roleBadge)+(m.className?' · '+esc(m.className):'')+'</span>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${officerHtml}${isAdm?(uid===ownerUid?'':'<br><label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" '+(p.privatePrayer?'checked':'')+' onchange="setPerm(\''+uid+'\',\'privatePrayer\',this.checked)"> 비공개 기도(사역자)</label>'):'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
   }).join('');
   $('memberAdmin').innerHTML='<h3 style="margin:14px 0 4px">가입자 권한 관리</h3><small>최고 관리자: '+esc(owner.name||owner.email||ownerUid)+' · 관리자: '+adminNames+'</small>'+(rows||'<br><small>아직 가입한 담당자가 없습니다.</small>')+'<small>임원으로 지정하면 역할에 맞는 권한이 한 번에 적용됩니다. 그 뒤 체크박스로 사람마다 더 조정할 수 있습니다. 관리자 지정은 관리자가, 관리자 해제와 최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.</small>';
  }else{
