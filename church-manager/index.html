@@ -125,7 +125,7 @@ function officerPerms(role,isTeacher){
  if(isTeacher||role==='교사'){p.members=true;p.attendance=true;p.talent=true;p.visits=true}
  return p;
 }
-function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},prayersPrivate:{},attendance:{},talentLedger:{},classList:{},classIcons:{}}}
+function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},prayersPrivate:{},attendance:{},talentLedger:{},classList:{},classIcons:{},auditLog:{}}}
 function empty(){return{meta:{church:''},authMembers:{},departments:{},deptSecrets:{},deptData:{}}}
 function isAdmin(){return S.demo||S.role==='admin'}
 function can(p){
@@ -136,8 +136,8 @@ function can(p){
  return !!S.perms[p];
 }
 function canPrivatePrayer(){return can('privatePrayer')}
-const KIND_PERM={members:'members',offerings:'financeView',expenses:'financeView',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members'};
-const KIND_WRITE_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members'};
+const KIND_PERM={members:'members',offerings:'financeView',expenses:'financeView',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members',auditLog:'financeView'};
+const KIND_WRITE_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members',auditLog:'finance'};
 function canManageClasses(){return isAdmin()||S.officerRole==='부장'||S.officerRole==='총무'}
 const INCOME_TYPES=['헌금','교회 재정','찬조','기타'];
 function incomeType(x){return x&&INCOME_TYPES.includes(x.type)?x.type:'헌금'}
@@ -418,16 +418,37 @@ function persist(path,value){
 function save(){ // 체험 모드 전체 저장 / 온라인은 항목별 persist 사용
  if(S.demo)localStorage.setItem('cm-demo',JSON.stringify(S.data));
 }
+function financeSummary(kind,o){
+ if(!o)return '';
+ if(kind==='offerings')return '['+incomeLabel(o)+'] '+(o.name||'')+' '+won(o.amount)+' · '+(o.date||'')+(o.method?' · '+o.method:'')+(o.memo?' · '+o.memo:'');
+ return '['+(o.category||'기타')+'] '+(o.payee||o.name||'')+' '+won(o.amount)+' · '+(o.date||'')+(o.memo?' · '+o.memo:'');
+}
+function financeDiff(kind,before,after){
+ const fields=kind==='offerings'?[['date','날짜'],['type','구분'],['offeringType','헌금 종류'],['name','이름'],['amount','금액'],['method','방법'],['memo','메모']]
+  :[['date','날짜'],['category','분류'],['payee','지급처'],['amount','금액'],['memo','메모']];
+ return fields.filter(([k])=>String((before||{})[k]||'')!==String((after||{})[k]||''))
+  .map(([k,label])=>label+': '+((before||{})[k]||'(없음)')+' → '+((after||{})[k]||'(없음)')).join(' / ');
+}
+function logFinance(action,kind,id,before,after){
+ if(!S.deptId)return;
+ const logId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const entry={action,kind,itemId:id,by:S.user?S.user.uid:'',byName:S.user?S.user.name:'',at:new Date().toISOString(),
+  before:before?financeSummary(kind,before):'',after:after?financeSummary(kind,after):'',
+  diff:action==='수정'?financeDiff(kind,before,after):''};
+ if(!D().auditLog)D().auditLog={};
+ D().auditLog[logId]=entry;
+ persist('deptData/'+S.deptId+'/auditLog/'+logId,entry);
+}
 function add(kind,obj){
  if(!canWriteKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
  if(!S.deptId){alert('먼저 부서를 만드세요.');return}
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  obj.by=S.user?S.user.uid:'';obj.byName=S.user?S.user.name:'';obj.createdAt=new Date().toISOString();
- D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj);render();return id;
+ D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj);if(kind==='offerings'||kind==='expenses')logFinance('입력',kind,id,null,obj);render();return id;
 }
 function del(kind,id){
  if(!can('delete')||!canWriteKind(kind)){alert('삭제 권한이 없습니다. 관리자에게 요청하세요.');return}
- if(confirm('지울까요?')){delete D()[kind][id];persist('deptData/'+S.deptId+'/'+kind+'/'+id,null);render()}
+ if(confirm('지울까요?')){const before=D()[kind][id];delete D()[kind][id];persist('deptData/'+S.deptId+'/'+kind+'/'+id,null);if(kind==='offerings'||kind==='expenses')logFinance('삭제',kind,id,before,null);render()}
 }
 function list(kind){return Object.entries(D()[kind]||{}).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''))}
 async function addDept(){
@@ -840,7 +861,7 @@ function editBtn(kind,id){return canWriteKind(kind)?`<button class="sub" style="
 function saveForm(kind,obj){
  if(!canWriteKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
  const ed=editObj(kind);
- if(ed){const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});put(kind,S.edit.id,merged);S.edit=null;render()}
+ if(ed){const before=Object.assign({},ed);const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});put(kind,S.edit.id,merged);if(kind==='offerings'||kind==='expenses')logFinance('수정',kind,S.edit.id,before,merged);S.edit=null;render()}
  else add(kind,obj);
 }
 function onIncomeTypeChange(){const t=$('oType').value;$('oKindBox').style.display=t==='헌금'?'':'none';$('oNameLabel').textContent=t==='헌금'?'헌금자 * (무명이면 무명 버튼)':t==='찬조'?'찬조한 분/단체 *':t==='교회 재정'?'출처 *':'이름/항목 *';$('oName').placeholder=t==='헌금'?'헌금자 이름 검색 또는 직접 입력':t==='찬조'?'찬조한 분/단체 이름':t==='교회 재정'?'예: 교회 지원금, 부서 예산':'이름/항목'}
@@ -1714,8 +1735,16 @@ function render(){
   const m=S.finMonth,inSum=sumMonth('offerings',m),outSum=sumMonth('expenses',m);
   const monthNav=(!can('finance')?'<div class="warn" style="margin:12px 0"><b>재정 보기 전용</b> · 수입·지출을 볼 수만 있고 입력·수정·삭제는 할 수 없습니다.</div>':'')+`<div class="card"><div class="monthnav"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,-1);render()">◀ 이전</button><input type="month" value="${m}" onchange="S.finMonth=this.value;render()"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,1);render()">다음 ▶</button></div>
   <div class="grid" style="margin-top:12px"><div class="stat"><span>수입</span><b>${won(inSum)}</b></div><div class="stat"><span>지출</span><b>${won(outSum)}</b></div><div class="stat"><span>차액</span><b>${won(inSum-outSum)}</b></div></div>
-  <div class="tabs2"><button class="${S.finTab==='income'?'on':''}" onclick="S.finTab='income';render()">수입</button><button class="${S.finTab==='expense'?'on':''}" onclick="S.finTab='expense';render()">지출</button></div></div>`;
-  if(S.finTab==='income'){
+  <div class="tabs2"><button class="${S.finTab==='income'?'on':''}" onclick="S.finTab='income';render()">수입</button><button class="${S.finTab==='expense'?'on':''}" onclick="S.finTab='expense';render()">지출</button><button class="${S.finTab==='history'?'on':''}" onclick="S.finTab='history';render()">수정 이력</button></div></div>`;
+  if(S.finTab==='history'){
+   const logs=Object.entries(D().auditLog||{}).sort((a,b)=>String(b[1].at||'').localeCompare(String(a[1].at||''))).slice(0,200);
+   const fmtAt=iso=>{const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})};
+   v.innerHTML=monthNav+`<div class="card"><h3>🕘 재정 수정 이력 (${logs.length}건)</h3>
+   <small>누가 언제 무엇을 입력·수정·삭제했는지 남습니다. 이력은 지울 수 없습니다.</small>
+   ${logs.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.byName||'이름 없음')}</b> · ${esc(o.action||'')} · ${o.kind==='offerings'?'수입':'지출'}<br><small>${esc(fmtAt(o.at))}</small>
+   ${o.before?'<br><small>전: '+esc(o.before)+'</small>':''}${o.after?'<br><small>후: '+esc(o.after)+'</small>':''}
+   ${o.diff?'<br><b style="font-size:14px">바뀐 것: '+esc(o.diff)+'</b>':''}</span></div>`}).join('')||'<p>아직 재정 이력이 없습니다. 수입·지출을 입력하거나 수정하면 여기에 남습니다.</p>'}</div>`;
+  }else if(S.finTab==='income'){
    const ed=editObj('offerings')||{};
    const curType=incomeType(ed.name!==undefined||ed.type?ed:{type:'헌금'});
    const curKind=offeringType(ed)||window._oKind||'주일헌금';window._oKind=curKind;
@@ -1739,7 +1768,7 @@ function render(){
    <label>메모<input id="oMemo" value="${esc(ed.memo||'')}"></label>
    <button onclick="saveIncome()">${S.edit&&S.edit.kind==='offerings'?'수정 저장':'수입 저장'}</button>
    ${S.edit&&S.edit.kind==='offerings'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>`:''}
-   <div class="card"><h3>${m} 수입 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(incomeLabel(o))}]</b> ${esc(o.name||'')}<br><small>${[o.date,o.method,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('offerings',x[0])} ${delBtn('offerings',x[0])}</span></div>`}).join('')||'<p>이달 수입이 없습니다.</p>'}</div>`;
+   <div class="card"><h3>${m} 수입 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(incomeLabel(o))}]</b> ${esc(o.name||'')}<br><small>${[o.date,o.method,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('offerings',x[0])} ${delBtn('offerings',x[0])}</span></div>`}).join('')||'<p>이달 수입이 없습니다.</p>'}</div>`;
   }else{
    const ed=editObj('expenses')||{};
    const curCat=ed.category||window._eCat||'기타';window._eCat=curCat;
@@ -1755,7 +1784,7 @@ function render(){
    <label>내용·메모<input id="eMemo" value="${esc(ed.memo||'')}"></label>
    <button onclick="saveExpense()">${S.edit&&S.edit.kind==='expenses'?'수정 저장':'지출 저장'}</button>
    ${S.edit&&S.edit.kind==='expenses'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>`:''}
-   <div class="card"><h3>${m} 지출 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(o.category||'기타')}]</b> ${esc(o.payee||o.name||'')}<br><small>${[o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('expenses',x[0])} ${delBtn('expenses',x[0])}</span></div>`}).join('')||'<p>이달 지출이 없습니다.</p>'}</div>`;
+   <div class="card"><h3>${m} 지출 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(o.category||'기타')}]</b> ${esc(o.payee||o.name||'')}<br><small>${[o.date,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('expenses',x[0])} ${delBtn('expenses',x[0])}</span></div>`}).join('')||'<p>이달 지출이 없습니다.</p>'}</div>`;
   }
  }
  if(S.tab==='care'){
@@ -1774,7 +1803,7 @@ function render(){
    <label>내용</label><div class="microw"><textarea id="vMemo" placeholder="심방 내용 (마이크 버튼을 눌러 말로 입력할 수 있어요)">${esc(ed.memo||'')}</textarea>${micBtn('vMemo')}</div>
    <button onclick="saveVisit()">${S.edit&&S.edit.kind==='visits'?'수정 저장':'심방 저장'}</button>
    ${S.edit&&S.edit.kind==='visits'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
-   <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
+   <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
   }else{
    const edKind=S.edit&&(S.edit.kind==='prayers'||S.edit.kind==='prayersPrivate')?S.edit.kind:null;
    const ed=edKind?(D()[edKind][S.edit.id]||{}):{};
@@ -1789,7 +1818,7 @@ function render(){
    <small>비공개 기도는 최고 관리자와 사역자 권한이 있는 사람만 봅니다.</small><br>
    <button onclick="savePrayer()">${edKind?'수정 저장':'기도 저장'}</button>
    ${edKind?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
-   <div class="card"><h3>기도 목록</h3>${allPrayers().map(x=>{const o=x.o;const st=prayerStatus(o);const priv=x.kind==='prayersPrivate';return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span> <span class="badge ${priv?'red':''}">${priv?'비공개':'공개'}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x.id}','${x.kind}')">응답으로 표시</button>`:''} ${editBtn(x.kind,x.id)} ${delBtn(x.kind,x.id)}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
+   <div class="card"><h3>기도 목록</h3>${allPrayers().map(x=>{const o=x.o;const st=prayerStatus(o);const priv=x.kind==='prayersPrivate';return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span> <span class="badge ${priv?'red':''}">${priv?'비공개':'공개'}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x.id}','${x.kind}')">응답으로 표시</button>`:''} ${editBtn(x.kind,x.id)} ${delBtn(x.kind,x.id)}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
   }
  }
  if(S.tab==='att'){
