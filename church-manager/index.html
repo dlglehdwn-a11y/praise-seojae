@@ -589,15 +589,22 @@ function dashboardUrlForDept(deptId){
 }
 function openDashboard(url){
  if(!url)return;
- const isAndroid=/Android/i.test(navigator.userAgent||'');
- if(isAndroid){
-  try{
-   const u=new URL(url);
-   const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
-   location.href=intent;
+ const ua=navigator.userAgent||'';
+ const isAndroid=/Android/i.test(ua);
+ const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ try{
+  const u=new URL(url);
+  if(isAndroid){
+   location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
    return;
-  }catch(e){}
- }
+  }
+  if(isIOS){
+   const started=Date.now();
+   location.href=(u.protocol==='https:'?'googlechromes://':'googlechrome://')+u.host+u.pathname+u.search;
+   setTimeout(()=>{if(!document.hidden&&Date.now()-started<2500)window.open(url,'_blank','noopener')},1400);
+   return;
+  }
+ }catch(e){}
  window.open(url,'_blank','noopener');
 }
 function dashboardBannerHtml(){
