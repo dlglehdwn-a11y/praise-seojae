@@ -1360,7 +1360,7 @@ function nextMonthPlan(m){
  const plan=PLAN_2027[next];
  return plan?{month:next,unit:plan.unit,items:plan.items}:null;
 }
-function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();const el=document.getElementById('planDetail');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo(0,0)}
+function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 function planForMonth(month){
  if(!String(deptName(S.deptId)).includes('유초등부'))return null;
  const plan=PLAN_2027[month];
@@ -1609,7 +1609,7 @@ function render(){
  if(can('visits')||can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('financeView')||can('members')||can('ministry')||can('visits')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
- const subTabs=['settings','excel','import','groups','report','monthly','talent','kids','ask','allmembers'];
+ const subTabs=['settings','excel','import','groups','report','monthly','talent','kids','ask','allmembers','plan'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
@@ -1863,7 +1863,7 @@ function render(){
    ${planLessons(plan).map(x=>`<div class="row"><span><b>${Number(plan.month.slice(5,7))}월 ${x.day}일 · ${x.lesson}과</b>${x.title?' ‘'+esc(x.title)+'’':''}<br><small>${esc(x.stage)}${x.passage?' · '+esc(x.passage):''} · ${esc(stageMeaning(x.stage))}</small></span><span>${x.stage==='THE BASIC'?'<span class="badge amber">THE BASIC</span>':''}</span></div>`).join('')}
    <h4>이달 행사 내용</h4>
    ${plan.items.map((x,i)=>`<div class="row" style="cursor:pointer;${x===sel?'background:#eff6ff;border-radius:12px;padding-left:10px;padding-right:10px':''}" onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><span><b>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]} ${esc(x)}</b></span><span>${x===sel?'선택됨':'›'}</span></div>`).join('')}
-   <p style="margin-top:14px">${url?`<button onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">2027 사역 대시보드에서 자세히 보기</button> `:''}<button class="sub" onclick="go('monthly')">월례회 자료로</button></p>
+   <p style="margin-top:14px"><button class="sub" onclick="go('monthly')">월례회 자료로</button></p>
    </div>`;
   }
  }
@@ -2172,7 +2172,7 @@ async function installApp(){
  if(/iPhone|iPad|iPod/i.test(ua))alert('아이폰·아이패드에서는 Safari로 이 페이지를 열고, 아래 공유 버튼 → 홈 화면에 추가 → 추가를 누르세요.');
  else alert('크롬 오른쪽 위 점 세 개(⋮) → 앱 설치 또는 홈 화면에 추가를 누르세요. 메뉴 이름은 폰마다 조금 다를 수 있습니다.');
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('sw failed',e)))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2').catch(e=>console.error('sw failed',e)))}
 (function init(){
  const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('cfg')){try{localStorage.setItem('cm-cfg',decodeURIComponent(escape(atob(h.get('cfg')))))}catch(e){}}
