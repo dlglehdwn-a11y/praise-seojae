@@ -1565,7 +1565,8 @@ function downloadMonthlyReport(){
 function render(){
  const myMember=(S.memberId&&D().members&&D().members[S.memberId])||Object.values(D().members||{}).find(x=>x.name===(S.user&&S.user.name))||{};
  const myPosition=myMember.position&&![S.officerRole,'교사'].includes(myMember.position)?myMember.position:'';
- const myRoles=[S.isOwner?'최고 관리자':isAdmin()?'관리자':'',S.officerRole||myMember.officerRole||'',(S.isTeacher||isTeacherMember(myMember))?'반교사'+((S.className||myMember.group)?' · '+(S.className||myMember.group):''):''].filter(Boolean);
+ const myOfficer=['부장','총무','회계'].includes(S.officerRole||myMember.officerRole)?(S.officerRole||myMember.officerRole):'';
+ const myRoles=[S.isOwner?'최고 관리자':isAdmin()?'관리자':'',myOfficer,(S.isTeacher||isTeacherMember(myMember))?'반교사'+((S.className||myMember.group)?' · '+(S.className||myMember.group):''):''].filter(Boolean);
  $('who').textContent=S.user?(S.user.name+(myPosition?' '+myPosition:'')+(myRoles.length?' ('+myRoles.join(' · ')+')':'')):'';
  $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
  $('headAddMember').classList.toggle('hide',!can('members'));
@@ -1909,11 +1910,9 @@ function render(){
   ${can('attendance')?`<div class="card"><h3>✅ 출석 보고</h3>
   <div class="hbar"><span>${monthLabel(prev.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(prev.attAvg/maxAtt*100)}%"></div></div><b>${prev.attAvg.toFixed(1)}명</b></div>
   <div class="hbar"><span>${monthLabel(cur.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(cur.attAvg/maxAtt*100)}%;background:#16a34a"></div></div><b>${cur.attAvg.toFixed(1)}명</b></div>
-  ${row('주일 출석 횟수',prev.sessions,cur.sessions,'회')}
-  ${row('아이 평균 출석',prev.attAvg,cur.attAvg,'명',1)}
-  ${row('교사 평균 출석',prev.teacherAttAvg,cur.teacherAttAvg,'명',1)}
-  ${row('교사 출석률',prev.teacherAttRate,cur.teacherAttRate,'%',1)}
-  ${row('출석률',prev.attRate,cur.attRate,'%',1)}
+  ${row('아이 평균',prev.attAvg,cur.attAvg,'명',1)}
+  ${row('교사 평균',prev.teacherAttAvg,cur.teacherAttAvg,'명',1)}
+  ${row('아이 출석률',prev.attRate,cur.attRate,'%',1)}
   <h4>반별 출석</h4>
   ${Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).map(([g,val])=>{const pv=prev.classAtt[g]||{avg:0,rate:0};return `<div class="row"><span><b>${classIcon(g)} ${esc(g)}</b><br><small>아이 ${val.kids}명 · 교사 ${val.teachers}명</small></span><span style="text-align:right">평균 ${pv.avg.toFixed(1)}명 → <b>${val.avg.toFixed(1)}명</b><br><small>출석률 ${val.rate.toFixed(1)}% · ${deltaText(val.avg,pv.avg,'명',1)}</small></span></div>`}).join('')||'<p>반 자료가 없습니다.</p>'}
   </div>`:''}
