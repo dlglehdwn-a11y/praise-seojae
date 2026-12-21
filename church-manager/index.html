@@ -59,7 +59,8 @@ let S={mode:'login',tab:'home',data:empty(),ws:null,user:null,demo:false,db:null
 function empty(){return{meta:{church:'',invite:''},members:{},offerings:{},expenses:{},visits:{},prayers:{},attendance:{}}}
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const won=n=>Number(n||0).toLocaleString()+'원', today=()=>new Date().toISOString().slice(0,10);
-function cfg(){try{return JSON.parse(localStorage.getItem('cm-cfg')||'null')}catch(e){return null}}
+const DEFAULT_CFG={apiKey:"AIzaSyCC6fBPU1WdT8QRbF0KrZ5W8bfRob1Ayzc",authDomain:"church-manager-56f17.firebaseapp.com",databaseURL:"https://church-manager-56f17-default-rtdb.firebaseio.com",projectId:"church-manager-56f17",storageBucket:"church-manager-56f17.firebasestorage.app",messagingSenderId:"285882206638",appId:"1:285882206638:web:44a41870a73886b63ba03f"};
+function cfg(){try{return JSON.parse(localStorage.getItem('cm-cfg')||'null')||DEFAULT_CFG}catch(e){return DEFAULT_CFG}}
 function parseCfg(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;let s=m[0];try{return JSON.parse(s)}catch(e){}s=s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'([^']*)'/g,'"$1"').replace(/,(\s*[}\]])/g,'$1');return JSON.parse(s)}
 function saveCfg(){try{let c=parseCfg($('cfg').value);if(!c.databaseURL&&c.projectId)c.databaseURL='https://'+c.projectId+'-default-rtdb.firebaseio.com';if(!c.apiKey||!c.databaseURL)throw 0;localStorage.setItem('cm-cfg',JSON.stringify(c));location.reload()}catch(e){alert('설정 형식이 맞지 않습니다. Firebase 콘솔의 firebaseConfig 전체를 복사해 붙여넣으세요.')}}
 function demo(){S.demo=true;S.user={name:'체험 사용자'};S.data=JSON.parse(localStorage.getItem('cm-demo')||JSON.stringify(empty()));if(!S.data.meta.church)S.data.meta={church:'체험 교회',invite:'DEMO'};enter()}
@@ -146,7 +147,7 @@ function render(){
 }
 function toggleAtt(d,id){S.data.attendance[d]=S.data.attendance[d]||{};if(S.data.attendance[d][id])delete S.data.attendance[d][id];else S.data.attendance[d][id]=1;save();render()}
 function copyInvite(){
- const c=cfg();const link=location.origin+location.pathname+'#join='+S.data.meta.invite+(c?'&cfg='+btoa(unescape(encodeURIComponent(JSON.stringify(c)))):'');
+ const link=location.origin+location.pathname+'#join='+S.data.meta.invite;
  navigator.clipboard.writeText(link).then(()=>alert('초대 링크를 복사했습니다. 담당자에게 보내세요.'));
 }
 function exportCsv(){
