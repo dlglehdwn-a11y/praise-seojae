@@ -587,11 +587,24 @@ function dashboardUrlForDept(deptId){
  if(d.dashboardUrl!==undefined)return d.dashboardUrl||'';
  return String(d.name||'').includes('유초등부')?ELEMENTARY_DASHBOARD_URL:'';
 }
+function openDashboard(url){
+ if(!url)return;
+ const isAndroid=/Android/i.test(navigator.userAgent||'');
+ if(isAndroid){
+  try{
+   const u=new URL(url);
+   const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+   location.href=intent;
+   return;
+  }catch(e){}
+ }
+ window.open(url,'_blank','noopener');
+}
 function dashboardBannerHtml(){
  const url=dashboardUrlForDept(S.deptId);
  if(!url)return '';
  const isElem=String(deptName(S.deptId)).includes('유초등부');
- return `<button onclick="window.open(decodeURIComponent('${encodeURIComponent(url)}'),'_blank','noopener')" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 20px #1e3a5f33">
+ return `<button onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 20px #1e3a5f33">
  <span style="display:block;font-size:14px;opacity:.85">📋 ${esc(deptName(S.deptId))} 대시보드</span>
  <b style="display:block;font-size:22px;margin:4px 0">${isElem?'2027 유초등부 사역 대시보드':'부서 대시보드 열기'} →</b>
  <small style="color:#dbeafe">${isElem?'연간 계획 · 예배 콘티 · 결산·예산 · 앤드류 작전 · THE BASIC':'눌러서 대시보드를 엽니다'}${nextMonthPlan(today().slice(0,7))?'<br>다음달: '+esc(nextMonthPlan(today().slice(0,7)).unit):''}</small></button>`;
@@ -1267,7 +1280,7 @@ function nextMonthPlanHtml(m){
  const plan=nextMonthPlan(m);
  if(!plan)return '';
  const url=dashboardUrlForDept(S.deptId);
- return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)}</h3><small>${esc(plan.unit)}</small></div>${url?`<button class="sub" onclick="window.open(decodeURIComponent('${encodeURIComponent(url)}'),'_blank','noopener')">대시보드 열기</button>`:''}</div>
+ return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)}</h3><small>${esc(plan.unit)}</small></div>${url?`<button class="sub" onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">대시보드 열기</button>`:''}</div>
  <div class="menu" style="margin-top:10px">${plan.items.map((x,i)=>`<button onclick="go('monthly')"><i>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]}</i>${esc(x)}</button>`).join('')}</div></div>`;
 }
 function nextMonthPlanText(m){
