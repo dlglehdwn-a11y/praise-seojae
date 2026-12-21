@@ -122,7 +122,7 @@ async function subscribe(){
   listen(ref.child('meta'),s=>{if(s.val()){S.data.meta=s.val();S.isOwner=s.val().admin===S.user.uid;render()}});
  }else{
   if(!mine||!mine.deptId)throw new Error('이 교회의 부서 담당자로 등록되어 있지 않습니다. 부서 초대 링크로 가입하세요.');
-  S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;S.perms=Object.assign(noPerms(),mine.perms||{});
+  S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;S.tab='home';S.perms=Object.assign(noPerms(),mine.perms||{});
   const depSnap=await ref.child('departments/'+S.deptId).once('value');
   S.data.departments={};if(depSnap.val())S.data.departments[S.deptId]=depSnap.val();
   subscribeDeptNodes();
@@ -206,7 +206,7 @@ async function doAuth(){
    S.data.departments[did]={name:deptNm,date:today()};
    S.data.deptSecrets[did]={invite:code};
    S.data.authMembers[S.user.uid]={role:'admin',deptId:'',name:S.user.name,email,perms:allPerms(),joinedAt:today()};
-   S.role='admin';S.isOwner=true;S.perms=allPerms();S.deptId=did;
+   S.role='admin';S.isOwner=true;S.perms=allPerms();S.deptId=did;localStorage.setItem('cm-dept',did);
    await ref.set(S.data);
    await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
   }else if(S.mode==='join'){
@@ -414,7 +414,7 @@ function exportCsv(){
  $('auth').classList.remove('hide');
  if(h.get('join')){mode('join');$('invite').value=h.get('join')}
  S.auth.onAuthStateChanged(async u=>{
-  if(u&&localStorage.getItem('cm-ws')&&!S.ws){
+  if(u&&localStorage.getItem('cm-ws')&&!S.ws&&!h.get('join')){
    S.user={uid:u.uid,name:u.email,email:u.email};S.ws=localStorage.getItem('cm-ws');
    try{await subscribe();enter()}catch(e){localStorage.removeItem('cm-ws');S.ws=null;$('authMsg').textContent='연결된 교회에 접근할 수 없습니다. 부서 초대 링크로 가입하세요.'}
   }
