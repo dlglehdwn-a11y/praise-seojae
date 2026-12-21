@@ -24,8 +24,19 @@ small{color:#64748b}.hide{display:none}.warn{background:#fff7e0;border-radius:12
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{background:#e8eef7;color:#334155;padding:9px 14px;font-size:14px}.chips button.on{background:#1e3a5f;color:#fff}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,1fr)}.menu{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:900px){nav{left:50%;transform:translateX(-50%);max-width:980px;border-radius:18px 18px 0 0}}
+.headbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.headbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.headbtns button{padding:9px 14px;font-size:14px}
+.badge{display:inline-block;background:#e8eef7;color:#1e3a5f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.badge.green{background:#dcfce7;color:#166534}.badge.amber{background:#fef3c7;color:#92400e}.badge.gray{background:#e5e7eb;color:#475569}.badge.red{background:#fee2e2;color:#b91c1c}
+.stat{cursor:pointer;text-align:left;width:100%}.stat small{display:block;margin-top:4px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.formgrid{grid-template-columns:1fr}}
+.tabs2{display:flex;gap:8px;margin:10px 0}.tabs2 button{flex:1;background:#e8eef7;color:#334155}.tabs2 button.on{background:#1e3a5f;color:#fff}
+.monthnav{display:flex;gap:8px;align-items:center}.monthnav input{flex:1;text-align:center}
+.attgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}.attgrid button{background:#e8eef7;color:#334155;padding:12px 6px}.attgrid button.on{background:#1e3a5f;color:#fff}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.barpair{display:flex;align-items:flex-end;gap:3px;height:120px}.bar{width:16px;border-radius:4px 4px 0 0;background:#1d4ed8}.bar.out{background:#f59e0b}.barcol small{margin-top:6px}
+.hbar{display:flex;align-items:center;gap:8px;margin:7px 0}.hbar span{width:110px;font-size:14px}.hbar .track{flex:1;background:#eef2f7;border-radius:999px;height:16px;overflow:hidden}.hbar .fill{height:100%;background:#1d4ed8;border-radius:999px}.hbar b{width:110px;text-align:right;font-size:14px}
+.wideOnly{display:none}@media(min-width:900px){.wideOnly{display:block}}
+label{font-size:14px;color:#475569}.amtbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.amtbtns button{padding:8px 12px;font-size:14px}
 </style></head><body>
-<header><b>⛪ 교회 관리 시스템</b><small id="who"></small></header>
+<header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
 <section id="setup" class="card hide">
 <h2>처음 설정 — 무료 서버(Firebase) 연결</h2>
@@ -51,9 +62,9 @@ small{color:#64748b}.hide{display:none}.warn{background:#fff7e0;border-radius:12
 </section>
 
 <section id="app" class="hide">
-<div class="card"><b id="churchName"></b><br><small id="inviteInfo"></small>
+<div class="card hide" id="topCard"><b id="churchName"></b><br><small id="inviteInfo"></small>
 <div id="deptBox"></div><div id="memberAdmin"></div><p><button class="sub" id="copyBtn" onclick="copyInvite()">초대 링크 복사</button>
-<button class="sub" id="exportBtn" onclick="exportCsv()">자료 CSV 내려받기</button>
+<button class="sub" id="exportBtn" onclick="go('excel')">Excel공유</button>
 <button class="sub" onclick="logout()">로그아웃</button></p></div>
 <nav id="tabs"></nav>
 <div id="view"></div>
@@ -73,7 +84,16 @@ function can(p){return isAdmin()||!!S.perms[p]}
 const KIND_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'ministry',prayers:'ministry',attendance:'attendance'};
 const INCOME_TYPES=['헌금','교회 재정','찬조','기타'];
 function incomeType(x){return x&&INCOME_TYPES.includes(x.type)?x.type:'헌금'}
-function sumIncomeType(t){const m=today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function sumIncomeType(t,month){const m=month||today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+const OFFERING_TYPES=['십일조','주일헌금','감사헌금','선교헌금','건축헌금','절기헌금','기타'];
+const PAY_METHODS=['현금','계좌이체','카드'];
+function offeringType(x){return incomeType(x)==='헌금'&&x&&OFFERING_TYPES.includes(x.offeringType)?x.offeringType:''}
+function incomeLabel(x){const t=incomeType(x),k=offeringType(x);return k?t+'·'+k:t}
+function sumOfferingType(t,month){const m=month||today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])==='헌금'&&offeringType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function onIncomeTypeChange(){const t=$('oType').value;$('oKindBox').style.display=t==='헌금'?'':'none';$('oNameLabel').textContent=t==='헌금'?'헌금자 (무명이면 비워 두세요)':t==='찬조'?'찬조한 분/단체':t==='교회 재정'?'출처':'이름/항목';$('oName').placeholder=t==='헌금'?'헌금자 이름 (무명 가능)':t==='찬조'?'찬조한 분/단체 이름':t==='교회 재정'?'예: 교회 지원금, 부서 예산':'이름/항목'}
+function setOfferingKind(btn,k){window._oKind=k;document.querySelectorAll('#oKindChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function addAmt(n){const a=$('oAmt');a.value=(Number(a.value)||0)+n;a.focus()}
+function saveIncome(){const t=$('oType').value;const obj={date:$('oDate').value,type:t,name:$('oName').value.trim(),amount:+$('oAmt').value,method:$('oMethod').value,memo:$('oMemo').value};if(t==='헌금')obj.offeringType=window._oKind||'주일헌금';add('offerings',obj)}
 function canKind(k){return can(KIND_PERM[k])}
 function delBtn(kind,id){return can('delete')?`<button class="del" onclick="del('${kind}','${id}')">삭제</button>`:''}
 function D(){if(!S.deptId)return emptyDept();if(!S.data.deptData[S.deptId])S.data.deptData[S.deptId]=emptyDept();const d=S.data.deptData[S.deptId];for(const k in emptyDept())if(!d[k])d[k]={};return d}
@@ -234,7 +254,7 @@ async function doAuth(){
   enter();
  }catch(e){$('authMsg').textContent=(e.code==='PERMISSION_DENIED'||/permission/i.test(e.message||''))?'접근 권한이 없습니다. 부서 초대 링크로 가입했는지 확인하세요.':e.message}
 }
-function enter(){$('setup').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');render()}
+function enter(){$('setup').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');$('headBtns').classList.remove('hide');render()}
 function logout(){clearListeners();if(S.auth)S.auth.signOut();localStorage.removeItem('cm-ws');location.reload()}
 function persist(path,value){
  if(S.demo){localStorage.setItem('cm-demo',JSON.stringify(S.data));return}
@@ -247,7 +267,8 @@ function add(kind,obj){
  if(!canKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
  if(!S.deptId){alert('먼저 부서를 만드세요.');return}
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj);render();
+ obj.by=S.user?S.user.uid:'';obj.byName=S.user?S.user.name:'';obj.createdAt=new Date().toISOString();
+ D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj);render();return id;
 }
 function del(kind,id){
  if(!can('delete')){alert('삭제 권한이 없습니다. 관리자에게 요청하세요.');return}
@@ -302,9 +323,191 @@ async function setDashboardUrl(){
  try{await wsRef().child('departments/'+S.deptId+'/dashboardUrl').set(url||null);alert(url?'대시보드를 연결했습니다.':'대시보드 연결을 지웠습니다.')}
  catch(e){alert('저장 실패: '+e.message)}
 }
-function sum(kind){const m=today().slice(0,7);return list(kind).filter(x=>(x[1].date||'').startsWith(m)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+const POSITIONS=['목사','전도사','장로','권사','안수집사','집사','성도','청년','학생','어린이'];
+const MEMBER_STATUS=['활동','새신자','휴면','전출'];
+const EXPENSE_CATS=['사례비','예배·행사','교육','선교·구제','시설·관리','사무·행정','식사·교제','기타'];
+const VISIT_TYPES=['가정','병원','전화','교회상담','사업장'];
+const SERVICES=['주일예배','주일오후예배','수요예배','금요기도회','새벽예배','유초등부','중고등부','청년부'];
+S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);
+S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
+S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
+S.smsFilter='전체';S.smsGroup='';S.edit=null;
+function go(tab,opts){S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
+function renderKeep(id){render();const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
+function shiftMonth(m,d){const[y,mo]=m.split('-').map(Number);const dt=new Date(y,mo-1+d,1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
+function sumMonth(kind,month){return list(kind).filter(x=>(x[1].date||'').startsWith(month)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function sumExpenseCat(c,month){return list('expenses').filter(x=>(x[1].date||'').startsWith(month)&&(x[1].category||'기타')===c).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function memberStatus(x){return MEMBER_STATUS.includes(x.status)?x.status:'활동'}
+function prayerStatus(x){return x.status==='응답'?'응답':'기도중'}
+function put(kind,id,obj){D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj)}
+function editObj(kind){return S.edit&&S.edit.kind===kind?(D()[kind][S.edit.id]||{}):null}
+function startEdit(kind,id){
+ const o=D()[kind][id]||{};S.edit={kind,id};
+ if(kind==='offerings'){window._oKind=offeringType(o)||'주일헌금';go('money',{finTab:'income'})}
+ else if(kind==='expenses'){window._eCat=o.category||'기타';go('money',{finTab:'expense'})}
+ else if(kind==='members')go('members');
+ else if(kind==='visits'){window._vType=o.visitType||'가정';go('care',{careTab:'visits'})}
+ else if(kind==='prayers')go('care',{careTab:'prayers'});
+}
+function cancelEdit(){S.edit=null;render()}
+function editBtn(kind,id){return canKind(kind)?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="startEdit('${kind}','${id}')">수정</button>`:''}
+function saveForm(kind,obj){
+ if(!canKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
+ const ed=editObj(kind);
+ if(ed){const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});put(kind,S.edit.id,merged);S.edit=null;render()}
+ else add(kind,obj);
+}
+function onIncomeTypeChange(){const t=$('oType').value;$('oKindBox').style.display=t==='헌금'?'':'none';$('oNameLabel').textContent=t==='헌금'?'헌금자 * (무명이면 무명 버튼)':t==='찬조'?'찬조한 분/단체 *':t==='교회 재정'?'출처 *':'이름/항목 *';$('oName').placeholder=t==='헌금'?'헌금자 이름 검색 또는 직접 입력':t==='찬조'?'찬조한 분/단체 이름':t==='교회 재정'?'예: 교회 지원금, 부서 예산':'이름/항목'}
+function setExpenseCat(btn,c){window._eCat=c;document.querySelectorAll('#eCatChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function setVisitType(btn,t){window._vType=t;document.querySelectorAll('#vTypeChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function addAmtTo(id,n){const a=$(id);a.value=(Number(a.value)||0)+n;a.focus()}
+function saveIncome(){
+ const t=$('oType').value,name=$('oName').value.trim(),amt=+$('oAmt').value;
+ if(!name){alert(t==='헌금'?'헌금자를 입력하거나 무명 버튼을 눌러 주세요.':'이름/출처를 입력해 주세요.');return}
+ if(!amt||amt<=0){alert('금액을 입력해 주세요.');return}
+ const obj={date:$('oDate').value||today(),type:t,name,amount:amt,method:$('oMethod').value,memo:$('oMemo').value};
+ if(t==='헌금')obj.offeringType=window._oKind||'주일헌금';else obj.offeringType='';
+ saveForm('offerings',obj);
+}
+function saveExpense(){
+ const amt=+$('eAmt').value;
+ if(!amt||amt<=0){alert('금액을 입력해 주세요.');return}
+ saveForm('expenses',{date:$('eDate').value||today(),category:window._eCat||'기타',amount:amt,payee:$('ePayee').value.trim(),name:$('ePayee').value.trim(),memo:$('eMemo').value});
+}
+function saveMember(){
+ const name=$('mName').value.trim();
+ if(!name){alert('이름을 입력해 주세요.');return}
+ saveForm('members',{name,phone:$('mPhone').value.trim(),birth:$('mBirth').value,gender:$('mGender').value,position:$('mPosition').value,status:$('mStatus').value,group:$('mGroup').value.trim(),dept:$('mDept').value.trim(),regDate:$('mRegDate').value,family:$('mFamily').value.trim(),address:$('mAddress').value.trim(),memo:$('mMemo').value,date:(editObj('members')||{}).date||today()});
+}
+function saveVisit(){
+ const name=$('vName').value.trim();
+ if(!name){alert('심방 대상을 입력해 주세요.');return}
+ saveForm('visits',{name,date:$('vDate').value||today(),visitType:window._vType||'가정',visitor:$('vVisitor').value.trim(),nextDate:$('vNext').value,memo:$('vMemo').value});
+}
+function savePrayer(){
+ const title=$('pTitle').value.trim();
+ if(!title){alert('기도 제목을 입력해 주세요.');return}
+ saveForm('prayers',{title,name:$('pName').value.trim(),memo:$('pMemo').value,date:$('pDate').value||today(),status:$('pStatus').value});
+}
+function markAnswered(id){const o=D().prayers[id];if(!o)return;put('prayers',id,Object.assign({},o,{status:'응답',answeredAt:today()}));render()}
+function attStoreKey(date,service){return date+'_'+service}
+function attRecord(date,service){
+ const out={};
+ if(service==='주일예배')Object.assign(out,D().attendance[date]||{});
+ Object.assign(out,D().attendance[attStoreKey(date,service)]||{});
+ return out;
+}
+function attLoadDraft(){
+ const key=attStoreKey(S.attDate,S.attService);
+ if(S.attKey!==key){S.attKey=key;S.attDraft=Object.assign({},attRecord(S.attDate,S.attService))}
+}
+function attToggle(id){attLoadDraft();if(S.attDraft[id])delete S.attDraft[id];else S.attDraft[id]=1;render()}
+function attAll(on){attLoadDraft();S.attDraft={};if(on)list('members').forEach(x=>S.attDraft[x[0]]=1);render()}
+function attSave(){
+ if(!can('attendance')){alert('출석 권한이 없습니다.');return}
+ attLoadDraft();
+ const key=attStoreKey(S.attDate,S.attService);
+ D().attendance[key]=Object.assign({},S.attDraft);
+ persist('deptData/'+S.deptId+'/attendance/'+key,S.attDraft);
+ if(S.attService==='주일예배'&&D().attendance[S.attDate]){delete D().attendance[S.attDate];persist('deptData/'+S.deptId+'/attendance/'+S.attDate,null)}
+ alert('출석을 저장했습니다. ('+Object.keys(S.attDraft).length+'명)');
+ render();
+}
+function downloadCsv(filename,rows){
+ const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+function exportCsvType(type){
+ if(!can('export')){alert('엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.');return}
+ const dn=deptName(S.deptId),m=S.excelMonth;
+ if(type==='members'){
+  const rows=[['이름','전화','생년월일','성별','직분','상태','구역·셀','부서','등록일','가족','주소','메모']];
+  list('members').forEach(x=>{const o=x[1];rows.push([o.name,o.phone,o.birth,o.gender,o.position,memberStatus(o),o.group,o.dept||dn,o.regDate,o.family,o.address,o.memo])});
+  downloadCsv('교인명단-'+dn+'.csv',rows);
+ }else if(type==='income'){
+  const rows=[['날짜','수입 구분','헌금 종류','이름/출처','금액','방법','메모','입력자']];
+  list('offerings').filter(x=>(x[1].date||'').startsWith(m)).forEach(x=>{const o=x[1];rows.push([o.date,incomeType(o),offeringType(o),o.name,o.amount,o.method,o.memo,o.byName])});
+  downloadCsv('월별수입-'+dn+'-'+m+'.csv',rows);
+ }else if(type==='expense'){
+  const rows=[['날짜','분류','지급처','금액','내용·메모','입력자']];
+  list('expenses').filter(x=>(x[1].date||'').startsWith(m)).forEach(x=>{const o=x[1];rows.push([o.date,o.category||'기타',o.payee||o.name,o.amount,o.memo,o.byName])});
+  downloadCsv('월별지출-'+dn+'-'+m+'.csv',rows);
+ }else if(type==='attendance'){
+  const rows=[['날짜','예배','이름','출석']];
+  const names={};list('members').forEach(x=>names[x[0]]=x[1].name);
+  const seen={};
+  Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+   const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+   Object.keys(rec||{}).forEach(mid=>{const k=date+'|'+service+'|'+mid;if(seen[k])return;seen[k]=1;rows.push([date,service,names[mid]||mid,'출석'])});
+  });
+  rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  downloadCsv('출석-'+dn+'.csv',rows);
+ }
+}
+function parseCsv(text){
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===','){row.push(cur);cur=''}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+  else if(c!=='\r')cur+=c;
+ }
+ if(cur||row.length){row.push(cur);rows.push(row)}
+ return rows.filter(r=>r.some(c=>String(c).trim()));
+}
+function importCsvFile(input){
+ const f=input.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const rows=parseCsv(String(reader.result));
+   if(rows.length<2){alert('자료가 없습니다. 첫 줄에 제목(이름, 전화 등)이 있어야 합니다.');return}
+   const head=rows[0].map(h=>String(h).trim());
+   const find=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
+   const idx={name:find('이름','성명'),phone:find('전화','연락처','휴대폰','핸드폰'),birth:find('생년월일','생일','생년'),position:find('직분'),group:find('구역','셀'),dept:find('부서'),gender:find('성별'),status:find('상태'),address:find('주소'),family:find('가족'),memo:find('메모','비고')};
+   if(idx.name<0){alert('이름 열을 찾지 못했습니다. 첫 줄에 이름 또는 성명이 있어야 합니다.');return}
+   let count=0;
+   rows.slice(1).forEach(r=>{
+    const name=String(r[idx.name]||'').trim();if(!name)return;
+    const get=k=>idx[k]>=0?String(r[idx[k]]||'').trim():'';
+    let birth=get('birth').replace(/[./]/g,'-');
+    if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(birth)){const p=birth.split('-');birth=p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0')}
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+count;
+    put('members',id,{name,phone:get('phone'),birth,gender:get('gender'),position:POSITIONS.includes(get('position'))?get('position'):'성도',status:MEMBER_STATUS.includes(get('status'))?get('status'):'활동',group:get('group'),dept:get('dept')||deptName(S.deptId),regDate:today(),family:get('family'),address:get('address'),memo:get('memo'),date:today(),by:S.user?S.user.uid:'',byName:S.user?S.user.name:'',createdAt:new Date().toISOString()});
+    count++;
+   });
+   alert(count+'명을 가져왔습니다.');
+   go('members');
+  }catch(e){alert('가져오기 실패: '+e.message)}
+ };
+ reader.readAsText(f,'utf-8');
+}
+function smsTargets(){
+ let mems=list('members');
+ if(S.smsFilter==='활동'||S.smsFilter==='새신자')mems=mems.filter(x=>memberStatus(x[1])===S.smsFilter);
+ if(S.smsFilter==='구역·부서'&&S.smsGroup)mems=mems.filter(x=>(x[1].group||'')===S.smsGroup||(x[1].dept||deptName(S.deptId))===S.smsGroup);
+ return mems.filter(x=>String(x[1].phone||'').replace(/\D/g,'').length>=9);
+}
+function copySmsNumbers(){
+ const nums=smsTargets().map(x=>String(x[1].phone).replace(/\D/g,''));
+ navigator.clipboard.writeText(nums.join(', ')).then(()=>alert(nums.length+'개 번호를 복사했습니다.'));
+}
+async function renameChurch(){
+ if(!isAdmin())return;
+ const name=$('churchRename').value.trim();if(!name)return;
+ try{await wsRef().child('meta/church').set(name);S.data.meta.church=name;alert('교회 이름을 바꿨습니다.');render()}
+ catch(e){alert('변경 실패: '+e.message)}
+}
+function hbar(label,val,max){
+ const pct=max>0?Math.round(val/max*100):0;
+ return `<div class="hbar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><b>${won(val)}</b></div>`;
+}
+function memberDatalist(){return `<datalist id="memberNames">${list('members').map(x=>`<option value="${esc(x[1].name)}">`).join('')}</datalist>`}
 function render(){
- $('who').textContent=S.user?S.user.name:'';
+ $('who').textContent=S.user?(S.user.name+(isAdmin()?' (관리자)':'')):'';
+ $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
+ $('headAddMember').classList.toggle('hide',!can('members'));
  $('churchName').textContent=(S.data.meta.church||'교회')+(S.deptId?' · '+deptName(S.deptId):'');
  const code=S.deptId&&S.data.deptSecrets[S.deptId]?S.data.deptSecrets[S.deptId].invite:'';
  $('inviteInfo').textContent=S.demo?'체험 모드 — 이 기기에만 저장됩니다.':(isAdmin()?((S.isOwner?'최고 관리자':'관리자')+' · '+deptName(S.deptId)+' 초대 코드: '+(code||'(없음 — 초대 링크 복사를 누르면 발급)')+' — 이 링크로 가입한 사람은 이 부서 자료만 봅니다.'):(Object.values(S.perms).some(Boolean)?deptName(S.deptId)+' 담당자 — 권한 있는 영역만 보입니다.':'관리자 승인 대기 중입니다. 관리자가 권한을 켜 주면 자료가 보입니다.'));
@@ -332,76 +535,257 @@ function render(){
   $('deptBox').innerHTML=S.deptId?'<b>'+esc(deptName(S.deptId))+'</b> <small>자기 부서 자료만 보입니다.</small>':'';
   $('memberAdmin').innerHTML='';
  }
- const tabs=[['home','🏠','홈']];
- if(can('members'))tabs.push(['members','👥','교인']);
- if(can('finance'))tabs.push(['money','💰','재정']);
- if(can('ministry'))tabs.push(['care','🙏','사역']);
- if(can('attendance'))tabs.push(['att','✅','출석']);
- if(!tabs.some(t=>t[0]===S.tab))S.tab='home';
- $('tabs').innerHTML=tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';render()"><i>${t[1]}</i>${t[2]}</button>`).join('');
+ $('topCard').classList.toggle('hide',S.tab!=='settings');
+ const tabs=[['home','🏠','홈','']];
+ if(can('members'))tabs.push(['members','👥','교인','']);
+ if(can('finance'))tabs.push(['money','💰','재정','']);
+ if(can('ministry'))tabs.push(['care','🙏','사역','']);
+ if(can('attendance'))tabs.push(['att','✅','출석','']);
+ if(can('finance')||can('members')||can('ministry')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
+ const subTabs=['settings','excel','import','sms','groups','report'];
+ if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
+ $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
- if(!S.deptId){v.innerHTML='<div class="card">아직 부서가 없습니다.'+(isAdmin()?' 위의 ＋ 부서 추가로 첫 부서를 만드세요.':'')+'</div>';return}
+ if(!S.deptId&&S.tab!=='settings'){v.innerHTML='<div class="card">아직 부서가 없습니다.'+(isAdmin()?' 설정에서 ＋ 부서 추가로 첫 부서를 만드세요.':'')+'</div>';return}
+ const thisMonth=today().slice(0,7);
  if(S.tab==='home'){
+  const mems=can('members')?list('members'):[];
+  const active=mems.filter(x=>memberStatus(x[1])==='활동').length;
+  const bal=list('offerings').reduce((a,x)=>a+(+x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+(+x[1].amount||0),0);
+  const praying=can('ministry')?list('prayers').filter(x=>prayerStatus(x[1])==='기도중').length:0;
+  const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7)).sort((a,b)=>(a[1].birth||'').slice(8).localeCompare((b[1].birth||'').slice(8)));
   const stats=[];
-  if(can('members'))stats.push(['전체 교인',list('members').length+'명']);
-  if(can('finance')){const bal=list('offerings').reduce((a,x)=>a+(+x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+(+x[1].amount||0),0);stats.push(['누적 잔액',won(bal)],['이달 수입',won(sum('offerings'))],['이달 지출',won(sum('expenses'))])}
-  if(can('ministry'))stats.push(['기도 중',list('prayers').length+'건']);
-  if(can('members'))stats.push(['이달 생일',list('members').filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7)).length+'명']);
+  if(can('members'))stats.push(['전체 교인',mems.length+'명','활동 '+active+'명',"go('members')"]);
+  if(can('finance'))stats.push(['누적 잔액',won(bal),'수입-지출',"go('money')"],['이달 수입',won(sumMonth('offerings',thisMonth)),'헌금·교회재정·찬조',"go('money',{finTab:'income'})"],['이달 지출',won(sumMonth('expenses',thisMonth)),'',"go('money',{finTab:'expense'})"]);
+  if(can('ministry'))stats.push(['기도 중',praying+'건','미응답',"go('care',{careTab:'prayers'})"]);
+  if(can('members'))stats.push(['이달 생일',birthdays.length+'명','',"S.memberFilter='이달생일';go('members')"]);
   const menu=[];
-  if(can('members'))menu.push(['members','👥','교인관리'],['members','➕','교인등록']);
-  if(can('finance'))menu.push(['money','💵','수입입력'],['money','🧾','지출입력'],['money','📊','리포트']);
-  if(can('ministry'))menu.push(['care','🏠','심방기록'],['care','🙏','기도제목']);
-  if(can('attendance'))menu.push(['att','✅','출석체크']);
-  const recent=[];
-  if(can('finance'))recent.push(...list('offerings').map(x=>['수입·'+incomeType(x[1]),x]));
-  if(can('ministry'))recent.push(...list('visits').map(x=>['심방',x]),...list('prayers').map(x=>['기도',x]));
-  v.innerHTML=(stats.length?`<div class="grid">${stats.map(s2=>`<div class="stat"><span>${s2[0]}</span><b>${s2[1]}</b></div>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
-  +((menu.length||(S.data.departments[S.deptId]||{}).dashboardUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}${(S.data.departments[S.deptId]||{}).dashboardUrl?`<button onclick="window.open(decodeURIComponent('${encodeURIComponent(S.data.departments[S.deptId].dashboardUrl)}'),'_blank','noopener')"><i>📊</i>대시보드</button>`:''}</div></div>`:'')
-  +`<div class="card"><h3>최근 활동</h3>${recent.slice(0,8).map(x=>`<div class="row"><span>${x[0]} · ${esc(x[1][1].name||x[1][1].title||'')}</span><small>${esc(x[1][1].date||'')}</small></div>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`;
+  if(can('members'))menu.push(['👥','교인관리',"go('members')"]);
+  if(can('finance'))menu.push(['💵','수입입력',"go('money',{finTab:'income'})"],['🧾','지출입력',"go('money',{finTab:'expense'})"]);
+  if(can('ministry'))menu.push(['🏠','심방기록',"go('care',{careTab:'visits'})"],['🙏','기도제목',"go('care',{careTab:'prayers'})"]);
+  if(can('attendance'))menu.push(['✅','출석체크',"go('att')"]);
+  if(can('finance')||can('members'))menu.push(['📊','리포트',"go('report')"]);
+  if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
+  if(can('members'))menu.push(['➕','교인등록',"go('members')"],['💬','단체문자',"go('sms')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
+  const dashUrl=S.deptId?(S.data.departments[S.deptId]||{}).dashboardUrl:'';
+  const acts=[];
+  const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목']];
+  actDef.forEach(([k,label])=>{if(canKind(k))list(k).forEach(x=>acts.push({label,name:x[1].name||x[1].title||'',by:x[1].byName||'',when:(x[1].createdAt||x[1].date||'').slice(0,10),sort:x[1].createdAt||x[1].date||''}))});
+  acts.sort((a,b)=>b.sort.localeCompare(a.sort));
+  const nextVisits=can('ministry')?list('visits').filter(x=>(x[1].nextDate||'')>=today()).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate)).slice(0,3):[];
+  v.innerHTML=(stats.length?`<div class="grid">${stats.map(s2=>`<button class="stat" onclick="${s2[3]}"><span>${s2[0]}</span><b>${s2[1]}</b>${s2[2]?'<small>'+s2[2]+'</small>':''}</button>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
+  +((menu.length||dashUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join('')}${dashUrl?`<button onclick="window.open(decodeURIComponent('${encodeURIComponent(dashUrl)}'),'_blank','noopener')"><i>📋</i>대시보드</button>`:''}</div></div>`:'')
+  +((nextVisits.length||birthdays.length)?`<div class="card"><h3>챙길 것</h3>${nextVisits.map(x=>`<div class="row"><span>🏠 다음 심방 · <b>${esc(x[1].name)}</b></span><small>${esc(x[1].nextDate)}</small></div>`).join('')}${birthdays.slice(0,5).map(x=>`<div class="row"><span>🎂 ${esc(x[1].name)} <small>${esc((x[1].birth||'').slice(5))}</small></span>${x[1].phone?`<a href="tel:${esc(String(x[1].phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 12px;font-size:13px">전화걸기</button></a>`:''}</div>`).join('')}</div>`:'')
+  +`<div class="card"><h3>최근 활동</h3>${acts.slice(0,10).map(a=>`<div class="row"><span>${a.label} · ${esc(a.name)} <small>${a.by?'입력 '+esc(a.by):''}</small></span><small>${esc(a.when)}</small></div>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`;
  }
  if(S.tab==='members'){
-  v.innerHTML=`<div class="card"><h3>교인 등록</h3>
-  <input id="mName" placeholder="이름"><input id="mPhone" placeholder="전화"><input id="mBirth" type="date"><input id="mGroup" placeholder="구역" value="">
-  <button onclick="add('members',{name:mName.value,phone:mPhone.value,birth:mBirth.value,group:mGroup.value,date:today()})">등록</button></div>
-  <div class="card">${list('members').map(x=>`<div class="row"><span><b>${esc(x[1].name)}</b> <small>${esc(x[1].group||'')} ${esc(x[1].phone||'')}</small></span>${delBtn('members',x[0])}</div>`).join('')||'교인이 없습니다.'}</div>`;
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 없습니다.</div>';return}
+  const ed=editObj('members')||{};
+  const q=S.memberSearch.trim();
+  let mems=list('members');
+  if(S.memberFilter==='이달생일')mems=mems.filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7));
+  else if(S.memberFilter!=='전체')mems=mems.filter(x=>memberStatus(x[1])===S.memberFilter);
+  if(q)mems=mems.filter(x=>[x[1].name,x[1].phone,x[1].group,x[1].dept].some(f=>String(f||'').includes(q)));
+  const badge=s=>s==='활동'?'green':s==='새신자'?'amber':s==='전출'?'red':'gray';
+  v.innerHTML=`<div class="card"><h3>${S.edit&&S.edit.kind==='members'?'교인 수정':'교인 등록'}</h3>
+  <div class="formgrid">
+  <label>이름 *<input id="mName" value="${esc(ed.name||'')}" placeholder="이름"></label>
+  <label>전화<input id="mPhone" value="${esc(ed.phone||'')}" placeholder="010-0000-0000"></label>
+  <label>생년월일<input id="mBirth" type="date" value="${esc(ed.birth||'')}"></label>
+  <label>성별<select id="mGender"><option value="">선택안함</option>${['남','여'].map(g=>`<option ${ed.gender===g?'selected':''}>${g}</option>`).join('')}</select></label>
+  <label>직분<select id="mPosition">${POSITIONS.map(p=>`<option ${(ed.position||'성도')===p?'selected':''}>${p}</option>`).join('')}</select></label>
+  <label>상태<select id="mStatus">${MEMBER_STATUS.map(s2=>`<option ${(ed.status||'활동')===s2?'selected':''}>${s2}</option>`).join('')}</select></label>
+  <label>구역·셀<input id="mGroup" value="${esc(ed.group||'')}" placeholder="예: 1구역"></label>
+  <label>부서<input id="mDept" value="${esc(ed.dept||deptName(S.deptId))}"></label>
+  <label>등록일<input id="mRegDate" type="date" value="${esc(ed.regDate||today())}"></label>
+  <label>가족<input id="mFamily" value="${esc(ed.family||'')}" placeholder="예: 배우자 홍길동"></label>
+  <label>주소<input id="mAddress" value="${esc(ed.address||'')}"></label>
+  <label>메모<input id="mMemo" value="${esc(ed.memo||'')}"></label>
+  </div>
+  <button onclick="saveMember()">${S.edit&&S.edit.kind==='members'?'수정 저장':'교인 등록'}</button>
+  ${S.edit&&S.edit.kind==='members'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}
+  <button class="sub" onclick="go('import')">엑셀 가져오기</button></div>
+  <div class="card"><input id="memberSearch" placeholder="이름·전화·구역·부서 검색" value="${esc(S.memberSearch)}" oninput="S.memberSearch=this.value;renderKeep('memberSearch')">
+  <div class="chips">${['전체','활동','새신자','휴면','전출','이달생일'].map(f=>`<button class="${S.memberFilter===f?'on':''}" onclick="S.memberFilter='${f}';render()">${f}</button>`).join('')}</div>
+  <small>${mems.length}명 표시 중</small>
+  ${mems.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge(memberStatus(o))}">${memberStatus(o)}</span><br><small>${[o.phone,o.group,o.dept||deptName(S.deptId),o.birth].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 10px;font-size:13px">전화걸기</button></a>`:''} ${editBtn('members',x[0])} ${delBtn('members',x[0])}</span></div>`}).join('')||'<p>교인이 없습니다.</p>'}</div>`;
  }
  if(S.tab==='money'){
-  const row=k=>list(k).map(x=>`<div class="row"><span>${esc(x[1].date)} ${k==='offerings'?'<b>['+esc(incomeType(x[1]))+']</b> ':''}${esc(x[1].name||x[1].title||'')} <small>${esc(x[1].memo||'')}</small></span><span>${won(x[1].amount)} ${delBtn(k,x[0])}</span></div>`).join('');
-  const inSum=sum('offerings'),outSum=sum('expenses');
-  v.innerHTML=`<div class="card"><h3>이달 재정 리포트</h3>
-  <div class="row"><span><b>이달 수입 합계</b></span><b>${won(inSum)}</b></div>
-  ${INCOME_TYPES.map(t=>`<div class="row"><span>&nbsp;&nbsp;${t}</span><span>${won(sumIncomeType(t))}</span></div>`).join('')}
-  <div class="row"><span><b>이달 지출 합계</b></span><b>${won(outSum)}</b></div>
-  <div class="row"><span><b>이달 잔액 (수입-지출)</b></span><b>${won(inSum-outSum)}</b></div></div>
-  <div class="card"><h3>수입 입력</h3><label>수입 구분<select id="oType">${INCOME_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('')}</select></label><input id="oDate" type="date" value="${today()}"><input id="oName" placeholder="이름/항목 (예: 홍길동, 교회 지원금, 찬조자 이름)"><input id="oAmt" type="number" placeholder="금액"><input id="oMemo" placeholder="메모">
-  <button onclick="add('offerings',{date:oDate.value,type:oType.value,name:oName.value,amount:+oAmt.value,memo:oMemo.value})">수입 저장</button></div>
-  <div class="card"><h3>지출 입력</h3><input id="eDate" type="date" value="${today()}"><input id="eName" placeholder="항목"><input id="eAmt" type="number" placeholder="금액"><input id="eMemo" placeholder="메모">
-  <button onclick="add('expenses',{date:eDate.value,name:eName.value,amount:+eAmt.value,memo:eMemo.value})">지출 저장</button></div>
-  <div class="card"><h3>수입 (이달 ${won(inSum)})</h3>${row('offerings')||'없음'}</div>
-  <div class="card"><h3>지출 (이달 ${won(outSum)})</h3>${row('expenses')||'없음'}</div>`;
+  if(!can('finance')){v.innerHTML='<div class="card warn">재정 권한이 없습니다.</div>';return}
+  const m=S.finMonth,inSum=sumMonth('offerings',m),outSum=sumMonth('expenses',m);
+  const monthNav=`<div class="card"><div class="monthnav"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,-1);render()">◀ 이전</button><input type="month" value="${m}" onchange="S.finMonth=this.value;render()"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,1);render()">다음 ▶</button></div>
+  <div class="grid" style="margin-top:12px"><div class="stat"><span>수입</span><b>${won(inSum)}</b></div><div class="stat"><span>지출</span><b>${won(outSum)}</b></div><div class="stat"><span>차액</span><b>${won(inSum-outSum)}</b></div></div>
+  <div class="tabs2"><button class="${S.finTab==='income'?'on':''}" onclick="S.finTab='income';render()">수입</button><button class="${S.finTab==='expense'?'on':''}" onclick="S.finTab='expense';render()">지출</button></div></div>`;
+  if(S.finTab==='income'){
+   const ed=editObj('offerings')||{};
+   const curType=incomeType(ed.name!==undefined||ed.type?ed:{type:'헌금'});
+   const curKind=offeringType(ed)||window._oKind||'주일헌금';window._oKind=curKind;
+   const legacySum=sumOfferingType('',m);
+   const rows=list('offerings').filter(x=>(x[1].date||'').startsWith(m));
+   v.innerHTML=monthNav+`<div class="card"><h3>${m} 수입 구분별 합계</h3>
+   ${INCOME_TYPES.map(t=>`<div class="row"><span><b>${t}</b></span><b>${won(sumIncomeType(t,m))}</b></div>`).join('')}
+   <h4 style="margin:14px 0 4px">헌금 종류별</h4>
+   ${OFFERING_TYPES.map(t=>`<div class="row"><span>&nbsp;&nbsp;${t}</span><span>${won(sumOfferingType(t,m))}</span></div>`).join('')}
+   ${legacySum?`<div class="row"><span>&nbsp;&nbsp;헌금 (종류 미지정)</span><span>${won(legacySum)}</span></div>`:''}</div>
+   <div class="card"><h3>${S.edit&&S.edit.kind==='offerings'?'수입 수정':'수입 입력'}</h3>
+   <label>수입 구분<select id="oType" onchange="onIncomeTypeChange()">${INCOME_TYPES.map(t=>`<option ${curType===t?'selected':''}>${t}</option>`).join('')}</select></label>
+   <div id="oKindBox" style="display:${curType==='헌금'?'':'none'}"><label>헌금 종류</label><div class="chips" id="oKindChips">${OFFERING_TYPES.map(t=>`<button type="button" class="${curKind===t?'on':''}" onclick="setOfferingKind(this,'${t}')">${t}</button>`).join('')}</div></div>
+   <label id="oNameLabel">${curType==='헌금'?'헌금자 * (무명이면 무명 버튼)':curType==='찬조'?'찬조한 분/단체 *':curType==='교회 재정'?'출처 *':'이름/항목 *'}</label>
+   <input id="oName" list="memberNames" value="${esc(ed.name||'')}" placeholder="이름 검색 또는 직접 입력">${can('members')?memberDatalist():''}
+   <button class="sub" style="padding:8px 14px;font-size:14px" onclick="document.getElementById('oName').value='무명'">무명</button>
+   <label>금액 *<input id="oAmt" type="number" value="${ed.amount||''}" placeholder="금액"></label>
+   <div class="amtbtns">${[10000,30000,50000,100000,300000].map(n=>`<button type="button" class="sub" onclick="addAmtTo('oAmt',${n})">+${n/10000}만원</button>`).join('')}</div>
+   <div class="formgrid"><label>날짜<input id="oDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>방법<select id="oMethod">${PAY_METHODS.map(p=>`<option ${(ed.method||'현금')===p?'selected':''}>${p}</option>`).join('')}</select></label></div>
+   <label>메모<input id="oMemo" value="${esc(ed.memo||'')}"></label>
+   <button onclick="saveIncome()">${S.edit&&S.edit.kind==='offerings'?'수정 저장':'수입 저장'}</button>
+   ${S.edit&&S.edit.kind==='offerings'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>${m} 수입 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(incomeLabel(o))}]</b> ${esc(o.name||'')}<br><small>${[o.date,o.method,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('offerings',x[0])} ${delBtn('offerings',x[0])}</span></div>`}).join('')||'<p>이달 수입이 없습니다.</p>'}</div>`;
+  }else{
+   const ed=editObj('expenses')||{};
+   const curCat=ed.category||window._eCat||'기타';window._eCat=curCat;
+   const rows=list('expenses').filter(x=>(x[1].date||'').startsWith(m));
+   v.innerHTML=monthNav+`<div class="card"><h3>${m} 지출 분류별 합계</h3>
+   ${EXPENSE_CATS.map(c=>`<div class="row"><span>${c}</span><span>${won(sumExpenseCat(c,m))}</span></div>`).join('')}</div>
+   <div class="card"><h3>${S.edit&&S.edit.kind==='expenses'?'지출 수정':'지출 입력'}</h3>
+   <label>분류</label><div class="chips" id="eCatChips">${EXPENSE_CATS.map(c=>`<button type="button" class="${curCat===c?'on':''}" onclick="setExpenseCat(this,'${c}')">${c}</button>`).join('')}</div>
+   <label>금액 *<input id="eAmt" type="number" value="${ed.amount||''}" placeholder="금액"></label>
+   <div class="amtbtns">${[10000,30000,50000,100000,300000].map(n=>`<button type="button" class="sub" onclick="addAmtTo('eAmt',${n})">+${n/10000}만원</button>`).join('')}</div>
+   <div class="formgrid"><label>날짜<input id="eDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>지급처<input id="ePayee" value="${esc(ed.payee||ed.name||'')}" placeholder="지급처"></label></div>
+   <label>내용·메모<input id="eMemo" value="${esc(ed.memo||'')}"></label>
+   <button onclick="saveExpense()">${S.edit&&S.edit.kind==='expenses'?'수정 저장':'지출 저장'}</button>
+   ${S.edit&&S.edit.kind==='expenses'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>${m} 지출 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(o.category||'기타')}]</b> ${esc(o.payee||o.name||'')}<br><small>${[o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('expenses',x[0])} ${delBtn('expenses',x[0])}</span></div>`}).join('')||'<p>이달 지출이 없습니다.</p>'}</div>`;
+  }
  }
  if(S.tab==='care'){
-  v.innerHTML=`<div class="card"><h3>심방 기록</h3><input id="vDate" type="date" value="${today()}"><input id="vName" placeholder="이름"><textarea id="vMemo" placeholder="내용"></textarea>
-  <button onclick="add('visits',{date:vDate.value,name:vName.value,memo:vMemo.value})">심방 저장</button></div>
-  <div class="card"><h3>기도 제목</h3><input id="pName" placeholder="이름"><textarea id="pMemo" placeholder="기도 제목"></textarea>
-  <button onclick="add('prayers',{date:today(),name:pName.value,memo:pMemo.value})">기도 저장</button></div>
-  <div class="card"><h3>심방</h3>${list('visits').map(x=>`<div class="row"><span>${esc(x[1].date)} <b>${esc(x[1].name)}</b> ${esc(x[1].memo||'')}</span>${delBtn('visits',x[0])}</div>`).join('')||'없음'}</div>
-  <div class="card"><h3>기도</h3>${list('prayers').map(x=>`<div class="row"><span><b>${esc(x[1].name)}</b> ${esc(x[1].memo||'')}</span>${delBtn('prayers',x[0])}</div>`).join('')||'없음'}</div>`;
+  if(!can('ministry')){v.innerHTML='<div class="card warn">사역 권한이 없습니다.</div>';return}
+  const tabs2=`<div class="tabs2"><button class="${S.careTab==='visits'?'on':''}" onclick="S.careTab='visits';render()">심방기록</button><button class="${S.careTab==='prayers'?'on':''}" onclick="S.careTab='prayers';render()">기도제목</button></div>`;
+  if(S.careTab==='visits'){
+   const ed=editObj('visits')||{};const curType=ed.visitType||window._vType||'가정';window._vType=curType;
+   v.innerHTML=tabs2+`<div class="card"><h3>${S.edit&&S.edit.kind==='visits'?'심방 수정':'심방 기록'}</h3>
+   <label>대상 *<input id="vName" list="memberNames" value="${esc(ed.name||'')}" placeholder="이름 검색 또는 직접 입력"></label>${can('members')?memberDatalist():''}
+   <div class="formgrid"><label>날짜<input id="vDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>심방자<input id="vVisitor" value="${esc(ed.visitor||'')}" placeholder="심방한 분"></label></div>
+   <label>종류</label><div class="chips" id="vTypeChips">${VISIT_TYPES.map(t=>`<button type="button" class="${curType===t?'on':''}" onclick="setVisitType(this,'${t}')">${t}</button>`).join('')}</div>
+   <label>다음 예정일<input id="vNext" type="date" value="${esc(ed.nextDate||'')}"></label>
+   <label>내용<textarea id="vMemo" placeholder="심방 내용">${esc(ed.memo||'')}</textarea></label>
+   <button onclick="saveVisit()">${S.edit&&S.edit.kind==='visits'?'수정 저장':'심방 저장'}</button>
+   ${S.edit&&S.edit.kind==='visits'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
+  }else{
+   const ed=editObj('prayers')||{};
+   v.innerHTML=tabs2+`<div class="card"><h3>${S.edit&&S.edit.kind==='prayers'?'기도 수정':'기도 제목'}</h3>
+   <label>제목 *<input id="pTitle" value="${esc(ed.title||'')}" placeholder="기도 제목"></label>
+   <label>대상자<input id="pName" list="memberNames" value="${esc(ed.name||'')}" placeholder="대상자 이름"></label>${can('members')?memberDatalist():''}
+   <label>내용<textarea id="pMemo" placeholder="기도 내용">${esc(ed.memo||'')}</textarea></label>
+   <div class="formgrid"><label>날짜<input id="pDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>상태<select id="pStatus">${['기도중','응답'].map(s2=>`<option ${prayerStatus(ed)===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
+   <button onclick="savePrayer()">${S.edit&&S.edit.kind==='prayers'?'수정 저장':'기도 저장'}</button>
+   ${S.edit&&S.edit.kind==='prayers'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>기도 목록</h3>${list('prayers').map(x=>{const o=x[1];const st=prayerStatus(o);return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x[0]}')">응답으로 표시</button>`:''} ${editBtn('prayers',x[0])} ${delBtn('prayers',x[0])}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
+  }
  }
  if(S.tab==='att'){
-  const d=window._attDate||today();
+  if(!can('attendance')){v.innerHTML='<div class="card warn">출석 권한이 없습니다.</div>';return}
+  attLoadDraft();
   const mems=can('members')?list('members'):[];
-  v.innerHTML=`<div class="card"><h3>출석 체크</h3><input type="date" value="${d}" onchange="window._attDate=this.value;render()">
-  ${can('members')?(mems.map(x=>{const on=(D().attendance[d]||{})[x[0]];return `<div class="row"><span>${esc(x[1].name)}</span><button class="${on?'':'sub'}" onclick="toggleAtt('${d}','${x[0]}')">${on?'출석 ✓':'체크'}</button></div>`}).join('')||'<p>먼저 교인을 등록하세요.</p>'):'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}
-  <p>출석 ${Object.keys(D().attendance[d]||{}).length}명</p></div>`;
+  const q=S.attSearch.trim();
+  const shown=mems.filter(x=>!q||String(x[1].name||'').includes(q));
+  const count=Object.keys(S.attDraft||{}).length;
+  v.innerHTML=`<div class="card"><h3>출석 체크</h3>
+  <div class="formgrid"><label>날짜<input type="date" value="${S.attDate}" onchange="S.attDate=this.value;S.attKey='';render()"></label>
+  <label>예배<select onchange="S.attService=this.value;S.attKey='';render()">${SERVICES.map(s2=>`<option ${S.attService===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
+  ${can('members')?`<input id="attSearch" placeholder="이름 검색" value="${esc(S.attSearch)}" oninput="S.attSearch=this.value;renderKeep('attSearch')">
+  <p><b>출석 ${count}명</b> / 전체 ${mems.length}명</p>
+  <div class="attgrid">${shown.map(x=>`<button class="${S.attDraft[x[0]]?'on':''}" onclick="attToggle('${x[0]}')">${esc(x[1].name)}${S.attDraft[x[0]]?' ✓':''}</button>`).join('')||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>
+  <button class="sub" onclick="attAll(true)">전체 선택</button> <button class="sub" onclick="attAll(false)">전체 해제</button> <button onclick="attSave()">출석 저장</button>`
+  :'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}</div>`;
  }
-}
-function toggleAtt(d,id){
- if(!can('attendance')){alert('출석 권한이 없습니다.');return}
- D().attendance[d]=D().attendance[d]||{};
- if(D().attendance[d][id]){delete D().attendance[d][id];persist('deptData/'+S.deptId+'/attendance/'+d+'/'+id,null)}
- else{D().attendance[d][id]=1;persist('deptData/'+S.deptId+'/attendance/'+d+'/'+id,1)}
- render();
+ if(S.tab==='report'){
+  const m=S.reportMonth;
+  let html=`<div class="card"><h3>리포트</h3><div class="monthnav"><button class="sub" onclick="S.reportMonth=shiftMonth(S.reportMonth,-1);render()">◀ 이전</button><input type="month" value="${m}" onchange="S.reportMonth=this.value;render()"><button class="sub" onclick="S.reportMonth=shiftMonth(S.reportMonth,1);render()">다음 ▶</button></div></div>`;
+  if(can('finance')){
+   const inSum=sumMonth('offerings',m),outSum=sumMonth('expenses',m);
+   const months=[5,4,3,2,1,0].map(d=>shiftMonth(m,-d));
+   const vals=months.map(mm=>[sumMonth('offerings',mm),sumMonth('expenses',mm)]);
+   const max=Math.max(1,...vals.flat());
+   html+=`<div class="card"><div class="grid"><div class="stat"><span>${m} 수입</span><b>${won(inSum)}</b></div><div class="stat"><span>${m} 지출</span><b>${won(outSum)}</b></div><div class="stat"><span>차액</span><b>${won(inSum-outSum)}</b></div></div>
+   <h4>최근 6개월 수입·지출</h4><small>파랑 수입 · 주황 지출</small>
+   <div class="bars">${months.map((mm,i)=>`<div class="barcol"><div class="barpair"><div class="bar" title="수입 ${won(vals[i][0])}" style="height:${Math.round(vals[i][0]/max*120)}px"></div><div class="bar out" title="지출 ${won(vals[i][1])}" style="height:${Math.round(vals[i][1]/max*120)}px"></div></div><small>${mm.slice(5)}월</small></div>`).join('')}</div></div>`;
+   const maxIn=Math.max(1,...INCOME_TYPES.map(t=>sumIncomeType(t,m)));
+   const maxKind=Math.max(1,...OFFERING_TYPES.map(t=>sumOfferingType(t,m)),sumOfferingType('',m));
+   const maxCat=Math.max(1,...EXPENSE_CATS.map(c=>sumExpenseCat(c,m)));
+   html+=`<div class="card"><h3>수입 구분별 (${m})</h3>${INCOME_TYPES.map(t=>hbar(t,sumIncomeType(t,m),maxIn)).join('')}
+   <h4>헌금 종류별</h4>${OFFERING_TYPES.map(t=>hbar(t,sumOfferingType(t,m),maxKind)).join('')}${sumOfferingType('',m)?hbar('헌금(미지정)',sumOfferingType('',m),maxKind):''}
+   <h4>지출 분류별</h4>${EXPENSE_CATS.map(c=>hbar(c,sumExpenseCat(c,m),maxCat)).join('')}</div>`;
+  }
+  if(can('members')||can('ministry')){
+   const mems=can('members')?list('members'):[];
+   html+=`<div class="card"><h3>교인 현황</h3>
+   ${can('members')?MEMBER_STATUS.map(s2=>`<div class="row"><span>${s2}</span><b>${mems.filter(x=>memberStatus(x[1])===s2).length}명</b></div>`).join(''):''}
+   ${can('ministry')?`<div class="row"><span>기도 중</span><b>${list('prayers').filter(x=>prayerStatus(x[1])==='기도중').length}건</b></div><div class="row"><span>${m} 심방</span><b>${list('visits').filter(x=>(x[1].date||'').startsWith(m)).length}건</b></div>`:''}</div>`;
+  }
+  if(can('attendance')){
+   const recMap={};
+   Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+    const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+    const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
+    Object.keys(rec||{}).forEach(id=>recMap[k].ids[id]=1);
+   });
+   const recs=Object.values(recMap).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+   html+=`<div class="card"><h3>최근 출석</h3>${recs.map(r=>`<div class="row"><span>${esc(r.date)} · ${esc(r.service)}</span><b>${Object.keys(r.ids).length}명</b></div>`).join('')||'<p>출석 기록이 없습니다.</p>'}</div>`;
+  }
+  v.innerHTML=html;
+ }
+ if(S.tab==='excel'){
+  if(!can('export')){v.innerHTML='<div class="card warn">엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.</div>';return}
+  v.innerHTML=`<div class="card"><h3>Excel공유 (CSV 내려받기)</h3>
+  <label>월별 자료 기준 월<input type="month" value="${S.excelMonth}" onchange="S.excelMonth=this.value;render()"></label>
+  <p><button onclick="exportCsvType('members')">교인명단</button></p>
+  <p><button onclick="exportCsvType('income')">월별 수입 (구분·종류 포함)</button></p>
+  <p><button onclick="exportCsvType('expense')">월별 지출</button></p>
+  <p><button onclick="exportCsvType('attendance')">출석 전체</button></p>
+  <small>엑셀에서 바로 열리는 CSV 파일로 내려받습니다.</small></div>`;
+ }
+ if(S.tab==='import'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  v.innerHTML=`<div class="card"><h3>엑셀 가져오기 (CSV)</h3>
+  <p>엑셀에서 <b>다른 이름으로 저장 → CSV</b>로 저장한 파일을 고르세요. 첫 줄에 제목이 있어야 하고, 이름(또는 성명)·전화·생년월일·직분·구역 열을 자동으로 인식합니다.</p>
+  <input type="file" accept=".csv,text/csv" onchange="importCsvFile(this)">
+  <small>인식하는 열: 이름/성명, 전화/연락처/휴대폰, 생년월일/생일, 직분, 구역/셀, 부서, 성별, 상태, 주소, 가족, 메모</small></div>`;
+ }
+ if(S.tab==='sms'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  const groups=[...new Set(list('members').flatMap(x=>[x[1].group,x[1].dept||deptName(S.deptId)]).filter(Boolean))];
+  const targets=smsTargets();
+  const nums=targets.map(x=>String(x[1].phone).replace(/\D/g,''));
+  v.innerHTML=`<div class="card"><h3>단체문자</h3>
+  <label>대상<select onchange="S.smsFilter=this.value;render()">${['전체','활동','새신자','구역·부서'].map(f=>`<option ${S.smsFilter===f?'selected':''}>${f}</option>`).join('')}</select></label>
+  ${S.smsFilter==='구역·부서'?`<label>구역·부서 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${groups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
+  <p>전화번호 있는 대상 <b>${targets.length}명</b></p>
+  <label>문자 내용<textarea id="smsBody" placeholder="보낼 문자 내용"></textarea></label>
+  <p><a href="#" onclick="this.href='sms:${nums.join(',')}?&body='+encodeURIComponent(document.getElementById('smsBody').value)"><button>문자 앱으로 보내기</button></a>
+  <button class="sub" onclick="copySmsNumbers()">번호 복사</button></p>
+  <small>${targets.slice(0,20).map(x=>esc(x[1].name)).join(', ')}${targets.length>20?' 외 '+(targets.length-20)+'명':''}</small></div>`;
+ }
+ if(S.tab==='groups'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  const byGroup={},byDept={};
+  list('members').forEach(x=>{const g=x[1].group||'(구역 없음)',d=x[1].dept||deptName(S.deptId);(byGroup[g]=byGroup[g]||[]).push(x[1].name);(byDept[d]=byDept[d]||[]).push(x[1].name)});
+  const section=(title,obj)=>`<div class="card"><h3>${title}</h3>${Object.entries(obj).sort((a,b)=>b[1].length-a[1].length).map(([k,names])=>`<div class="row" style="align-items:flex-start"><span><b>${esc(k)}</b> <small>${names.length}명</small><br><small>${names.map(esc).join(', ')}</small></span></div>`).join('')||'<p>자료가 없습니다.</p>'}</div>`;
+  v.innerHTML=section('모임·구역별',byGroup)+section('부서별',byDept);
+ }
+ if(S.tab==='settings'){
+  v.innerHTML=`<div class="card"><h3>내 계정</h3>
+  <div class="row"><span>이름</span><b>${esc(S.user?S.user.name:'')}</b></div>
+  <div class="row"><span>이메일</span><span>${esc(S.user?S.user.email:'')}</span></div>
+  <div class="row"><span>역할</span><span>${S.isOwner?'최고 관리자':isAdmin()?'관리자':'담당자'} · ${esc(deptName(S.deptId))}</span></div>
+  <p><button class="sub" onclick="logout()">로그아웃</button></p></div>
+  ${isAdmin()?`<div class="card"><h3>교회 설정</h3><label>교회 이름<input id="churchRename" value="${esc(S.data.meta.church||'')}"></label><button onclick="renameChurch()">교회 이름 저장</button>
+  <small>부서 추가·대시보드 연결·초대 링크·가입자 권한 관리는 위 카드에서 합니다.</small></div>`:''}`;
+ }
 }
 async function copyInvite(){
  if(!isAdmin()||!S.deptId){alert('초대 링크는 관리자만 복사할 수 있습니다.');return}
@@ -413,14 +797,6 @@ async function copyInvite(){
  }
  const link=location.origin+location.pathname+'#join='+code;
  navigator.clipboard.writeText(link).then(()=>alert(deptName(S.deptId)+' 부서 초대 링크를 복사했습니다. 이 부서 담당자에게 보내세요.'));
-}
-function exportCsv(){
- if(!can('export')){alert('엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.');return}
- let rows=[['부서','종류','수입 구분','날짜','이름/항목','금액','메모']];
- const kindLabel={members:'교인',offerings:'수입',expenses:'지출',visits:'심방',prayers:'기도'};
- for(const k of['members','offerings','expenses','visits','prayers'])if(canKind(k))for(const x of list(k))rows.push([deptName(S.deptId),kindLabel[k],k==='offerings'?incomeType(x[1]):'',x[1].date||'',x[1].name||'',x[1].amount||'',x[1].memo||x[1].phone||'']);
- const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='교회자료-'+deptName(S.deptId)+'.csv';a.click();
 }
 (function init(){
  const h=new URLSearchParams(location.hash.slice(1));
