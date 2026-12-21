@@ -75,13 +75,14 @@ label{font-size:14px;color:#475569}.amtbtns{display:flex;gap:6px;flex-wrap:wrap;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,isOwner:false,perms:noPerms(),listeners:[]};
-function noPerms(){return{members:false,finance:false,ministry:false,attendance:false,delete:false,export:false}}
-function allPerms(){return{members:true,finance:true,ministry:true,attendance:true,delete:true,export:true}}
-function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},attendance:{}}}
+function noPerms(){return{members:false,finance:false,ministry:false,attendance:false,delete:false,export:false,privatePrayer:false}}
+function allPerms(){return{members:true,finance:true,ministry:true,attendance:true,delete:true,export:true,privatePrayer:false}}
+function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},prayersPrivate:{},attendance:{}}}
 function empty(){return{meta:{church:''},authMembers:{},departments:{},deptSecrets:{},deptData:{}}}
 function isAdmin(){return S.demo||S.role==='admin'}
-function can(p){return isAdmin()||!!S.perms[p]}
-const KIND_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'ministry',prayers:'ministry',attendance:'attendance'};
+function can(p){if(p==='privatePrayer')return S.demo||S.isOwner||!!S.perms.privatePrayer;return isAdmin()||!!S.perms[p]}
+function canPrivatePrayer(){return can('privatePrayer')}
+const KIND_PERM={members:'members',offerings:'finance',expenses:'finance',visits:'ministry',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance'};
 const INCOME_TYPES=['헌금','교회 재정','찬조','기타'];
 function incomeType(x){return x&&INCOME_TYPES.includes(x.type)?x.type:'헌금'}
 function sumIncomeType(t,month){const m=month||today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
@@ -131,16 +132,17 @@ async function subscribe(){
  try{mine=(await ref.child('authMembers/'+S.user.uid).once('value')).val()}catch(e){}
  S.isOwner=meta.admin===S.user.uid;
  if(S.isOwner||(mine&&mine.role==='admin')){
-  S.role='admin';S.perms=allPerms();
+  S.role='admin';S.myDeptId=(mine&&mine.deptId)||'';S.perms=Object.assign(allPerms(),{privatePrayer:!!(mine&&mine.perms&&mine.perms.privatePrayer)});
   if(S.isOwner&&(!mine||mine.role!=='admin')){try{await ref.child('authMembers/'+S.user.uid).set({role:'admin',deptId:'',name:S.user.name||'',email:S.user.email||'',perms:allPerms(),joinedAt:today()})}catch(e){}}
   await migrateLegacy(ref);
-  const [deps,secrets,dd,ams]=await Promise.all([ref.child('departments').once('value'),ref.child('deptSecrets').once('value'),ref.child('deptData').once('value'),ref.child('authMembers').once('value')]);
-  S.data.departments=deps.val()||{};S.data.deptSecrets=secrets.val()||{};S.data.deptData=dd.val()||{};S.data.authMembers=ams.val()||{};
+  const [deps,secrets,ams]=await Promise.all([ref.child('departments').once('value'),ref.child('deptSecrets').once('value'),ref.child('authMembers').once('value')]);
+  S.data.departments=deps.val()||{};S.data.deptSecrets=secrets.val()||{};S.data.deptData={};S.data.authMembers=ams.val()||{};
+  await loadAdminDeptData(ref);
   const ids=Object.keys(S.data.departments);
   S.deptId=(localStorage.getItem('cm-dept')&&S.data.departments[localStorage.getItem('cm-dept')])?localStorage.getItem('cm-dept'):(ids[0]||null);
-  listen(ref.child('departments'),s=>{S.data.departments=s.val()||{};if(!S.data.departments[S.deptId])S.deptId=Object.keys(S.data.departments)[0]||null;render()});
+  listen(ref.child('departments'),s=>{S.data.departments=s.val()||{};if(!S.data.departments[S.deptId])S.deptId=Object.keys(S.data.departments)[0]||null;subscribeAdminDeptData(ref);render()});
   listen(ref.child('deptSecrets'),s=>{S.data.deptSecrets=s.val()||{};render()});
-  listen(ref.child('deptData'),s=>{S.data.deptData=s.val()||{};render()});
+  subscribeAdminDeptData(ref);
   listen(ref.child('authMembers'),s=>{S.data.authMembers=s.val()||{};render()});
   listen(ref.child('meta'),s=>{if(s.val()){S.data.meta=s.val();S.isOwner=s.val().admin===S.user.uid;render()}});
  }else{
@@ -157,6 +159,31 @@ async function subscribe(){
  }
  render();
 }
+function canSeePrivateDept(deptId){return S.demo||S.isOwner||(!!S.perms.privatePrayer&&S.myDeptId===deptId)}
+async function loadAdminDeptData(ref){
+ const jobs=[];
+ for(const deptId of Object.keys(S.data.departments)){
+  S.data.deptData[deptId]=emptyDept();
+  for(const k in emptyDept()){
+   if(k==='prayersPrivate'&&!canSeePrivateDept(deptId))continue;
+   jobs.push(ref.child('deptData/'+deptId+'/'+k).once('value').then(s=>{S.data.deptData[deptId][k]=s.val()||{}}).catch(()=>{}));
+  }
+ }
+ await Promise.all(jobs);
+}
+function subscribeAdminDeptData(ref){
+ S._deptSubs=S._deptSubs||{};
+ for(const deptId of Object.keys(S.data.departments)){
+  if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();
+  for(const k in emptyDept()){
+   const key=deptId+'/'+k;
+   if(S._deptSubs[key])continue;
+   if(k==='prayersPrivate'&&!canSeePrivateDept(deptId))continue;
+   S._deptSubs[key]=1;
+   listen(ref.child('deptData/'+deptId+'/'+k),s=>{if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();S.data.deptData[deptId][k]=s.val()||{};render()});
+  }
+ }
+}
 function subscribeDeptNodes(){
  // 기존 부서 노드 리스너만 정리하고 권한 있는 노드만 다시 구독
  S.listeners=S.listeners.filter(r=>{if(String(r).includes('/deptData/')){r.off();return false}return true});
@@ -168,7 +195,7 @@ function subscribeDeptNodes(){
 }
 async function migrateLegacy(ref){
  // 옛 구조(최상위 members 등 + departments 이름 목록)를 부서별 deptData로 옮긴다. 관리자만 실행.
- const kinds=Object.keys(emptyDept());
+ const kinds=Object.keys(emptyDept()).filter(k=>k!=='prayersPrivate');
  const snaps=await Promise.all(kinds.map(k=>ref.child(k).once('value').catch(()=>null)));
  const legacy={};let has=false;
  kinds.forEach((k,i)=>{legacy[k]=(snaps[i]&&snaps[i].val())||{};if(Object.keys(legacy[k]).length)has=true});
@@ -300,7 +327,7 @@ async function setRole(uid,role){
  if(!confirm((m.name||m.email)+' 님을 '+(role==='admin'?'관리자로 지정할까요? 모든 부서와 자료를 보고 권한을 설정할 수 있게 됩니다.':'관리자에서 해제할까요? 권한이 모두 꺼집니다.')))return;
  try{
   await wsRef().child('authMembers/'+uid+'/role').set(role);
-  await wsRef().child('authMembers/'+uid+'/perms').set(role==='admin'?allPerms():noPerms());
+  await wsRef().child('authMembers/'+uid+'/perms').set(role==='admin'?Object.assign(allPerms(),{privatePrayer:!!(m.perms&&m.perms.privatePrayer)}):noPerms());
  }catch(e){alert('변경 실패: '+e.message)}
 }
 async function transferOwner(uid){
@@ -310,7 +337,7 @@ async function transferOwner(uid){
  if(!confirm('정말 넘기시겠습니까? 이 작업은 새 최고 관리자만 되돌릴 수 있습니다.'))return;
  try{
   await wsRef().child('authMembers/'+uid+'/role').set('admin');
-  await wsRef().child('authMembers/'+uid+'/perms').set(allPerms());
+  await wsRef().child('authMembers/'+uid+'/perms').set(Object.assign(allPerms(),{privatePrayer:!!(m.perms&&m.perms.privatePrayer)}));
   await wsRef().child('meta/admin').set(uid);
   S.isOwner=false;alert('최고 관리자를 넘겼습니다. 본인은 일반 관리자로 남습니다.');
  }catch(e){alert('넘기기 실패: '+e.message)}
@@ -347,7 +374,7 @@ function startEdit(kind,id){
  else if(kind==='expenses'){window._eCat=o.category||'기타';go('money',{finTab:'expense'})}
  else if(kind==='members')go('members');
  else if(kind==='visits'){window._vType=o.visitType||'가정';go('care',{careTab:'visits'})}
- else if(kind==='prayers')go('care',{careTab:'prayers'});
+ else if(kind==='prayers'||kind==='prayersPrivate')go('care',{careTab:'prayers'});
 }
 function cancelEdit(){S.edit=null;render()}
 function editBtn(kind,id){return canKind(kind)?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="startEdit('${kind}','${id}')">수정</button>`:''}
@@ -387,9 +414,26 @@ function saveVisit(){
 function savePrayer(){
  const title=$('pTitle').value.trim();
  if(!title){alert('기도 제목을 입력해 주세요.');return}
- saveForm('prayers',{title,name:$('pName').value.trim(),memo:$('pMemo').value,date:$('pDate').value||today(),status:$('pStatus').value});
+ const vis=$('pVisibility')?$('pVisibility').value:'공개';
+ const kind=vis==='비공개'?'prayersPrivate':'prayers';
+ if(kind==='prayersPrivate'&&!canPrivatePrayer()){alert('비공개 기도는 최고 관리자와 사역자 권한이 있는 사람만 쓸 수 있습니다.');return}
+ if(kind==='prayers'&&!can('ministry')){alert('공개 기도는 사역 권한이 필요합니다.');return}
+ const obj={title,name:$('pName').value.trim(),memo:$('pMemo').value,date:$('pDate').value||today(),status:$('pStatus').value,visibility:vis};
+ const edKind=S.edit&&(S.edit.kind==='prayers'||S.edit.kind==='prayersPrivate')?S.edit.kind:null;
+ if(edKind){
+  const ed=D()[edKind][S.edit.id]||{};
+  const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});
+  if(edKind!==kind){delete D()[edKind][S.edit.id];persist('deptData/'+S.deptId+'/'+edKind+'/'+S.edit.id,null);put(kind,S.edit.id,merged)}
+  else put(kind,S.edit.id,merged);
+  S.edit=null;render();
+ }else add(kind,obj);
 }
-function markAnswered(id){const o=D().prayers[id];if(!o)return;put('prayers',id,Object.assign({},o,{status:'응답',answeredAt:today()}));render()}
+function markAnswered(id,kind){kind=kind||'prayers';const o=D()[kind][id];if(!o)return;put(kind,id,Object.assign({},o,{status:'응답',answeredAt:today()}));render()}
+function allPrayers(){
+ const pub=list('prayers').map(x=>({kind:'prayers',id:x[0],o:x[1]}));
+ const priv=canPrivatePrayer()?list('prayersPrivate').map(x=>({kind:'prayersPrivate',id:x[0],o:x[1]})):[];
+ return pub.concat(priv).sort((a,b)=>(b.o.date||'').localeCompare(a.o.date||''));
+}
 function attStoreKey(date,service){return date+'_'+service}
 function attRecord(date,service){
  const out={};
@@ -483,15 +527,36 @@ function importCsvFile(input){
  };
  reader.readAsText(f,'utf-8');
 }
-function smsTargets(){
+function smsFiltered(){
  let mems=list('members');
  if(S.smsFilter==='활동'||S.smsFilter==='새신자')mems=mems.filter(x=>memberStatus(x[1])===S.smsFilter);
- if(S.smsFilter==='구역·부서'&&S.smsGroup)mems=mems.filter(x=>(x[1].group||'')===S.smsGroup||(x[1].dept||deptName(S.deptId))===S.smsGroup);
- return mems.filter(x=>String(x[1].phone||'').replace(/\D/g,'').length>=9);
+ if(S.smsFilter==='구역·셀'&&S.smsGroup)mems=mems.filter(x=>(x[1].group||'')===S.smsGroup);
+ if(S.smsFilter==='부서 내 그룹'&&S.smsGroup)mems=mems.filter(x=>(x[1].dept||deptName(S.deptId))===S.smsGroup);
+ return mems;
+}
+function smsTargets(){return smsFiltered().filter(x=>String(x[1].phone||'').replace(/\D/g,'').length>=9)}
+function smsNumbers(){return smsTargets().map(x=>String(x[1].phone).replace(/\D/g,''))}
+function smsUrl(nums,body){
+ const ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/i.test(ua))return 'sms:/open?addresses='+nums.join(',')+'&body='+encodeURIComponent(body);
+ if(/Android/i.test(ua))return 'sms:'+nums.join(',')+'?body='+encodeURIComponent(body);
+ return 'sms:'+nums.join(',')+'?&body='+encodeURIComponent(body);
+}
+function openSms(){
+ const nums=smsNumbers();
+ if(!nums.length){alert('전화번호가 있는 대상이 없습니다.');return}
+ const body=$('smsBody')?$('smsBody').value:(S.smsBody||'');
+ window.location.href=smsUrl(nums,body);
 }
 function copySmsNumbers(){
- const nums=smsTargets().map(x=>String(x[1].phone).replace(/\D/g,''));
+ const nums=smsNumbers();
+ if(!nums.length){alert('복사할 번호가 없습니다.');return}
  navigator.clipboard.writeText(nums.join(', ')).then(()=>alert(nums.length+'개 번호를 복사했습니다.'));
+}
+function copySmsBody(){
+ const body=$('smsBody')?$('smsBody').value:(S.smsBody||'');
+ if(!body.trim()){alert('문자 내용을 먼저 입력해 주세요.');return}
+ navigator.clipboard.writeText(body).then(()=>alert('문자 내용을 복사했습니다.'));
 }
 async function renameChurch(){
  if(!isAdmin())return;
@@ -515,7 +580,7 @@ function render(){
  $('exportBtn').classList.toggle('hide',!can('export'));
  if(isAdmin()&&!S.demo){
   $('deptBox').innerHTML='<b>부서</b><div class="chips">'+Object.entries(S.data.departments).map(([id,d])=>`<button class="${S.deptId===id?'on':''}" onclick="switchDept('${id}')">${esc(d.name)}</button>`).join('')+'<button onclick="addDept()">＋ 부서 추가</button></div><small>관리자는 모든 부서를 볼 수 있습니다. 부서마다 초대 링크가 따로 있어 담당자는 자기 부서만 봅니다.</small>'+(S.deptId?'<div style="margin-top:10px"><b>'+esc(deptName(S.deptId))+' 대시보드 연결</b><input id="dashUrl" placeholder="https://... (비우면 연결 해제)" value="'+esc((S.data.departments[S.deptId]||{}).dashboardUrl||'')+'"><button class="sub" onclick="setDashboardUrl()">대시보드 링크 저장</button></div>':'');
-  const permLabels=[['members','교인'],['finance','재정'],['ministry','사역'],['attendance','출석'],['delete','삭제'],['export','엑셀']];
+  const permLabels=[['members','교인'],['finance','재정'],['ministry','사역'],['attendance','출석'],['delete','삭제'],['export','엑셀'],['privatePrayer','비공개 기도(사역자)']];
   const ownerUid=S.data.meta.admin;
   const owner=S.data.authMembers[ownerUid]||{};
   const adminNames=Object.entries(S.data.authMembers||{}).filter(([uid,m])=>m.role==='admin'||uid===ownerUid).map(([uid,m])=>esc(m.name||m.email||uid)+(uid===ownerUid?' (최고)':'')).join(', ');
@@ -528,7 +593,7 @@ function render(){
     if(isAdm&&S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'member\')">관리자 해제</button>';
     if(S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="transferOwner(\''+uid+'\')">최고 관리자 넘기기</button>';
    }
-   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${isAdm?'':'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
+   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${isAdm?(uid===ownerUid?'':'<br><label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" '+(p.privatePrayer?'checked':'')+' onchange="setPerm(\''+uid+'\',\'privatePrayer\',this.checked)"> 비공개 기도(사역자)</label>'):'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
   }).join('');
   $('memberAdmin').innerHTML='<h3 style="margin:14px 0 4px">가입자 권한 관리</h3><small>최고 관리자: '+esc(owner.name||owner.email||ownerUid)+' · 관리자: '+adminNames+'</small>'+(rows||'<br><small>아직 가입한 담당자가 없습니다.</small>')+'<small>체크한 영역만 그 사람이 보고 입력할 수 있습니다. 관리자 지정은 관리자가, 관리자 해제와 최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.</small>';
  }else{
@@ -539,7 +604,7 @@ function render(){
  const tabs=[['home','🏠','홈','']];
  if(can('members'))tabs.push(['members','👥','교인','']);
  if(can('finance'))tabs.push(['money','💰','재정','']);
- if(can('ministry'))tabs.push(['care','🙏','사역','']);
+ if(can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('finance')||can('members')||can('ministry')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
  const subTabs=['settings','excel','import','sms','groups','report'];
@@ -552,24 +617,25 @@ function render(){
   const mems=can('members')?list('members'):[];
   const active=mems.filter(x=>memberStatus(x[1])==='활동').length;
   const bal=list('offerings').reduce((a,x)=>a+(+x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+(+x[1].amount||0),0);
-  const praying=can('ministry')?list('prayers').filter(x=>prayerStatus(x[1])==='기도중').length:0;
+  const praying=(can('ministry')||canPrivatePrayer())?allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length:0;
   const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7)).sort((a,b)=>(a[1].birth||'').slice(8).localeCompare((b[1].birth||'').slice(8)));
   const stats=[];
   if(can('members'))stats.push(['전체 교인',mems.length+'명','활동 '+active+'명',"go('members')"]);
   if(can('finance'))stats.push(['누적 잔액',won(bal),'수입-지출',"go('money')"],['이달 수입',won(sumMonth('offerings',thisMonth)),'헌금·교회재정·찬조',"go('money',{finTab:'income'})"],['이달 지출',won(sumMonth('expenses',thisMonth)),'',"go('money',{finTab:'expense'})"]);
-  if(can('ministry'))stats.push(['기도 중',praying+'건','미응답',"go('care',{careTab:'prayers'})"]);
+  if(can('ministry')||canPrivatePrayer())stats.push(['기도 중',praying+'건','미응답',"go('care',{careTab:'prayers'})"]);
   if(can('members'))stats.push(['이달 생일',birthdays.length+'명','',"S.memberFilter='이달생일';go('members')"]);
   const menu=[];
   if(can('members'))menu.push(['👥','교인관리',"go('members')"]);
   if(can('finance'))menu.push(['💵','수입입력',"go('money',{finTab:'income'})"],['🧾','지출입력',"go('money',{finTab:'expense'})"]);
-  if(can('ministry'))menu.push(['🏠','심방기록',"go('care',{careTab:'visits'})"],['🙏','기도제목',"go('care',{careTab:'prayers'})"]);
+  if(can('ministry'))menu.push(['🏠','심방기록',"go('care',{careTab:'visits'})"]);
+  if(can('ministry')||canPrivatePrayer())menu.push(['🙏','기도제목',"go('care',{careTab:'prayers'})"]);
   if(can('attendance'))menu.push(['✅','출석체크',"go('att')"]);
   if(can('finance')||can('members'))menu.push(['📊','리포트',"go('report')"]);
   if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
   if(can('members'))menu.push(['➕','교인등록',"go('members')"],['💬','단체문자',"go('sms')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
   const dashUrl=S.deptId?(S.data.departments[S.deptId]||{}).dashboardUrl:'';
   const acts=[];
-  const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목']];
+  const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목'],['prayersPrivate','기도제목(비공개)']];
   actDef.forEach(([k,label])=>{if(canKind(k))list(k).forEach(x=>acts.push({label,name:x[1].name||x[1].title||'',by:x[1].byName||'',when:(x[1].createdAt||x[1].date||'').slice(0,10),sort:x[1].createdAt||x[1].date||''}))});
   acts.sort((a,b)=>b.sort.localeCompare(a.sort));
   const nextVisits=can('ministry')?list('visits').filter(x=>(x[1].nextDate||'')>=today()).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate)).slice(0,3):[];
@@ -660,9 +726,10 @@ function render(){
   }
  }
  if(S.tab==='care'){
-  if(!can('ministry')){v.innerHTML='<div class="card warn">사역 권한이 없습니다.</div>';return}
-  const tabs2=`<div class="tabs2"><button class="${S.careTab==='visits'?'on':''}" onclick="S.careTab='visits';render()">심방기록</button><button class="${S.careTab==='prayers'?'on':''}" onclick="S.careTab='prayers';render()">기도제목</button></div>`;
-  if(S.careTab==='visits'){
+  if(!can('ministry')&&!canPrivatePrayer()){v.innerHTML='<div class="card warn">사역 권한이 없습니다.</div>';return}
+  if(!can('ministry'))S.careTab='prayers';
+  const tabs2=`<div class="tabs2">${can('ministry')?`<button class="${S.careTab==='visits'?'on':''}" onclick="S.careTab='visits';render()">심방기록</button>`:''}<button class="${S.careTab==='prayers'?'on':''}" onclick="S.careTab='prayers';render()">기도제목</button></div>`;
+  if(S.careTab==='visits'&&can('ministry')){
    const ed=editObj('visits')||{};const curType=ed.visitType||window._vType||'가정';window._vType=curType;
    v.innerHTML=tabs2+`<div class="card"><h3>${S.edit&&S.edit.kind==='visits'?'심방 수정':'심방 기록'}</h3>
    <label>대상 *<input id="vName" list="memberNames" value="${esc(ed.name||'')}" placeholder="이름 검색 또는 직접 입력"></label>${can('members')?memberDatalist():''}
@@ -675,16 +742,20 @@ function render(){
    ${S.edit&&S.edit.kind==='visits'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
    <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
   }else{
-   const ed=editObj('prayers')||{};
-   v.innerHTML=tabs2+`<div class="card"><h3>${S.edit&&S.edit.kind==='prayers'?'기도 수정':'기도 제목'}</h3>
+   const edKind=S.edit&&(S.edit.kind==='prayers'||S.edit.kind==='prayersPrivate')?S.edit.kind:null;
+   const ed=edKind?(D()[edKind][S.edit.id]||{}):{};
+   const curVis=edKind==='prayersPrivate'?'비공개':(ed.visibility||(can('ministry')?'공개':'비공개'));
+   v.innerHTML=tabs2+`<div class="card"><h3>${edKind?'기도 수정':'기도 제목'}</h3>
    <label>제목 *<input id="pTitle" value="${esc(ed.title||'')}" placeholder="기도 제목"></label>
    <label>대상자<input id="pName" list="memberNames" value="${esc(ed.name||'')}" placeholder="대상자 이름"></label>${can('members')?memberDatalist():''}
    <label>내용<textarea id="pMemo" placeholder="기도 내용">${esc(ed.memo||'')}</textarea></label>
    <div class="formgrid"><label>날짜<input id="pDate" type="date" value="${esc(ed.date||today())}"></label>
    <label>상태<select id="pStatus">${['기도중','응답'].map(s2=>`<option ${prayerStatus(ed)===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
-   <button onclick="savePrayer()">${S.edit&&S.edit.kind==='prayers'?'수정 저장':'기도 저장'}</button>
-   ${S.edit&&S.edit.kind==='prayers'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
-   <div class="card"><h3>기도 목록</h3>${list('prayers').map(x=>{const o=x[1];const st=prayerStatus(o);return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x[0]}')">응답으로 표시</button>`:''} ${editBtn('prayers',x[0])} ${delBtn('prayers',x[0])}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
+   <label>공개 범위<select id="pVisibility">${can('ministry')?`<option ${curVis==='공개'?'selected':''}>공개</option>`:''}${canPrivatePrayer()?`<option ${curVis==='비공개'?'selected':''}>비공개</option>`:''}</select></label>
+   <small>비공개 기도는 최고 관리자와 사역자 권한이 있는 사람만 봅니다.</small><br>
+   <button onclick="savePrayer()">${edKind?'수정 저장':'기도 저장'}</button>
+   ${edKind?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>기도 목록</h3>${allPrayers().map(x=>{const o=x.o;const st=prayerStatus(o);const priv=x.kind==='prayersPrivate';return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span> <span class="badge ${priv?'red':''}">${priv?'비공개':'공개'}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x.id}','${x.kind}')">응답으로 표시</button>`:''} ${editBtn(x.kind,x.id)} ${delBtn(x.kind,x.id)}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
   }
  }
  if(S.tab==='att'){
@@ -725,7 +796,7 @@ function render(){
    const mems=can('members')?list('members'):[];
    html+=`<div class="card"><h3>교인 현황</h3>
    ${can('members')?MEMBER_STATUS.map(s2=>`<div class="row"><span>${s2}</span><b>${mems.filter(x=>memberStatus(x[1])===s2).length}명</b></div>`).join(''):''}
-   ${can('ministry')?`<div class="row"><span>기도 중</span><b>${list('prayers').filter(x=>prayerStatus(x[1])==='기도중').length}건</b></div><div class="row"><span>${m} 심방</span><b>${list('visits').filter(x=>(x[1].date||'').startsWith(m)).length}건</b></div>`:''}</div>`;
+   ${(can('ministry')||canPrivatePrayer())?`<div class="row"><span>기도 중</span><b>${allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length}건</b></div><div class="row"><span>${m} 심방</span><b>${list('visits').filter(x=>(x[1].date||'').startsWith(m)).length}건</b></div>`:''}</div>`;
   }
   if(can('attendance')){
    const recMap={};
@@ -758,16 +829,22 @@ function render(){
  }
  if(S.tab==='sms'){
   if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
-  const groups=[...new Set(list('members').flatMap(x=>[x[1].group,x[1].dept||deptName(S.deptId)]).filter(Boolean))];
+  const groups=[...new Set(list('members').map(x=>x[1].group).filter(Boolean))];
+  const deptGroups=[...new Set(list('members').map(x=>x[1].dept||deptName(S.deptId)).filter(Boolean))];
+  const filtered=smsFiltered();
   const targets=smsTargets();
-  const nums=targets.map(x=>String(x[1].phone).replace(/\D/g,''));
+  const noPhone=filtered.length-targets.length;
   v.innerHTML=`<div class="card"><h3>단체문자</h3>
-  <label>대상<select onchange="S.smsFilter=this.value;render()">${['전체','활동','새신자','구역·부서'].map(f=>`<option ${S.smsFilter===f?'selected':''}>${f}</option>`).join('')}</select></label>
-  ${S.smsFilter==='구역·부서'?`<label>구역·부서 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${groups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
-  <p>전화번호 있는 대상 <b>${targets.length}명</b></p>
-  <label>문자 내용<textarea id="smsBody" placeholder="보낼 문자 내용"></textarea></label>
-  <p><a href="#" onclick="this.href='sms:${nums.join(',')}?&body='+encodeURIComponent(document.getElementById('smsBody').value)"><button>문자 앱으로 보내기</button></a>
-  <button class="sub" onclick="copySmsNumbers()">번호 복사</button></p>
+  <div class="warn">웹앱에서는 문자를 직접 발송할 수 없습니다. 아래 버튼을 누르면 휴대폰 문자 앱이 열리고, 받는 사람과 내용이 채워집니다. 문자 앱에서 전송 버튼을 눌러야 발송됩니다.</div>
+  <label>대상<select onchange="S.smsFilter=this.value;S.smsGroup='';render()">${['전체','활동','새신자','구역·셀','부서 내 그룹'].map(f=>`<option ${S.smsFilter===f?'selected':''}>${f}</option>`).join('')}</select></label>
+  ${S.smsFilter==='구역·셀'?`<label>구역·셀 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${groups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
+  ${S.smsFilter==='부서 내 그룹'?`<label>그룹 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${deptGroups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
+  <p>대상 <b>${filtered.length}명</b> · 전화번호 있는 사람 <b>${targets.length}명</b> · 전화번호 없는 사람 <b>${noPhone}명</b></p>
+  <label>문자 내용<textarea id="smsBody" placeholder="보낼 문자 내용" oninput="S.smsBody=this.value">${esc(S.smsBody||'')}</textarea></label>
+  <p><button onclick="openSms()">문자 앱으로 보내기</button>
+  <button class="sub" onclick="copySmsNumbers()">번호 목록 복사</button>
+  <button class="sub" onclick="copySmsBody()">내용 복사</button></p>
+  <small>문자 앱이 안 열리면 번호 목록과 내용을 복사해 문자 앱에 붙여넣으세요.</small><br>
   <small>${targets.slice(0,20).map(x=>esc(x[1].name)).join(', ')}${targets.length>20?' 외 '+(targets.length-20)+'명':''}</small></div>`;
  }
  if(S.tab==='groups'){
