@@ -1336,12 +1336,18 @@ function nextMonthPlan(m){
  const plan=PLAN_2027[next];
  return plan?{month:next,unit:plan.unit,items:plan.items}:null;
 }
+function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();window.scrollTo(0,0)}
+function planForMonth(month){
+ if(!String(deptName(S.deptId)).includes('유초등부'))return null;
+ const plan=PLAN_2027[month];
+ return plan?{month,unit:plan.unit,items:plan.items}:null;
+}
 function nextMonthPlanHtml(m){
  const plan=nextMonthPlan(m);
  if(!plan)return '';
  const url=dashboardUrlForDept(S.deptId);
- return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)}</h3><small>${esc(plan.unit)}</small></div>${url?`<button class="sub" onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">대시보드 열기</button>`:''}</div>
- <div class="menu" style="margin-top:10px">${plan.items.map((x,i)=>`<button onclick="go('monthly')"><i>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]}</i>${esc(x)}</button>`).join('')}</div></div>`;
+ return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div style="cursor:pointer" onclick="openPlan('${plan.month}','')"><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)} ›</h3><small>${esc(plan.unit)} · 행사를 누르면 내용이 열립니다</small></div>${url?`<button class="sub" onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">대시보드 열기</button>`:''}</div>
+ <div class="menu" style="margin-top:10px">${plan.items.map((x,i)=>`<button onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><i>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]}</i>${esc(x)}</button>`).join('')}</div></div>`;
 }
 function nextMonthPlanText(m){
  const plan=nextMonthPlan(m);
@@ -1741,6 +1747,23 @@ function render(){
   :`<div class="attgrid">${shown.map(attBtn).join('')||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>`}
   <button class="sub" onclick="attAll(true)">전체 선택</button> <button class="sub" onclick="attAll(false)">전체 해제</button> <button onclick="attSave()">출석 저장</button>`
   :'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}</div>`;
+ }
+ if(S.tab==='plan'){
+  const plan=planForMonth(S.planMonth||shiftMonth(today().slice(0,7),1));
+  if(!plan){v.innerHTML='<div class="card warn">이 부서의 다음달 계획이 아직 없습니다.</div>';}
+  else{
+   const url=dashboardUrlForDept(S.deptId);
+   const sel=S.planItem&&plan.items.includes(S.planItem)?S.planItem:'';
+   v.innerHTML=dashboardBannerHtml()+`<div class="card" style="border:2px solid #bfdbfe">
+   <button class="sub" onclick="go('home')">← 홈으로</button>
+   <h3 style="margin-top:12px">🗓️ ${monthLabel(plan.month)} 계획</h3>
+   <p><b>${esc(plan.unit)}</b></p>
+   ${sel?`<div class="warn" style="font-size:18px"><b>📌 ${esc(sel)}</b><br><small>${monthLabel(plan.month)} · ${esc(plan.unit)}</small></div>`:'<p>아래 행사를 누르면 그 행사 내용이 여기에 표시됩니다.</p>'}
+   <h4>이달 행사 내용</h4>
+   ${plan.items.map((x,i)=>`<div class="row" style="cursor:pointer;${x===sel?'background:#eff6ff;border-radius:12px;padding-left:10px;padding-right:10px':''}" onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><span><b>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]} ${esc(x)}</b></span><span>${x===sel?'선택됨':'›'}</span></div>`).join('')}
+   <p style="margin-top:14px">${url?`<button onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">2027 사역 대시보드에서 자세히 보기</button> `:''}<button class="sub" onclick="go('monthly')">월례회 자료로</button></p>
+   </div>`;
+  }
  }
  if(S.tab==='monthly'){
   if(!can('members')&&!can('financeView')&&!can('attendance')){v.innerHTML='<div class="card warn">월례회 자료를 볼 권한이 없습니다.</div>';return}
