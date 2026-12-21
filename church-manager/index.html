@@ -63,7 +63,7 @@ small{color:#64748b}.hide{display:none}.warn{background:#fff7e0;border-radius:12
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,perms:noPerms(),listeners:[]};
+let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,isOwner:false,perms:noPerms(),listeners:[]};
 function noPerms(){return{members:false,finance:false,ministry:false,attendance:false,delete:false,export:false}}
 function allPerms(){return{members:true,finance:true,ministry:true,attendance:true,delete:true,export:true}}
 function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},attendance:{}}}
@@ -106,9 +106,10 @@ async function subscribe(){
  S.data.meta=meta;
  let mine=null;
  try{mine=(await ref.child('authMembers/'+S.user.uid).once('value')).val()}catch(e){}
- if(meta.admin===S.user.uid){
+ S.isOwner=meta.admin===S.user.uid;
+ if(S.isOwner||(mine&&mine.role==='admin')){
   S.role='admin';S.perms=allPerms();
-  if(!mine||mine.role!=='admin'){try{await ref.child('authMembers/'+S.user.uid).set({role:'admin',deptId:'',name:S.user.name||'',email:S.user.email||'',perms:allPerms(),joinedAt:today()})}catch(e){}}
+  if(S.isOwner&&(!mine||mine.role!=='admin')){try{await ref.child('authMembers/'+S.user.uid).set({role:'admin',deptId:'',name:S.user.name||'',email:S.user.email||'',perms:allPerms(),joinedAt:today()})}catch(e){}}
   await migrateLegacy(ref);
   const [deps,secrets,dd,ams]=await Promise.all([ref.child('departments').once('value'),ref.child('deptSecrets').once('value'),ref.child('deptData').once('value'),ref.child('authMembers').once('value')]);
   S.data.departments=deps.val()||{};S.data.deptSecrets=secrets.val()||{};S.data.deptData=dd.val()||{};S.data.authMembers=ams.val()||{};
@@ -118,6 +119,7 @@ async function subscribe(){
   listen(ref.child('deptSecrets'),s=>{S.data.deptSecrets=s.val()||{};render()});
   listen(ref.child('deptData'),s=>{S.data.deptData=s.val()||{};render()});
   listen(ref.child('authMembers'),s=>{S.data.authMembers=s.val()||{};render()});
+  listen(ref.child('meta'),s=>{if(s.val()){S.data.meta=s.val();S.isOwner=s.val().admin===S.user.uid;render()}});
  }else{
   if(!mine||!mine.deptId)throw new Error('이 교회의 부서 담당자로 등록되어 있지 않습니다. 부서 초대 링크로 가입하세요.');
   S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;S.perms=Object.assign(noPerms(),mine.perms||{});
@@ -204,7 +206,7 @@ async function doAuth(){
    S.data.departments[did]={name:deptNm,date:today()};
    S.data.deptSecrets[did]={invite:code};
    S.data.authMembers[S.user.uid]={role:'admin',deptId:'',name:S.user.name,email,perms:allPerms(),joinedAt:today()};
-   S.role='admin';S.perms=allPerms();S.deptId=did;
+   S.role='admin';S.isOwner=true;S.perms=allPerms();S.deptId=did;
    await ref.set(S.data);
    await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
   }else if(S.mode==='join'){
@@ -267,22 +269,55 @@ async function setPerm(uid,key,val){
  if(!isAdmin())return;
  try{await wsRef().child('authMembers/'+uid+'/perms/'+key).set(!!val)}catch(e){alert('권한 변경 실패: '+e.message);render()}
 }
+async function setRole(uid,role){
+ const m=S.data.authMembers[uid];if(!m)return;
+ if(role!=='admin'&&!S.isOwner){alert('관리자 해제는 최고 관리자만 할 수 있습니다.');return}
+ if(uid===S.data.meta.admin){alert('최고 관리자는 해제할 수 없습니다. 먼저 최고 관리자 넘기기를 하세요.');return}
+ if(!confirm((m.name||m.email)+' 님을 '+(role==='admin'?'관리자로 지정할까요? 모든 부서와 자료를 보고 권한을 설정할 수 있게 됩니다.':'관리자에서 해제할까요? 권한이 모두 꺼집니다.')))return;
+ try{
+  await wsRef().child('authMembers/'+uid+'/role').set(role);
+  await wsRef().child('authMembers/'+uid+'/perms').set(role==='admin'?allPerms():noPerms());
+ }catch(e){alert('변경 실패: '+e.message)}
+}
+async function transferOwner(uid){
+ if(!S.isOwner){alert('최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.');return}
+ const m=S.data.authMembers[uid];if(!m)return;
+ if(!confirm((m.name||m.email)+' 님에게 최고 관리자를 넘길까요? 넘긴 뒤에는 그분만 소유권 이전과 관리자 해제를 할 수 있고, 본인은 일반 관리자로 남습니다.'))return;
+ if(!confirm('정말 넘기시겠습니까? 이 작업은 새 최고 관리자만 되돌릴 수 있습니다.'))return;
+ try{
+  await wsRef().child('authMembers/'+uid+'/role').set('admin');
+  await wsRef().child('authMembers/'+uid+'/perms').set(allPerms());
+  await wsRef().child('meta/admin').set(uid);
+  S.isOwner=false;alert('최고 관리자를 넘겼습니다. 본인은 일반 관리자로 남습니다.');
+ }catch(e){alert('넘기기 실패: '+e.message)}
+ render();
+}
 function sum(kind){const m=today().slice(0,7);return list(kind).filter(x=>(x[1].date||'').startsWith(m)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
 function render(){
  $('who').textContent=S.user?S.user.name:'';
  $('churchName').textContent=(S.data.meta.church||'교회')+(S.deptId?' · '+deptName(S.deptId):'');
  const code=S.deptId&&S.data.deptSecrets[S.deptId]?S.data.deptSecrets[S.deptId].invite:'';
- $('inviteInfo').textContent=S.demo?'체험 모드 — 이 기기에만 저장됩니다.':(isAdmin()?('관리자 · '+deptName(S.deptId)+' 초대 코드: '+(code||'(없음 — 초대 링크 복사를 누르면 발급)')+' — 이 링크로 가입한 사람은 이 부서 자료만 봅니다.'):(Object.values(S.perms).some(Boolean)?deptName(S.deptId)+' 담당자 — 권한 있는 영역만 보입니다.':'관리자 승인 대기 중입니다. 관리자가 권한을 켜 주면 자료가 보입니다.'));
+ $('inviteInfo').textContent=S.demo?'체험 모드 — 이 기기에만 저장됩니다.':(isAdmin()?((S.isOwner?'최고 관리자':'관리자')+' · '+deptName(S.deptId)+' 초대 코드: '+(code||'(없음 — 초대 링크 복사를 누르면 발급)')+' — 이 링크로 가입한 사람은 이 부서 자료만 봅니다.'):(Object.values(S.perms).some(Boolean)?deptName(S.deptId)+' 담당자 — 권한 있는 영역만 보입니다.':'관리자 승인 대기 중입니다. 관리자가 권한을 켜 주면 자료가 보입니다.'));
  $('copyBtn').classList.toggle('hide',!isAdmin()||!S.deptId);
  $('exportBtn').classList.toggle('hide',!can('export'));
  if(isAdmin()&&!S.demo){
   $('deptBox').innerHTML='<b>부서</b><div class="chips">'+Object.entries(S.data.departments).map(([id,d])=>`<button class="${S.deptId===id?'on':''}" onclick="switchDept('${id}')">${esc(d.name)}</button>`).join('')+'<button onclick="addDept()">＋ 부서 추가</button></div><small>관리자는 모든 부서를 볼 수 있습니다. 부서마다 초대 링크가 따로 있어 담당자는 자기 부서만 봅니다.</small>';
   const permLabels=[['members','교인'],['finance','재정'],['ministry','사역'],['attendance','출석'],['delete','삭제'],['export','엑셀']];
-  const rows=Object.entries(S.data.authMembers||{}).filter(([uid,m])=>m.role!=='admin').map(([uid,m])=>{
+  const ownerUid=S.data.meta.admin;
+  const owner=S.data.authMembers[ownerUid]||{};
+  const adminNames=Object.entries(S.data.authMembers||{}).filter(([uid,m])=>m.role==='admin'||uid===ownerUid).map(([uid,m])=>esc(m.name||m.email||uid)+(uid===ownerUid?' (최고)':'')).join(', ');
+  const rows=Object.entries(S.data.authMembers||{}).map(([uid,m])=>{
    const p=Object.assign(noPerms(),m.perms||{});
-   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b><br><small>${esc(m.email||'')} · ${esc(deptName(m.deptId))}</small><br>${permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}</span></div>`;
+   const isAdm=m.role==='admin'||uid===ownerUid;
+   let btns='';
+   if(uid!==ownerUid&&uid!==S.user.uid){
+    if(!isAdm)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'admin\')">관리자 지정</button>';
+    if(isAdm&&S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'member\')">관리자 해제</button>';
+    if(S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="transferOwner(\''+uid+'\')">최고 관리자 넘기기</button>';
+   }
+   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${isAdm?'':'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
   }).join('');
-  $('memberAdmin').innerHTML='<h3 style="margin:14px 0 4px">가입자 권한 관리</h3>'+(rows||'<small>아직 가입한 담당자가 없습니다. 부서 초대 링크를 보내세요.</small>')+'<small>체크한 영역만 그 사람이 보고 입력할 수 있습니다. 가입 직후에는 전부 꺼져 있습니다.</small>';
+  $('memberAdmin').innerHTML='<h3 style="margin:14px 0 4px">가입자 권한 관리</h3><small>최고 관리자: '+esc(owner.name||owner.email||ownerUid)+' · 관리자: '+adminNames+'</small>'+(rows||'<br><small>아직 가입한 담당자가 없습니다.</small>')+'<small>체크한 영역만 그 사람이 보고 입력할 수 있습니다. 관리자 지정은 관리자가, 관리자 해제와 최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.</small>';
  }else{
   $('deptBox').innerHTML=S.deptId?'<b>'+esc(deptName(S.deptId))+'</b> <small>자기 부서 자료만 보입니다.</small>':'';
   $('memberAdmin').innerHTML='';
