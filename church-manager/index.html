@@ -60,7 +60,8 @@ function empty(){return{meta:{church:'',invite:''},members:{},offerings:{},expen
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const won=n=>Number(n||0).toLocaleString()+'원', today=()=>new Date().toISOString().slice(0,10);
 function cfg(){try{return JSON.parse(localStorage.getItem('cm-cfg')||'null')}catch(e){return null}}
-function saveCfg(){try{let c=JSON.parse($('cfg').value.replace(/(\w+):/g,'"$1":'));if(!c.databaseURL)throw 0;localStorage.setItem('cm-cfg',JSON.stringify(c));location.reload()}catch(e){alert('설정 형식이 맞지 않습니다. README를 확인하세요.')}}
+function parseCfg(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;let s=m[0];try{return JSON.parse(s)}catch(e){}s=s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'([^']*)'/g,'"$1"').replace(/,(\s*[}\]])/g,'$1');return JSON.parse(s)}
+function saveCfg(){try{let c=parseCfg($('cfg').value);if(!c.databaseURL&&c.projectId)c.databaseURL='https://'+c.projectId+'-default-rtdb.firebaseio.com';if(!c.apiKey||!c.databaseURL)throw 0;localStorage.setItem('cm-cfg',JSON.stringify(c));location.reload()}catch(e){alert('설정 형식이 맞지 않습니다. Firebase 콘솔의 firebaseConfig 전체를 복사해 붙여넣으세요.')}}
 function demo(){S.demo=true;S.user={name:'체험 사용자'};S.data=JSON.parse(localStorage.getItem('cm-demo')||JSON.stringify(empty()));if(!S.data.meta.church)S.data.meta={church:'체험 교회',invite:'DEMO'};enter()}
 function mode(m){S.mode=m;$('joinBox').classList.toggle('hide',m!=='join');$('churchBox').classList.toggle('hide',m!=='create');$('authTitle').textContent={login:'로그인',join:'초대 코드로 가입',create:'새 교회 만들기'}[m]}
 async function doAuth(){
