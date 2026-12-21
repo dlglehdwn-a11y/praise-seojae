@@ -1336,7 +1336,7 @@ function nextMonthPlan(m){
  const plan=PLAN_2027[next];
  return plan?{month:next,unit:plan.unit,items:plan.items}:null;
 }
-function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();window.scrollTo(0,0)}
+function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();const el=document.getElementById('planDetail');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo(0,0)}
 function planForMonth(month){
  if(!String(deptName(S.deptId)).includes('유초등부'))return null;
  const plan=PLAN_2027[month];
@@ -1819,7 +1819,7 @@ function render(){
   else{
    const url=dashboardUrlForDept(S.deptId);
    const sel=S.planItem&&plan.items.includes(S.planItem)?S.planItem:'';
-   v.innerHTML=dashboardBannerHtml()+`<div class="card" style="border:2px solid #bfdbfe">
+   v.innerHTML=`<div class="card" id="planDetail" style="border:2px solid #bfdbfe">
    <button class="sub" onclick="go('home')">← 홈으로</button>
    <h3 style="margin-top:12px">🗓️ ${monthLabel(plan.month)} 계획</h3>
    <p><b>${esc(plan.unit)}</b></p>
