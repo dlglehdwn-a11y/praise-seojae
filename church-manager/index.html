@@ -1561,7 +1561,9 @@ function downloadMonthlyReport(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='월례회자료-'+deptName(S.deptId)+'-'+m+'.txt';a.click();
 }
 function render(){
- $('who').textContent=S.user?(S.user.name+(isAdmin()?' (관리자)':S.officerRole?' ('+S.officerRole+(S.className?' · '+S.className:'')+')':'')):'';
+ const myMember=(S.memberId&&D().members&&D().members[S.memberId])||Object.values(D().members||{}).find(x=>x.name===(S.user&&S.user.name))||{};
+ const myRoles=[S.isOwner?'최고 관리자':isAdmin()?'관리자':'',S.officerRole||myMember.officerRole||'',(S.isTeacher||isTeacherMember(myMember))?'반교사'+((S.className||myMember.group)?' · '+(S.className||myMember.group):''):'',myMember.position&&![S.officerRole,'교사'].includes(myMember.position)?myMember.position:''].filter(Boolean);
+ $('who').textContent=S.user?(S.user.name+(myRoles.length?' ('+myRoles.join(' · ')+')':'')):'';
  $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
  $('headAddMember').classList.toggle('hide',!can('members'));
  $('churchName').textContent=(S.data.meta.church||'교회')+(S.deptId?' · '+deptName(S.deptId):'');
