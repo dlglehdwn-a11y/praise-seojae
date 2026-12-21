@@ -594,7 +594,7 @@ function dashboardBannerHtml(){
  return `<button onclick="window.open(decodeURIComponent('${encodeURIComponent(url)}'),'_blank','noopener')" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 20px #1e3a5f33">
  <span style="display:block;font-size:14px;opacity:.85">📋 ${esc(deptName(S.deptId))} 대시보드</span>
  <b style="display:block;font-size:22px;margin:4px 0">${isElem?'2027 유초등부 사역 대시보드':'부서 대시보드 열기'} →</b>
- <small style="color:#dbeafe">${isElem?'연간 계획 · 예배 콘티 · 결산·예산 · 앤드류 작전 · THE BASIC':'눌러서 대시보드를 엽니다'}</small></button>`;
+ <small style="color:#dbeafe">${isElem?'연간 계획 · 예배 콘티 · 결산·예산 · 앤드류 작전 · THE BASIC':'눌러서 대시보드를 엽니다'}${nextMonthPlan(today().slice(0,7))?'<br>다음달: '+esc(nextMonthPlan(today().slice(0,7)).unit):''}</small></button>`;
 }
 async function setDashboardUrl(){
  if(!isAdmin()||!S.deptId){alert('대시보드 연결은 관리자만 바꿀 수 있습니다.');return}
@@ -1243,6 +1243,38 @@ function askSubmit(text){stopMic();
  const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
 }
 
+const PLAN_2027={
+ '2027-01':{unit:'1단원 · 소금이신 예수님 (1~5과)',items:['신년주일 · 신입생 환영회 · 반 편성','생일파티','1월 16일 겨울나들이','5과 THE BASIC','말씀암송 · 성경 골든벨','월례회 1월 17일']},
+ '2027-02':{unit:'2단원 · 빛이신 예수님 (6~9과)',items:['설맞이 민속놀이 · 레크리에이션','생일파티','사순절 시작','말씀암송 · 성경 골든벨','월례회 2월 21일']},
+ '2027-03':{unit:'3단원 · 고난받으신 예수님 (10~13과)',items:['생일파티','종려주일 · 고난주간','부활주일','말씀암송 · 성경 골든벨','월례회 3월 21일']},
+ '2027-04':{unit:'4단원 · 부활하신 예수님 (14~17과)',items:['생일파티','월례회 4월 18일','4월 25일 야외예배(의견) · 간단한 게임 준비','말씀암송 · 성경 골든벨']},
+ '2027-05':{unit:'5단원 · 사랑의 예수님 (18~22과)',items:['어린이주일 · 생일파티','어버이주일','스승의주일 · 교사 감사 편지','월례회 5월 16일','22과 THE BASIC','말씀암송 · 성경 골든벨']},
+ '2027-06':{unit:'6단원 · 말씀이신 예수님 (23~26과)',items:['생일파티','여름사역 자체세미나','월례회 6월 20일','말씀암송 · 성경 골든벨']},
+ '2027-07':{unit:'7단원 · 성령을 약속하신 예수님 (27~30과)',items:['맥추감사주일 · 생일파티','여름성경학교 홍보와 준비','여름성경학교 7월 17~19일','물놀이 7월 24일','월례회 7월 18일']},
+ '2027-08':{unit:'8단원 · 평화의 왕이신 예수님 (31~35과)',items:['생일파티','여름사역 후기 · 연결활동','월례회 8월 15일','35과 THE BASIC','말씀암송 · 성경 골든벨']},
+ '2027-09':{unit:'9단원 · 자연을 다스리시는 예수님 (36~39과)',items:['생일파티 · 반별 친교모임','월례회 9월 19일','말씀암송 · 성경 골든벨']},
+ '2027-10':{unit:'10단원 · 복음을 전하신 예수님 (40~44과)',items:['앤드류 작전 시작','친구 초청과 전도설교','월례회 10월 17일','10월 31일 친구초청','44과 THE BASIC']},
+ '2027-11':{unit:'11단원 · 감사의 왕이신 예수님 (45~48과)',items:['생일파티','11월 21일 추수감사절 전도축제 후속 프로그램 · 홀리파티','월례회 11월 21일','말씀암송 · 성경 골든벨']},
+ '2027-12':{unit:'12단원 · 섬김의 왕이신 예수님 (49~52과)',items:['생일파티 · 성탄 준비','월례회 12월 19일','성탄 발표회','12월 25일 전교인성탄절예배','수료 · 졸업 · 진급 예배']}
+};
+function nextMonthPlan(m){
+ if(!String(deptName(S.deptId)).includes('유초등부'))return null;
+ const next=shiftMonth(m||today().slice(0,7),1);
+ const plan=PLAN_2027[next];
+ return plan?{month:next,unit:plan.unit,items:plan.items}:null;
+}
+function nextMonthPlanHtml(m){
+ const plan=nextMonthPlan(m);
+ if(!plan)return '';
+ const url=dashboardUrlForDept(S.deptId);
+ return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)}</h3><small>${esc(plan.unit)}</small></div>${url?`<button class="sub" onclick="window.open(decodeURIComponent('${encodeURIComponent(url)}'),'_blank','noopener')">대시보드 열기</button>`:''}</div>
+ <div class="menu" style="margin-top:10px">${plan.items.map((x,i)=>`<button onclick="go('monthly')"><i>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]}</i>${esc(x)}</button>`).join('')}</div></div>`;
+}
+function nextMonthPlanText(m){
+ const plan=nextMonthPlan(m);
+ if(!plan)return '';
+ return '\n\n■ 다음달 계획 ('+monthLabel(plan.month)+')\n'+plan.unit+'\n'+plan.items.map(x=>'· '+x).join('\n');
+}
 function monthLabel(m){const p=String(m||'').split('-');return p.length===2?p[0]+'년 '+Number(p[1])+'월':m}
 function monthStats(m){
  const mems=list('members');
@@ -1338,7 +1370,7 @@ function monthlyReportText(m){
   if(can('visits'))lines.push('심방 '+prev.visits+'건 → '+cur.visits+'건');
   if(can('ministry')||canPrivatePrayer())lines.push('새 기도제목 '+cur.prayersNew+'건, 응답 '+cur.prayersAnswered+'건, 기도 중 '+cur.praying+'건');
  }
- return lines.join('\n');
+ return lines.join('\n')+nextMonthPlanText(m);
 }
 async function copyMonthlyReport(){
  const text=monthlyReportText(S.monthlyMonth||today().slice(0,7));
@@ -1454,7 +1486,7 @@ function render(){
   const homeClasses=(talentEnabled()&&can('members'))?deptClassNames():[];
   const classHtml=homeClasses.length?`<div class="card"><h3>반별 바로가기</h3><small>반 아이콘을 누르면 그 반으로 바로 들어갑니다.</small><div class="menu" style="margin-top:10px">${homeClasses.map(g=>{const ck=mems.filter(x=>isChildMember(x[1])&&classNameOf(x[1])===g).length;const ct=mems.filter(x=>isTeacherMember(x[1])&&classNameOf(x[1])===g).length;return `<button onclick="openClass('${esc(g)}')"><i>${classIcon(g)}</i><b>${esc(g)}</b><br><small>아이 ${ck}명 · 교사 ${ct}명</small></button>`}).join('')}</div></div>`:'';
   const menuHtml=menu.length?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join('')}</div></div>`:'';
-  v.innerHTML=dashboardBannerHtml()+menuHtml+`<div class="curdept">지금 보는 부서: <b>${esc(deptName(S.deptId))}</b><small>${isAdmin()?'아래 부서 카드를 누르면 다른 부서로 바로 들어갑니다.':'자기 부서 자료만 보입니다.'}</small></div>`
+  v.innerHTML=dashboardBannerHtml()+menuHtml+nextMonthPlanHtml(today().slice(0,7))+`<div class="curdept">지금 보는 부서: <b>${esc(deptName(S.deptId))}</b><small>${isAdmin()?'아래 부서 카드를 누르면 다른 부서로 바로 들어갑니다.':'자기 부서 자료만 보입니다.'}</small></div>`
   +deptCardsHtml()
   +officerHtml
   +classHtml
@@ -1669,6 +1701,7 @@ function render(){
   ${can('visits')?row('심방',prev.visits,cur.visits,'건'):''}
   ${(can('ministry')||canPrivatePrayer())?row('새 기도제목',prev.prayersNew,cur.prayersNew,'건')+row('기도 응답',prev.prayersAnswered,cur.prayersAnswered,'건')+row('기도 중',prev.praying,cur.praying,'건'):''}
   </div>
+  ${nextMonthPlanHtml(m)}
   <div class="card"><h3>복사해서 쓰는 월례회 자료</h3><textarea rows="14" readonly>${esc(monthlyReportText(m))}</textarea>
   <p><button onclick="copyMonthlyReport()">자료 복사</button> <button class="sub" onclick="downloadMonthlyReport()">파일 받기</button></p></div>`;
  }
