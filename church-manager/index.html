@@ -358,7 +358,7 @@ const SERVICES=['주일예배','주일오후예배','수요예배','금요기도
 S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);
 S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
 S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
-S.smsFilter='전체';S.smsGroup='';S.edit=null;
+S.edit=null;
 function go(tab,opts){S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
 function renderKeep(id){render();const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 function shiftMonth(m,d){const[y,mo]=m.split('-').map(Number);const dt=new Date(y,mo-1+d,1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
@@ -527,37 +527,6 @@ function importCsvFile(input){
  };
  reader.readAsText(f,'utf-8');
 }
-function smsFiltered(){
- let mems=list('members');
- if(S.smsFilter==='활동'||S.smsFilter==='새신자')mems=mems.filter(x=>memberStatus(x[1])===S.smsFilter);
- if(S.smsFilter==='구역·셀'&&S.smsGroup)mems=mems.filter(x=>(x[1].group||'')===S.smsGroup);
- if(S.smsFilter==='부서 내 그룹'&&S.smsGroup)mems=mems.filter(x=>(x[1].dept||deptName(S.deptId))===S.smsGroup);
- return mems;
-}
-function smsTargets(){return smsFiltered().filter(x=>String(x[1].phone||'').replace(/\D/g,'').length>=9)}
-function smsNumbers(){return smsTargets().map(x=>String(x[1].phone).replace(/\D/g,''))}
-function smsUrl(nums,body){
- const ua=navigator.userAgent||'';
- if(/iPhone|iPad|iPod/i.test(ua))return 'sms:/open?addresses='+nums.join(',')+'&body='+encodeURIComponent(body);
- if(/Android/i.test(ua))return 'sms:'+nums.join(',')+'?body='+encodeURIComponent(body);
- return 'sms:'+nums.join(',')+'?&body='+encodeURIComponent(body);
-}
-function openSms(){
- const nums=smsNumbers();
- if(!nums.length){alert('전화번호가 있는 대상이 없습니다.');return}
- const body=$('smsBody')?$('smsBody').value:(S.smsBody||'');
- window.location.href=smsUrl(nums,body);
-}
-function copySmsNumbers(){
- const nums=smsNumbers();
- if(!nums.length){alert('복사할 번호가 없습니다.');return}
- navigator.clipboard.writeText(nums.join(', ')).then(()=>alert(nums.length+'개 번호를 복사했습니다.'));
-}
-function copySmsBody(){
- const body=$('smsBody')?$('smsBody').value:(S.smsBody||'');
- if(!body.trim()){alert('문자 내용을 먼저 입력해 주세요.');return}
- navigator.clipboard.writeText(body).then(()=>alert('문자 내용을 복사했습니다.'));
-}
 async function renameChurch(){
  if(!isAdmin())return;
  const name=$('churchRename').value.trim();if(!name)return;
@@ -607,7 +576,7 @@ function render(){
  if(can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('finance')||can('members')||can('ministry')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
- const subTabs=['settings','excel','import','sms','groups','report'];
+ const subTabs=['settings','excel','import','groups','report'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
@@ -632,7 +601,7 @@ function render(){
   if(can('attendance'))menu.push(['✅','출석체크',"go('att')"]);
   if(can('finance')||can('members'))menu.push(['📊','리포트',"go('report')"]);
   if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
-  if(can('members'))menu.push(['➕','교인등록',"go('members')"],['💬','단체문자',"go('sms')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
+  if(can('members'))menu.push(['➕','교인등록',"go('members')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
   const dashUrl=S.deptId?(S.data.departments[S.deptId]||{}).dashboardUrl:'';
   const acts=[];
   const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목'],['prayersPrivate','기도제목(비공개)']];
@@ -826,26 +795,6 @@ function render(){
   <p>엑셀에서 <b>다른 이름으로 저장 → CSV</b>로 저장한 파일을 고르세요. 첫 줄에 제목이 있어야 하고, 이름(또는 성명)·전화·생년월일·직분·구역 열을 자동으로 인식합니다.</p>
   <input type="file" accept=".csv,text/csv" onchange="importCsvFile(this)">
   <small>인식하는 열: 이름/성명, 전화/연락처/휴대폰, 생년월일/생일, 직분, 구역/셀, 부서, 성별, 상태, 주소, 가족, 메모</small></div>`;
- }
- if(S.tab==='sms'){
-  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
-  const groups=[...new Set(list('members').map(x=>x[1].group).filter(Boolean))];
-  const deptGroups=[...new Set(list('members').map(x=>x[1].dept||deptName(S.deptId)).filter(Boolean))];
-  const filtered=smsFiltered();
-  const targets=smsTargets();
-  const noPhone=filtered.length-targets.length;
-  v.innerHTML=`<div class="card"><h3>단체문자</h3>
-  <div class="warn">웹앱에서는 문자를 직접 발송할 수 없습니다. 아래 버튼을 누르면 휴대폰 문자 앱이 열리고, 받는 사람과 내용이 채워집니다. 문자 앱에서 전송 버튼을 눌러야 발송됩니다.</div>
-  <label>대상<select onchange="S.smsFilter=this.value;S.smsGroup='';render()">${['전체','활동','새신자','구역·셀','부서 내 그룹'].map(f=>`<option ${S.smsFilter===f?'selected':''}>${f}</option>`).join('')}</select></label>
-  ${S.smsFilter==='구역·셀'?`<label>구역·셀 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${groups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
-  ${S.smsFilter==='부서 내 그룹'?`<label>그룹 선택<select onchange="S.smsGroup=this.value;render()"><option value="">선택하세요</option>${deptGroups.map(g=>`<option ${S.smsGroup===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}
-  <p>대상 <b>${filtered.length}명</b> · 전화번호 있는 사람 <b>${targets.length}명</b> · 전화번호 없는 사람 <b>${noPhone}명</b></p>
-  <label>문자 내용<textarea id="smsBody" placeholder="보낼 문자 내용" oninput="S.smsBody=this.value">${esc(S.smsBody||'')}</textarea></label>
-  <p><button onclick="openSms()">문자 앱으로 보내기</button>
-  <button class="sub" onclick="copySmsNumbers()">번호 목록 복사</button>
-  <button class="sub" onclick="copySmsBody()">내용 복사</button></p>
-  <small>문자 앱이 안 열리면 번호 목록과 내용을 복사해 문자 앱에 붙여넣으세요.</small><br>
-  <small>${targets.slice(0,20).map(x=>esc(x[1].name)).join(', ')}${targets.length>20?' 외 '+(targets.length-20)+'명':''}</small></div>`;
  }
  if(S.tab==='groups'){
   if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
