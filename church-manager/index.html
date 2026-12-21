@@ -2,6 +2,12 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>교회 관리 앱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교회관리">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f6f4ef;color:#1c2733;padding-bottom:76px}
 header{background:#f6f4ef;color:#1c2430;padding:16px;border-bottom:1px solid #e4dfd2;position:sticky;top:0;z-index:8}
@@ -92,6 +98,7 @@ label{font-size:14px;color:#475569}
 <button class="sub" onclick="mode('join')">초대 코드로 가입</button>
 <button class="sub" onclick="mode('create')">새 교회 만들기</button></p>
 <p id="authMsg"></p>
+<p><button class="sub" id="installAppBtn" style="width:100%" onclick="installApp()">📱 내 폰에 앱으로 설치하기</button></p>
 <p><button class="sub" onclick="resetLogin()">로그아웃하고 새로 로그인</button></p>
 </section>
 
@@ -1994,6 +2001,7 @@ function render(){
   <div class="row"><span>역할</span><span>${S.isOwner?'최고 관리자':isAdmin()?'관리자':esc(S.officerRole||'담당자')} · ${esc(deptName(S.deptId))}${S.className?' · '+classIcon(S.className)+' '+esc(S.className):''}</span></div>
   <p>${(S.auth&&S.auth.currentUser&&(S.auth.currentUser.providerData||[]).some(x=>x.providerId==='google.com'))?'<small>✅ 구글 계정 연결됨 — 구글로 로그인해도 같은 교회로 들어옵니다.</small>':'<button class="sub" onclick="linkGoogle()">구글 계정 연결하기</button> <small>연결하면 다음부터 비밀번호 없이 구글로 로그인할 수 있습니다.</small>'}</p>
   <p><small>로그인 상태는 이 기기에 저장돼 있어 앱을 다시 열면 자동 로그인됩니다. 다른 사람과 함께 쓰는 기기에서는 로그아웃해 주세요.</small></p>
+  <p><button class="sub" onclick="installApp()">📱 내 폰에 앱으로 설치하기</button></p>
   <p><button class="sub" onclick="logout()">로그아웃</button></p></div>
   ${isAdmin()?`<div class="card"><h3>교회 설정</h3><label>교회 이름<input id="churchRename" value="${esc(S.data.meta.church||'')}"></label><button onclick="renameChurch()">교회 이름 저장</button>
   <small>부서 추가·대시보드 연결·초대 링크·가입자 권한 관리는 위 카드에서 합니다.</small></div>`:''}`;
@@ -2011,6 +2019,17 @@ async function copyInvite(){
  const link=location.origin+location.pathname+'#join='+code;
  navigator.clipboard.writeText(link).then(()=>alert(deptName(S.deptId)+' 부서 초대 링크를 복사했습니다. 이 부서 담당자에게 보내세요.'));
 }
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;alert('교회 관리 앱이 폰에 설치됐습니다. 바탕화면 아이콘으로 여세요.')});
+async function installApp(){
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){alert('이미 앱으로 설치돼 있습니다. 바탕화면 아이콘으로 여세요.');return}
+ if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice;if(choice.outcome==='accepted')deferredInstall=null;return}
+ const ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/i.test(ua))alert('아이폰·아이패드에서는 Safari로 이 페이지를 열고, 아래 공유 버튼 → 홈 화면에 추가 → 추가를 누르세요.');
+ else alert('크롬 오른쪽 위 점 세 개(⋮) → 앱 설치 또는 홈 화면에 추가를 누르세요. 메뉴 이름은 폰마다 조금 다를 수 있습니다.');
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('sw failed',e)))}
 (function init(){
  const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('cfg')){try{localStorage.setItem('cm-cfg',decodeURIComponent(escape(atob(h.get('cfg')))))}catch(e){}}
