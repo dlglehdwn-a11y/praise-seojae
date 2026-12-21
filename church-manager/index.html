@@ -73,7 +73,7 @@ label{font-size:14px;color:#475569}
 @media print{header,nav,.headbtns{display:none!important}body{padding:0;background:#fff}main{max-width:none}.card{box-shadow:none;border:1px solid #ddd}button{display:none!important}}
 h3{margin:6px 0 8px}h4{margin:10px 0 6px}.row{padding:8px 0}
 </style></head><body>
-<header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
+<header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><span id="headDepts" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
 <section id="setup" class="card hide">
 <h2>처음 설정 — 무료 서버(Firebase) 연결</h2>
@@ -1610,6 +1610,16 @@ function render(){
  if(can('financeView')||can('members')||can('ministry')||can('visits')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
  const subTabs=['settings','excel','import','groups','report','monthly','talent','kids','ask','allmembers','plan'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
+ if($('headDepts')){
+  let hd='';
+  if(isAdmin())hd+='<button class="sub" onclick="go(\'allmembers\')">⛪ 전교인</button>';
+  let depts=Object.entries(S.data.departments||{});
+  if(!isAdmin())depts=depts.filter(([id])=>id===S.myDeptId||id===S.deptId);
+  const dOrder=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};
+  depts.sort((a,b)=>dOrder(a[1].name)-dOrder(b[1].name));
+  hd+=depts.map(([id,d])=>'<button class="'+(id===S.deptId?'':'sub')+'" onclick="switchDept(\''+id+'\')">'+esc(d.name||'부서')+'</button>').join('');
+  $('headDepts').innerHTML=hd;
+ }
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
  if(!S.deptId&&S.tab!=='settings'){v.innerHTML='<div class="card">아직 부서가 없습니다.'+(isAdmin()?' 아래 버튼으로 첫 부서를 만드세요.<p><button onclick="addDept()">＋ 부서 추가</button></p>':'')+'</div>';return}
@@ -1663,7 +1673,6 @@ function render(){
   const classHtml=homeClasses.length?`<div class="card"><h3>반별 바로가기</h3><small>반 아이콘을 누르면 그 반으로 바로 들어갑니다.</small><div class="menu" style="margin-top:10px">${homeClasses.map(g=>{const ck=mems.filter(x=>isChildMember(x[1])&&classNameOf(x[1])===g).length;const ct=mems.filter(x=>isTeacherMember(x[1])&&classNameOf(x[1])===g).length;return `<button onclick="openClass('${esc(g)}')"><i>${classIcon(g)}</i><b>${esc(g)}</b><br><small>아이 ${ck}명 · 교사 ${ct}명</small></button>`}).join('')}</div></div>`:'';
   const menuHtml=menu.length?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join('')}</div></div>`:'';
   v.innerHTML=`<div style="margin:4px 2px 8px"><small>지금 보는 부서</small> <b>${esc(deptName(S.deptId))}</b></div>`
-  +deptCardsHtml()
   +officerHtml
   +classHtml
   +dashboardBannerHtml()+menuHtml+nextMonthPlanHtml(today().slice(0,7))
