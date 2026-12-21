@@ -92,12 +92,12 @@ label{font-size:14px;color:#475569}
 <label>비밀번호<input id="pw" type="password"></label>
 <label style="display:flex;gap:8px;align-items:center"><input id="rememberLogin" type="checkbox" checked style="width:auto"> 로그인 상태 저장 (다음에 열면 자동 로그인)</label>
 <button onclick="doAuth()">시작하기</button>
+<p id="authMsg" style="font-weight:bold;color:#b91c1c;min-height:24px"></p>
 <p><button class="sub" style="width:100%" onclick="googleAuth()">G&nbsp; 구글로 로그인</button></p>
 <small>구글 계정으로 처음 들어오시는 분은 위에서 초대 코드로 가입 또는 새 교회 만들기를 먼저 고른 뒤 구글 로그인을 누르세요. 한 번 로그인하면 이 기기에서는 로그인 상태가 저장돼 다음부터 바로 열립니다.</small>
 <p><button class="sub" onclick="mode('login')">로그인</button>
 <button class="sub" onclick="mode('join')">초대 코드로 가입</button>
 <button class="sub" onclick="mode('create')">새 교회 만들기</button></p>
-<p id="authMsg"></p>
 <p><button class="sub" id="installAppBtn" style="width:100%" onclick="installApp()">📱 내 폰에 앱으로 설치하기</button></p>
 <p><button class="sub" onclick="resetLogin()">로그아웃하고 새로 로그인</button></p>
 </section>
