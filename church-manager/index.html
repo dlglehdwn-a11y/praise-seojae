@@ -44,6 +44,12 @@ label{font-size:14px;color:#475569}
 .kidcard{background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:14px;text-align:left;color:#1c2733;box-shadow:0 2px 10px #1e3a5f14}
 .kidcard b{font-size:18px}.kidcard small{display:block;margin-top:3px}
 .minibars{display:flex;align-items:flex-end;gap:6px;height:74px}.minibars .barpair{height:56px}.minibars .bar{width:11px}.amtbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.amtbtns button{padding:8px 12px;font-size:14px}
+
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:55vh;overflow-y:auto;padding:4px}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.q{align-self:flex-end;background:#1e3a5f;color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:#eef2f7;color:#1c2733;border-bottom-left-radius:4px}
+.askrow{display:flex;gap:8px}.askrow input{flex:1}.askrow button{white-space:nowrap}
 </style></head><body>
 <header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
@@ -383,7 +389,7 @@ const SERVICES=['주일예배','주일오후예배','수요예배','금요기도
 S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);
 S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
 S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
-S.edit=null;
+S.edit=null;S.qa=[];S.qaText='';
 function go(tab,opts){S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
 function renderKeep(id){render();const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 function shiftMonth(m,d){const[y,mo]=m.split('-').map(Number);const dt=new Date(y,mo-1+d,1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
@@ -660,6 +666,186 @@ function birthdaySoon(birth){
  const diff=Math.round((d-now)/86400000);
  return diff===0?'🎂 오늘 생일':diff<=14?'🎂 생일 D-'+diff:'';
 }
+
+// ===== 앱 내 질문 답하기 (외부 AI 없이 앱 자료만 계산, 자료가 밖으로 나가지 않음) =====
+function qaNum(n){return Number(n||0).toLocaleString()}
+function qaAvg(n){return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})}
+function qaDept(){return '['+deptName(S.deptId)+'] '}
+function qaDenied(area){return qaDept()+'권한이 없어 볼 수 없습니다. 관리자에게 '+area+' 권한을 요청하세요.'}
+function qaMonth(q){
+ const cur=today().slice(0,7);
+ if(q.includes('지난달')||q.includes('저번달')||q.includes('전달'))return shiftMonth(cur,-1);
+ const ym=q.match(/(\d{4})년(\d{1,2})월/);
+ if(ym)return ym[1]+'-'+String(ym[2]).padStart(2,'0');
+ const mm=q.match(/(^|[^0-9])(\d{1,2})월/);
+ if(mm&&!q.includes('이달')&&!q.includes('이번달')){const y=Number(cur.slice(0,4));const mo=Number(mm[2]);if(mo>=1&&mo<=12)return (mo>Number(cur.slice(5,7))?y-1:y)+'-'+String(mo).padStart(2,'0')}
+ return cur;
+}
+function qaMonthLabel(m){return m===today().slice(0,7)?'이달('+m+')':m}
+function qaExamples(){
+ const ex=[];
+ if(talentEnabled()&&can('talent'))ex.push('아이들 달란트 평균 얼마야?','달란트 가장 많은 아이는 누구야?','반별 달란트 평균 알려줘');
+ if(can('members'))ex.push('전체 교인 몇 명이야?','이달 생일인 사람 누구야?','3주 이상 결석한 아이 누구야?');
+ if(can('finance'))ex.push('이달 수입 얼마야?','헌금 종류별 합계 알려줘','이달 지출 분류별 합계 알려줘');
+ if(can('attendance'))ex.push('최근 출석 몇 명이야?','출석률 얼마야?');
+ if(can('ministry')||canPrivatePrayer())ex.push('기도 중 몇 건이야?','심방 예정 알려줘');
+ return ex.length?ex:['전체 교인 몇 명이야?','이달 수입 얼마야?'];
+}
+function answerQuestion(raw){
+ const q=String(raw||'').replace(/\s+/g,'');
+ if(!q)return qaDept()+'질문을 입력해 주세요.';
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ const m=qaMonth(q),ml=qaMonthLabel(m);
+ // 달란트
+ if(has('달란트')){
+  if(!can('talent'))return qaDenied('달란트');
+  const bals=talentBalances();
+  if(!bals.length)return qaDept()+'아직 달란트 기록이 없습니다.';
+  const total=bals.reduce((a,b)=>a+b.balance,0),avg=total/bals.length;
+  if(has('반별')){
+   const g={};bals.forEach(b=>{const k=b.group||'(반 없음)';(g[k]=g[k]||[]).push(b)});
+   const lines=Object.entries(g).sort().map(([k,arr])=>{const t=arr.reduce((a,b)=>a+b.balance,0);return k+': 평균 '+qaAvg(t/arr.length)+'달란트 (합계 '+qaNum(t)+'달란트, '+arr.length+'명)'});
+   return qaDept()+'반별 달란트 평균입니다.\n'+lines.join('\n');
+  }
+  if(has('가장많','제일많','최고','1등')){
+   const mx=Math.max(...bals.map(b=>b.balance));
+   const names=bals.filter(b=>b.balance===mx).map(b=>b.name+(b.group?'('+b.group+')':'')).join(', ');
+   return qaDept()+'달란트가 가장 많은 아이는 '+names+'이고, '+qaNum(mx)+'달란트입니다.';
+  }
+  if(has('가장적','제일적','최저')){
+   const mn=Math.min(...bals.map(b=>b.balance));
+   const names=bals.filter(b=>b.balance===mn).map(b=>b.name+(b.group?'('+b.group+')':'')).join(', ');
+   return qaDept()+'달란트가 가장 적은 아이는 '+names+'이고, '+qaNum(mn)+'달란트입니다.';
+  }
+  if(has('평균')&&has('합계','총'))return qaDept()+'아이 '+bals.length+'명의 달란트 합계는 '+qaNum(total)+'달란트, 평균은 '+qaAvg(avg)+'달란트입니다.';
+  if(has('합계','총'))return qaDept()+'아이 '+bals.length+'명의 달란트 합계는 '+qaNum(total)+'달란트입니다.';
+  if(has('평균'))return qaDept()+'아이 '+bals.length+'명의 달란트 평균은 '+qaAvg(avg)+'달란트입니다. (합계 '+qaNum(total)+'달란트)';
+  const mx=bals.reduce((a,b)=>b.balance>a.balance?b:a,bals[0]);
+  return qaDept()+'아이 '+bals.length+'명, 달란트 합계 '+qaNum(total)+'달란트, 평균 '+qaAvg(avg)+'달란트입니다. 가장 많은 아이는 '+mx.name+'('+qaNum(mx.balance)+'달란트)입니다.';
+ }
+ // 재정: 헌금 종류 / 수입 구분 / 지출 분류
+ if(has('종류별')||OFFERING_TYPES.some(t=>q.includes(t))){
+  if(!can('finance'))return qaDenied('재정');
+  if(!has('종류별')){
+   const t=OFFERING_TYPES.find(t=>q.includes(t));
+   if(t)return qaDept()+ml+' '+t+' 합계는 '+won(sumOfferingType(t,m))+'입니다.';
+  }
+  const lines=OFFERING_TYPES.map(t=>t+': '+won(sumOfferingType(t,m)));
+  const legacy=sumOfferingType('',m);
+  if(legacy)lines.push('헌금(종류 미지정): '+won(legacy));
+  lines.push('헌금 전체: '+won(sumIncomeType('헌금',m)));
+  return qaDept()+ml+' 헌금 종류별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('수입')&&has('구분별','구분')){
+  if(!can('finance'))return qaDenied('재정');
+  const lines=INCOME_TYPES.map(t=>t+': '+won(sumIncomeType(t,m)));
+  lines.push('수입 전체: '+won(sumMonth('offerings',m)));
+  return qaDept()+ml+' 수입 구분별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('지출')&&has('분류별','분류','항목별')){
+  if(!can('finance'))return qaDenied('재정');
+  const lines=EXPENSE_CATS.map(c=>c+': '+won(sumExpenseCat(c,m)));
+  lines.push('지출 전체: '+won(sumMonth('expenses',m)));
+  return qaDept()+ml+' 지출 분류별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('찬조')&&!has('수입')){
+  if(!can('finance'))return qaDenied('재정');
+  return qaDept()+ml+' 찬조 합계는 '+won(sumIncomeType('찬조',m))+'입니다.';
+ }
+ if(has('수입','지출','잔액','헌금')){
+  if(!can('finance'))return qaDenied('재정');
+  const inc=sumMonth('offerings',m),out=sumMonth('expenses',m);
+  const balAll=list('offerings').reduce((a,x)=>a+Number(x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+Number(x[1].amount||0),0);
+  if(has('누적'))return qaDept()+'누적 잔액은 '+won(balAll)+'입니다. (전체 수입에서 전체 지출을 뺀 값)';
+  if(has('잔액'))return qaDept()+ml+' 잔액은 '+won(inc-out)+'입니다. (수입 '+won(inc)+' - 지출 '+won(out)+')\n누적 잔액은 '+won(balAll)+'입니다.';
+  if(has('수입')&&has('지출'))return qaDept()+ml+' 수입은 '+won(inc)+', 지출은 '+won(out)+', 차액은 '+won(inc-out)+'입니다.';
+  if(has('지출'))return qaDept()+ml+' 지출은 '+won(out)+'입니다.';
+  return qaDept()+ml+' 수입은 '+won(inc)+'입니다. (헌금 '+won(sumIncomeType('헌금',m))+', 교회 재정 '+won(sumIncomeType('교회 재정',m))+', 찬조 '+won(sumIncomeType('찬조',m))+', 기타 '+won(sumIncomeType('기타',m))+')';
+ }
+ // 결석
+ if(has('결석','안나온','안온')){
+  if(!can('members'))return qaDenied('교인');
+  if(!can('attendance'))return qaDenied('출석');
+  const weeks=(q.match(/(\d+)주/)||[])[1]?Number(q.match(/(\d+)주/)[1]):3;
+  const cutoff=new Date(Date.now()-weeks*86400000).toISOString().slice(0,10);
+  const absent=list('members').map(x=>({o:x[1],att:memberAttendance(x[0])}))
+   .filter(k=>['활동','새신자'].includes(memberStatus(k.o))&&(!k.att.length||k.att[0].date<cutoff));
+  if(!absent.length)return qaDept()+weeks+'주 이상 결석한 사람은 없습니다.';
+  return qaDept()+weeks+'주 이상 결석한 사람은 '+absent.length+'명입니다.\n'+absent.slice(0,20).map(k=>k.o.name+(k.o.group?'('+k.o.group+')':'')+' - '+(k.att.length?'마지막 출석 '+k.att[0].date:'출석 기록 없음')).join('\n')+(absent.length>20?'\n외 '+(absent.length-20)+'명':'');
+ }
+ // 출석
+ if(has('출석')){
+  if(!can('attendance'))return qaDenied('출석');
+  const series=attendanceSeries();
+  if(!series.length)return qaDept()+'아직 출석 기록이 없습니다.';
+  const last=series[series.length-1];
+  let rateText='';
+  if(can('members')){
+   const base=list('members').filter(x=>['활동','새신자'].includes(memberStatus(x[1]))).length;
+   if(base)rateText=' 활동·새신자 '+base+'명 기준 출석률은 '+qaAvg(last.count/base*100)+'%입니다.';
+  }
+  if(has('출석률','비율'))return qaDept()+'최근 출석('+last.date+' '+last.service+')은 '+last.count+'명이고,'+(rateText||' 교인 권한이 없어 출석률은 계산할 수 없습니다.');
+  return qaDept()+'최근 출석은 '+last.date+' '+last.service+' '+last.count+'명입니다.'+rateText;
+ }
+ // 생일
+ if(has('생일')){
+  if(!can('members'))return qaDenied('교인');
+  const mo=m.slice(5,7);
+  const arr=list('members').filter(x=>(x[1].birth||'').slice(5,7)===mo)
+   .sort((a,b)=>(a[1].birth||'').slice(8).localeCompare((b[1].birth||'').slice(8)));
+  if(!arr.length)return qaDept()+ml+' 생일인 사람은 없습니다.';
+  return qaDept()+ml+' 생일인 사람은 '+arr.length+'명입니다.\n'+arr.map(x=>x[1].name+' ('+(x[1].birth||'').slice(5).replace('-','월 ')+'일)').join('\n');
+ }
+ // 기도
+ if(has('기도')){
+  if(!can('ministry')&&!canPrivatePrayer())return qaDenied('사역');
+  const all=allPrayers();
+  const praying=all.filter(x=>prayerStatus(x.o)==='기도중');
+  const answered=all.filter(x=>prayerStatus(x.o)==='응답');
+  if(has('응답'))return qaDept()+'응답으로 표시된 기도는 '+answered.length+'건, 기도 중은 '+praying.length+'건입니다.';
+  return qaDept()+'기도 중인 기도제목은 '+praying.length+'건입니다. (응답 '+answered.length+'건)';
+ }
+ // 심방
+ if(has('심방')){
+  if(!can('ministry'))return qaDenied('사역');
+  if(has('예정','다음','앞으로')){
+   const up=list('visits').filter(x=>(x[1].nextDate||'')>=today()).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate));
+   if(!up.length)return qaDept()+'예정된 심방이 없습니다.';
+   return qaDept()+'심방 예정은 '+up.length+'건입니다.\n'+up.slice(0,10).map(x=>x[1].nextDate+' '+x[1].name).join('\n');
+  }
+  const cnt=list('visits').filter(x=>(x[1].date||'').startsWith(m)).length;
+  const up=list('visits').filter(x=>(x[1].nextDate||'')>=today()).length;
+  return qaDept()+ml+' 심방은 '+cnt+'건이고, 예정된 심방은 '+up+'건입니다.';
+ }
+ // 반별 인원
+ if(has('반별')&&has('인원','몇명','수')){
+  if(!can('members'))return qaDenied('교인');
+  const g={};list('members').forEach(x=>{const k=x[1].group||'(반 없음)';g[k]=(g[k]||0)+1});
+  return qaDept()+'반별 인원입니다.\n'+Object.entries(g).sort().map(([k,n])=>k+': '+n+'명').join('\n');
+ }
+ // 교인 수
+ if(has('교인','아이','인원','몇명','새신자','활동','휴면','전출')){
+  if(!can('members'))return qaDenied('교인');
+  const mems=list('members');
+  const st=MEMBER_STATUS.find(s2=>q.includes(s2));
+  if(st&&!has('전체'))return qaDept()+st+' 교인은 '+mems.filter(x=>memberStatus(x[1])===st).length+'명입니다. (전체 '+mems.length+'명)';
+  const lines=MEMBER_STATUS.map(s2=>s2+' '+mems.filter(x=>memberStatus(x[1])===s2).length+'명').join(', ');
+  return qaDept()+'전체 교인은 '+mems.length+'명입니다. ('+lines+')';
+ }
+ return qaDept()+'그 질문은 아직 답할 수 없습니다. 이런 질문을 해 보세요.\n'+qaExamples().map(e=>'· '+e).join('\n');
+}
+function askSubmit(text){
+ const input=$('qaInput');
+ const q=(text!==undefined?text:(input?input.value:'')).trim();
+ if(!q)return;
+ S.qa=S.qa||[];S.qa.push({role:'q',text:q});
+ let a;try{a=answerQuestion(q)}catch(e){console.error(e);a=qaDept()+'답을 계산하다 문제가 생겼습니다. 다른 질문으로 해 보세요.'}
+ S.qa.push({role:'a',text:a});
+ S.qaText='';render();
+ const el=$('qaInput');if(el)el.focus();
+ const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
+}
+
 function render(){
  $('who').textContent=S.user?(S.user.name+(isAdmin()?' (관리자)':'')):'';
  $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
@@ -698,7 +884,7 @@ function render(){
  if(can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('finance')||can('members')||can('ministry')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
- const subTabs=['settings','excel','import','groups','report','talent','kids'];
+ const subTabs=['settings','excel','import','groups','report','talent','kids','ask'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
@@ -726,6 +912,7 @@ function render(){
   if(can('members'))menu.push(['➕','교인등록',"go('members')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
   if(talentEnabled()&&can('members'))menu.push(['🧒','아이들 한눈에',"S.kidId='';go('kids')"]);
   if(talentEnabled()&&can('talent'))menu.push(['🪙','달란트통장',"go('talent')"]);
+  menu.push(['💬','질문하기',"go('ask')"]);
   const dashUrl=S.deptId?(S.data.departments[S.deptId]||{}).dashboardUrl:'';
   const acts=[];
   const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목'],['prayersPrivate','기도제목(비공개)'],['talentLedger','달란트']];
@@ -1036,6 +1223,17 @@ function render(){
   <label>날짜<input id="tDate" type="date" value="${today()}"></label>
   <button onclick="saveTalent()">기록 저장</button></div>
   ${selBal?`<div class="card"><h3>${esc(selBal.name)} 내역 (잔액 ${selBal.balance.toLocaleString()})</h3>${history.map(([id,o])=>`<div class="row"><span>${esc(o.date)} ${esc(o.reason||'')} <small>${o.byName?'입력 '+esc(o.byName):''}</small></span><span><b style="color:${o.amount>=0?'#16a34a':'#b91c1c'}">${o.amount>=0?'+':''}${Number(o.amount).toLocaleString()}</b> ${delBtn('talentLedger',id)}</span></div>`).join('')||'<p>내역이 없습니다.</p>'}</div>`:''}`;
+ }
+
+ if(S.tab==='ask'){
+  const ex=qaExamples();
+  v.innerHTML=`<div class="card"><h3>💬 질문하기</h3>
+  <small>${esc(deptName(S.deptId))} 자료를 앱 안에서 계산해 답합니다. 자료가 밖으로 나가지 않습니다.</small>
+  <div class="chips">${ex.map(e=>`<button class="sub" onclick="askSubmit('${esc(e)}')">${esc(e)}</button>`).join('')}</div>
+  <div class="chat" id="qaChat">${(S.qa||[]).map(msg=>`<div class="msg ${msg.role}">${esc(msg.text)}</div>`).join('')||'<div class="msg a">궁금한 것을 물어보세요. 예: 아이들 달란트 평균 얼마야?</div>'}</div>
+  <div class="askrow"><input id="qaInput" placeholder="예: 이달 수입 얼마야?" value="${esc(S.qaText||'')}" onkeydown="if(event.key==='Enter')askSubmit()">
+  <button onclick="askSubmit()">질문</button></div></div>`;
+  const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
  }
  if(S.tab==='settings'){
   v.innerHTML=`<div class="card"><h3>내 계정</h3>
