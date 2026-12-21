@@ -353,7 +353,7 @@ function render(){
   if(can('finance'))recent.push(...list('offerings').map(x=>['헌금',x]));
   if(can('ministry'))recent.push(...list('visits').map(x=>['심방',x]),...list('prayers').map(x=>['기도',x]));
   v.innerHTML=(stats.length?`<div class="grid">${stats.map(s2=>`<div class="stat"><span>${s2[0]}</span><b>${s2[1]}</b></div>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
-  +((menu.length||(S.data.departments[S.deptId]||{}).dashboardUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}${(S.data.departments[S.deptId]||{}).dashboardUrl?`<button onclick="window.open('${esc(S.data.departments[S.deptId].dashboardUrl)}','_blank','noopener')"><i>📊</i>대시보드</button>`:''}</div></div>`:'')
+  +((menu.length||(S.data.departments[S.deptId]||{}).dashboardUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}${(S.data.departments[S.deptId]||{}).dashboardUrl?`<button onclick="window.open(decodeURIComponent('${encodeURIComponent(S.data.departments[S.deptId].dashboardUrl)}'),'_blank','noopener')"><i>📊</i>대시보드</button>`:''}</div></div>`:'')
   +`<div class="card"><h3>최근 활동</h3>${recent.slice(0,8).map(x=>`<div class="row"><span>${x[0]} · ${esc(x[1][1].name||x[1][1].title||'')}</span><small>${esc(x[1][1].date||'')}</small></div>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`;
  }
  if(S.tab==='members'){
