@@ -50,6 +50,10 @@ label{font-size:14px;color:#475569}
 .msg.q{align-self:flex-end;background:#1e3a5f;color:#fff;border-bottom-right-radius:4px}
 .msg.a{align-self:flex-start;background:#eef2f7;color:#1c2733;border-bottom-left-radius:4px}
 .askrow{display:flex;gap:8px}.askrow input{flex:1}.askrow button{white-space:nowrap}
+.microw{display:flex;gap:8px;align-items:flex-start}.microw textarea{flex:1}
+.micbtn{background:#e8eef7;color:#1c2733;padding:12px 14px;font-size:18px;line-height:1;white-space:nowrap}
+.micbtn.on{background:#dc2626;color:#fff;animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #dc262655}50%{transform:scale(1.08);box-shadow:0 0 0 8px #dc262600}}
 </style></head><body>
 <header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
 <main>
@@ -390,7 +394,41 @@ S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=toda
 S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
 S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
 S.edit=null;S.qa=[];S.qaText='';
-function go(tab,opts){S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
+// 마이크 받아쓰기 (브라우저 음성인식)
+let _mic=null;
+function micBtn(targetId){return '<button type="button" class="micbtn" id="mic-'+targetId+'" title="마이크로 받아쓰기" aria-label="마이크로 받아쓰기" onclick="toggleMic(\''+targetId+'\')">🎤</button>'}
+function stopMic(){if(_mic){const m=_mic;_mic=null;try{m.rec.stop()}catch(e){}micBtnReset(m.targetId)}}
+function micBtnReset(targetId){const b=$('mic-'+targetId);if(b){b.classList.remove('on');b.textContent='🎤';b.title='마이크로 받아쓰기'}}
+function toggleMic(targetId){
+ if(_mic&&_mic.targetId===targetId){stopMic();return}
+ stopMic();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('이 브라우저에서는 음성 입력이 안 됩니다. 크롬에서 열어 주세요.');return}
+ const el=$(targetId);if(!el)return;
+ const rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;
+ const base=el.value;let finalText='';
+ const joinText=(a,b)=>{b=(b||'').trim();if(!b)return a;if(!a)return b;return /[\s\n]$/.test(a)?a+b:a+' '+b};
+ _mic={rec:rec,targetId:targetId};
+ rec.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const t=e.results[i][0].transcript;
+   if(e.results[i].isFinal)finalText=joinText(finalText,t);else interim+=t;
+  }
+  const cur=$(targetId);if(!cur)return;
+  cur.value=joinText(joinText(base,finalText),interim);
+  cur.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ rec.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('마이크 사용이 막혀 있습니다. 브라우저에서 마이크 권한을 허용해 주세요.');
+  else if(e.error==='audio-capture')alert('마이크를 찾을 수 없습니다.');
+ };
+ rec.onend=()=>{const cur=$(targetId);if(cur)cur.value=joinText(base,finalText);if(_mic&&_mic.rec===rec)_mic=null;micBtnReset(targetId)};
+ try{rec.start()}catch(e){_mic=null;alert('음성 입력을 시작할 수 없습니다.');return}
+ const b=$('mic-'+targetId);if(b){b.classList.add('on');b.textContent='⏹';b.title='듣는 중 — 누르면 멈춤'}
+ el.focus();
+}
+function go(tab,opts){stopMic();S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
 function renderKeep(id){render();const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 function shiftMonth(m,d){const[y,mo]=m.split('-').map(Number);const dt=new Date(y,mo-1+d,1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
 function sumMonth(kind,month){return list(kind).filter(x=>(x[1].date||'').startsWith(month)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
@@ -443,12 +481,12 @@ function saveMember(){
  if(!name){alert('이름을 입력해 주세요.');return}
  saveForm('members',{name,phone:$('mPhone').value.trim(),birth:$('mBirth').value,gender:$('mGender').value,position:$('mPosition').value,status:$('mStatus').value,group:$('mGroup').value.trim(),dept:$('mDept').value.trim(),regDate:$('mRegDate').value,family:$('mFamily').value.trim(),address:$('mAddress').value.trim(),memo:$('mMemo').value,date:(editObj('members')||{}).date||today()});
 }
-function saveVisit(){
+function saveVisit(){stopMic();
  const name=$('vName').value.trim();
  if(!name){alert('심방 대상을 입력해 주세요.');return}
  saveForm('visits',{name,date:$('vDate').value||today(),visitType:window._vType||'가정',visitor:$('vVisitor').value.trim(),nextDate:$('vNext').value,memo:$('vMemo').value});
 }
-function savePrayer(){
+function savePrayer(){stopMic();
  const title=$('pTitle').value.trim();
  if(!title){alert('기도 제목을 입력해 주세요.');return}
  const vis=$('pVisibility')?$('pVisibility').value:'공개';
@@ -834,7 +872,7 @@ function answerQuestion(raw){
  }
  return qaDept()+'그 질문은 아직 답할 수 없습니다. 이런 질문을 해 보세요.\n'+qaExamples().map(e=>'· '+e).join('\n');
 }
-function askSubmit(text){
+function askSubmit(text){stopMic();
  const input=$('qaInput');
  const q=(text!==undefined?text:(input?input.value:'')).trim();
  if(!q)return;
@@ -1027,7 +1065,7 @@ function render(){
    <label>심방자<input id="vVisitor" value="${esc(ed.visitor||'')}" placeholder="심방한 분"></label></div>
    <label>종류</label><div class="chips" id="vTypeChips">${VISIT_TYPES.map(t=>`<button type="button" class="${curType===t?'on':''}" onclick="setVisitType(this,'${t}')">${t}</button>`).join('')}</div>
    <label>다음 예정일<input id="vNext" type="date" value="${esc(ed.nextDate||'')}"></label>
-   <label>내용<textarea id="vMemo" placeholder="심방 내용">${esc(ed.memo||'')}</textarea></label>
+   <label>내용</label><div class="microw"><textarea id="vMemo" placeholder="심방 내용 (마이크 버튼을 눌러 말로 입력할 수 있어요)">${esc(ed.memo||'')}</textarea>${micBtn('vMemo')}</div>
    <button onclick="saveVisit()">${S.edit&&S.edit.kind==='visits'?'수정 저장':'심방 저장'}</button>
    ${S.edit&&S.edit.kind==='visits'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
    <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
@@ -1038,7 +1076,7 @@ function render(){
    v.innerHTML=tabs2+`<div class="card"><h3>${edKind?'기도 수정':'기도 제목'}</h3>
    <label>제목 *<input id="pTitle" value="${esc(ed.title||'')}" placeholder="기도 제목"></label>
    <label>대상자<input id="pName" list="memberNames" value="${esc(ed.name||'')}" placeholder="대상자 이름"></label>${can('members')?memberDatalist():''}
-   <label>내용<textarea id="pMemo" placeholder="기도 내용">${esc(ed.memo||'')}</textarea></label>
+   <label>내용</label><div class="microw"><textarea id="pMemo" placeholder="기도 내용 (마이크 버튼을 눌러 말로 입력할 수 있어요)">${esc(ed.memo||'')}</textarea>${micBtn('pMemo')}</div>
    <div class="formgrid"><label>날짜<input id="pDate" type="date" value="${esc(ed.date||today())}"></label>
    <label>상태<select id="pStatus">${['기도중','응답'].map(s2=>`<option ${prayerStatus(ed)===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
    <label>공개 범위<select id="pVisibility">${can('ministry')?`<option ${curVis==='공개'?'selected':''}>공개</option>`:''}${canPrivatePrayer()?`<option ${curVis==='비공개'?'selected':''}>비공개</option>`:''}</select></label>
@@ -1232,7 +1270,7 @@ function render(){
   <div class="chips">${ex.map(e=>`<button class="sub" onclick="askSubmit('${esc(e)}')">${esc(e)}</button>`).join('')}</div>
   <div class="chat" id="qaChat">${(S.qa||[]).map(msg=>`<div class="msg ${msg.role}">${esc(msg.text)}</div>`).join('')||'<div class="msg a">궁금한 것을 물어보세요. 예: 아이들 달란트 평균 얼마야?</div>'}</div>
   <div class="askrow"><input id="qaInput" placeholder="예: 이달 수입 얼마야?" value="${esc(S.qaText||'')}" onkeydown="if(event.key==='Enter')askSubmit()">
-  <button onclick="askSubmit()">질문</button></div></div>`;
+  ${micBtn('qaInput')}<button onclick="askSubmit()">질문</button></div></div>`;
   const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
  }
  if(S.tab==='settings'){
