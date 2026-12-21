@@ -1342,6 +1342,64 @@ function planForMonth(month){
  const plan=PLAN_2027[month];
  return plan?{month,unit:plan.unit,items:plan.items}:null;
 }
+
+const LESSON_START={'2027-01':1,'2027-02':6,'2027-03':10,'2027-04':14,'2027-05':18,'2027-06':23,'2027-07':27,'2027-08':31,'2027-09':36,'2027-10':40,'2027-11':45,'2027-12':49};
+const LESSON_KNOWN={5:['유일한 기준','딤후 3:15-17'],22:['예수님 안에 거하는 삶','요 15:4-7'],35:['서로 용서해요','창 50:15-21'],40:['예수님은 복음을 전하셨어요','눅 4:42-44'],41:['나는 그리스도의 편지예요','고후 3:1-5'],42:['에스겔을 따라가요','겔 3:16-21'],43:['어린이 전도왕','롬 10:13-15'],44:['바르게 알아요','행 9:1-7']};
+function planLessons(plan){
+ const start=LESSON_START[plan.month];if(!start)return [];
+ const [y,m]=plan.month.split('-').map(Number);
+ const sundays=[];const d=new Date(y,m-1,1);
+ while(d.getMonth()===m-1){if(d.getDay()===0)sundays.push(d.getDate());d.setDate(d.getDate()+1)}
+ const stages=['L · Lord','I · Identity','F · Followship','E · Execute','THE BASIC'];
+ return sundays.map((day,i)=>{
+  const lesson=start+i;const known=LESSON_KNOWN[lesson];
+  return {day,lesson,stage:stages[i]||'',title:known?known[0]:'',passage:known?known[1]:''};
+ });
+}
+function eventDetailHtml(plan,sel){
+ if(!sel)return '';
+ const rows=[];
+ const add=(k,v)=>rows.push(`<div class="row"><span>${k}</span><b style="text-align:right">${v}</b></div>`);
+ let extra='';
+ if(sel.includes('생일')){
+  const mm=plan.month.slice(5,7);
+  const people=list('members').filter(x=>(x[1].birth||'').slice(5,7)===mm)
+   .sort((a,b)=>String(a[1].birth).slice(8,10).localeCompare(String(b[1].birth).slice(8,10)));
+  extra=`<h4>🎂 ${Number(mm)}월 생일자</h4>`+(people.length?people.map(x=>`<div class="row"><span><b>${esc(x[1].name)}</b> <small>${memberKind(x[1])}${x[1].group?' · '+classIcon(x[1].group)+' '+esc(x[1].group):''}</small></span><b>${Number(String(x[1].birth).slice(5,7))}월 ${Number(String(x[1].birth).slice(8,10))}일</b></div>`).join('')
+   :'<p>앱에 등록된 이달 생일자가 없습니다. 교인 등록에서 생년월일을 넣어 주세요.</p>');
+  add('진행','매월 첫 주일, 생일자를 이름으로 부르고 선물·케익으로 축하');
+ }else if(sel.includes('겨울나들이')){
+  add('날짜','2027년 1월 16일 토요일');add('장소','천안 상록리조트 씽씽 눈썰매장');add('방식','당일 왕복');add('예산','1,200,000원');
+ }else if(sel.includes('THE BASIC')){
+  const lesson=Number((sel.match(/(\d+)과/)||[])[1]||0);const known=LESSON_KNOWN[lesson];
+  if(known){add('과',lesson+'과');add('제목','‘'+known[0]+'’');add('본문',known[1])}
+  add('무엇','단원 5주차 신앙의 기초 훈련');
+  add('내용','핵심 신앙 가치를 배우고 말씀 위에 신앙의 뿌리를 깊게 내리는 시간');
+  add('진행','예배 말씀과 반별 공과(11:35~12:00)를 같은 과로 진행');
+  add('남길 것','핵심 한 문장을 공과책에 적고 달란트 도장 찍기');
+  add('비용','추가 비용 0원 · 팻머스 멤버십 기본 제공');
+ }else if(sel.includes('월례회')){
+  add('순서','재정보고 → 출석 보고 → 다음달 계획');
+  extra='<p><button onclick="go(\'monthly\')">월례회 자료 열기</button></p>';
+ }else if(sel.includes('여름성경학교')&&!sel.includes('홍보')&&!sel.includes('준비')){
+  add('날짜','2027년 7월 17일 토요일 ~ 19일 월요일');add('기간','3일');
+ }else if(sel.includes('물놀이')){
+  add('날짜','2027년 7월 24일 토요일');add('내용','여름성경학교 다음 주 물놀이 활동');
+ }else if(sel.includes('야외예배')){
+  add('날짜','2027년 4월 25일 주일');add('상태','의견 단계 · 장소 미정');add('준비','간단한 게임 준비');add('장소 후보','배수지공원 · 한라비발디 뒤 공원 · 체육관');
+ }else if(sel.includes('앤드류')||sel.includes('친구')){
+  add('기간','10월 첫 주부터 시작');add('친구초청','2027년 10월 31일');
+  add('흐름','40~43과 전도설교 · 44과 복음설교와 친구 초청 주일');
+ }else if(sel.includes('홀리파티')){
+  add('날짜','2027년 11월 21일 주일');add('성격','추수감사절 전도축제 후속 프로그램 · 연 1회');
+ }else if(sel.includes('전교인성탄절예배')){
+  add('날짜','2027년 12월 25일 토요일');add('구분','교회 전체 예배');
+ }else if(sel.includes('말씀암송')||sel.includes('골든벨')){
+  add('진행','이달의 말씀 1구절을 매주 반복해 외우고 월말에 확인');
+  add('공과','반별 공과에서 티처북 큐카드로 성경 골든벨');
+ }
+ return `<div class="warn" style="font-size:17px"><b>📌 ${esc(sel)}</b><br><small>${monthLabel(plan.month)} · ${esc(plan.unit)}</small>${rows.join('')}${extra}</div>`;
+}
 function nextMonthPlanHtml(m){
  const plan=nextMonthPlan(m);
  if(!plan)return '';
@@ -1758,7 +1816,9 @@ function render(){
    <button class="sub" onclick="go('home')">← 홈으로</button>
    <h3 style="margin-top:12px">🗓️ ${monthLabel(plan.month)} 계획</h3>
    <p><b>${esc(plan.unit)}</b></p>
-   ${sel?`<div class="warn" style="font-size:18px"><b>📌 ${esc(sel)}</b><br><small>${monthLabel(plan.month)} · ${esc(plan.unit)}</small></div>`:'<p>아래 행사를 누르면 그 행사 내용이 여기에 표시됩니다.</p>'}
+   ${sel?eventDetailHtml(plan,sel):'<p>아래 행사를 누르면 그 행사 내용이 여기에 표시됩니다.</p>'}
+   <h4>📖 이달 교육 내용</h4>
+   ${planLessons(plan).map(x=>`<div class="row"><span><b>${Number(plan.month.slice(5,7))}월 ${x.day}일 · ${x.lesson}과</b>${x.title?' ‘'+esc(x.title)+'’':''}<br><small>${esc(x.stage)}${x.passage?' · '+esc(x.passage):' · 제목은 팻머스 주차별 예배자료에서 확인'}</small></span><span>${x.stage==='THE BASIC'?'<span class="badge amber">THE BASIC</span>':''}</span></div>`).join('')}
    <h4>이달 행사 내용</h4>
    ${plan.items.map((x,i)=>`<div class="row" style="cursor:pointer;${x===sel?'background:#eff6ff;border-radius:12px;padding-left:10px;padding-right:10px':''}" onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><span><b>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]} ${esc(x)}</b></span><span>${x===sel?'선택됨':'›'}</span></div>`).join('')}
    <p style="margin-top:14px">${url?`<button onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">2027 사역 대시보드에서 자세히 보기</button> `:''}<button class="sub" onclick="go('monthly')">월례회 자료로</button></p>
