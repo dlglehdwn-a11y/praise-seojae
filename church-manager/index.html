@@ -556,39 +556,25 @@ function bulkMove(){
  render();
 }
 function deptCardsHtml(){
- const q=(S.deptSearch||'').trim();
  let entries=Object.entries(S.data.departments||{});
  if(!isAdmin())entries=entries.filter(([id])=>id===S.myDeptId||id===S.deptId);
- const total=entries.length;
  const order=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};
  entries.sort((a,b)=>order(a[1].name)-order(b[1].name)||String(a[1].name||'').localeCompare(String(b[1].name||'')));
- if(q)entries=entries.filter(([id,d])=>String(d.name||'').includes(q));
- let allCard='';
- if(isAdmin()&&(!q||'전체'.includes(q)||q==='전교인')){
-  const ids=Object.keys(S.data.departments||{});
-  const tot=ids.map(id=>deptStats(id));
-  const lines=[];
-  if(can('members'))lines.push('전교인 '+tot.reduce((a,s)=>a+s.members,0).toLocaleString()+'명 · 부서 '+ids.length+'개');
-  if(can('financeView'))lines.push('이달 수입 '+won(tot.reduce((a,s)=>a+s.income,0))+' · 지출 '+won(tot.reduce((a,s)=>a+s.expense,0)));
-  if(can('attendance'))lines.push('최근 출석 합계 '+tot.reduce((a,s)=>a+s.attCount,0).toLocaleString()+'명');
-  allCard=`<button class="deptcard" onclick="go('allmembers')"><b>전체</b> <span class="badge">전교인</span><small>${lines.join('<br>')||'자료 없음'}</small><small>눌러서 전교인·전체 현황 보기 →</small></button>`;
- }
  const haveNames=new Set(Object.values(S.data.departments||{}).map(d=>String(d.name||'').trim()));
  const missingDefaults=DEFAULT_DEPTS.filter(nm=>!haveNames.has(nm));
- const cards=entries.map(([id,d])=>{
-  const st=deptStats(id),cur=id===S.deptId;
-  const lines=[];
-  if(can('members'))lines.push('교인 '+st.members.toLocaleString()+'명');
-  if(can('financeView'))lines.push('이달 수입 '+won(st.income)+' · 지출 '+won(st.expense));
-  if(can('attendance'))lines.push(st.attDate?'최근 출석 '+st.attCount.toLocaleString()+'명 ('+st.attDate.slice(5)+' '+esc(st.attService)+')':'최근 출석 기록 없음');
-  return `<button class="deptcard ${cur?'on':''}" onclick="switchDept('${id}')"><b>${esc(d.name||'부서')}</b>${cur?' <span class="badge green">지금 보는 부서</span>':''}<small>${lines.join('<br>')||'자료 없음'}</small><small>${cur?'이 부서 홈을 보고 있습니다':'눌러서 이 부서로 들어가기 →'}</small></button>`;
- }).join('');
- return `<div class="card"><h3>부서 ${isAdmin()?'— 눌러서 들어가세요':'— 내 부서'}</h3>`
- +(total>3?`<input id="deptSearch" placeholder="부서 이름 검색" value="${esc(S.deptSearch||'')}" oninput="S.deptSearch=this.value;renderKeep('deptSearch')">`:'')
- +`<div class="deptgrid">${allCard}${cards||(allCard?'':'<p>검색된 부서가 없습니다.</p>')}</div>`
- +(isAdmin()&&missingDefaults.length?'<button onclick="addDefaultDepts()">기본 부서 만들기 ('+missingDefaults.join('·')+')</button> ':'')
- +(isAdmin()?'<button class="sub" onclick="addDept()">＋ 부서 추가</button>':'')
- +'</div>';
+ const chips=[];
+ if(isAdmin()){
+  const totalMembers=Object.keys(S.data.departments||{}).reduce((a,id)=>a+Object.keys(deptDataOf(id).members||{}).length,0);
+  chips.push(`<button class="sub" style="padding:8px 14px" onclick="go('allmembers')">⛪ 전체 · 전교인 ${totalMembers}명</button>`);
+ }
+ entries.forEach(([id,d])=>{
+  const cur=id===S.deptId,st=deptStats(id);
+  chips.push(`<button class="${cur?'':'sub'}" style="padding:8px 14px" onclick="switchDept('${id}')">${esc(d.name||'부서')}${can('members')?' '+st.members+'명':''}${cur?' · 지금':''}</button>`);
+ });
+ return `<div class="card" style="padding:12px 16px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>부서</b>${chips.join('')}`
+ +(isAdmin()&&missingDefaults.length?'<button class="sub" style="padding:8px 14px" onclick="addDefaultDepts()">기본 부서 만들기</button>':'')
+ +(isAdmin()?'<button class="sub" style="padding:8px 14px" onclick="addDept()">＋ 부서 추가</button>':'')
+ +'</div></div>';
 }
 async function setPerm(uid,key,val){
  if(!isAdmin())return;
@@ -1611,8 +1597,12 @@ function render(){
  }
  $('topCard').classList.toggle('hide',S.tab!=='settings');
  const tabs=[['home','🏠','홈','']];
- if(can('members'))tabs.push(['members','👥','교인','']);
- if(can('financeView'))tabs.push(['money','💰','재정','']);
+ const teacherNav=S.isTeacher&&!isAdmin();
+ if(teacherNav){tabs.push(['kids','🧒','반','']);if(can('talent'))tabs.push(['talent','🪙','달란트',''])}
+ else{
+  if(can('members'))tabs.push(['members','👥','교인','']);
+  if(can('financeView'))tabs.push(['money','💰','재정','']);
+ }
  if(can('visits')||can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('financeView')||can('members')||can('ministry')||can('visits')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
@@ -1670,10 +1660,11 @@ function render(){
   const homeClasses=(talentEnabled()&&can('members'))?deptClassNames():[];
   const classHtml=homeClasses.length?`<div class="card"><h3>반별 바로가기</h3><small>반 아이콘을 누르면 그 반으로 바로 들어갑니다.</small><div class="menu" style="margin-top:10px">${homeClasses.map(g=>{const ck=mems.filter(x=>isChildMember(x[1])&&classNameOf(x[1])===g).length;const ct=mems.filter(x=>isTeacherMember(x[1])&&classNameOf(x[1])===g).length;return `<button onclick="openClass('${esc(g)}')"><i>${classIcon(g)}</i><b>${esc(g)}</b><br><small>아이 ${ck}명 · 교사 ${ct}명</small></button>`}).join('')}</div></div>`:'';
   const menuHtml=menu.length?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join('')}</div></div>`:'';
-  v.innerHTML=dashboardBannerHtml()+menuHtml+nextMonthPlanHtml(today().slice(0,7))+`<div class="curdept">지금 보는 부서: <b>${esc(deptName(S.deptId))}</b><small>${isAdmin()?'아래 부서 카드를 누르면 다른 부서로 바로 들어갑니다.':'자기 부서 자료만 보입니다.'}</small></div>`
+  v.innerHTML=`<div style="margin:4px 2px 8px"><small>지금 보는 부서</small> <b>${esc(deptName(S.deptId))}</b></div>`
   +deptCardsHtml()
   +officerHtml
   +classHtml
+  +dashboardBannerHtml()+menuHtml+nextMonthPlanHtml(today().slice(0,7))
   +(stats.length?`<div class="grid">${stats.map(s2=>`<button class="stat" onclick="${s2[4]}"><span>${s2[0]}</span><b data-countup="${s2[1]}" data-format="${s2[2]}" data-count-key="${s2[5]}">${s2[2]==='won'?won(s2[1]):s2[1].toLocaleString()+(s2[2]==='myeong'?'명':'건')}</b>${s2[3]?'<small>'+s2[3]+'</small>':''}</button>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
   +miniGraph
   +((nextVisits.length||birthdays.length)?`<div class="card"><h3>챙길 것</h3>${nextVisits.map(x=>`<div class="row"><span>🏠 다음 심방 · <b>${esc(x[1].name)}</b></span><small>${esc(x[1].nextDate)}</small></div>`).join('')}${birthdays.slice(0,5).map(x=>`<div class="row"><span>🎂 ${esc(x[1].name)} <small>${esc((x[1].birth||'').slice(5))}</small></span>${x[1].phone?`<a href="tel:${esc(String(x[1].phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 12px;font-size:13px">전화걸기</button></a>`:''}</div>`).join('')}</div>`:'')
