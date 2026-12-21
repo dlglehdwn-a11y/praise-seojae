@@ -323,7 +323,7 @@ async function applyPersistence(){
  if(remember){localStorage.setItem('cm-email',$('email').value.trim());localStorage.setItem('cm-name',$('name').value.trim())}
  else{localStorage.removeItem('cm-email');localStorage.removeItem('cm-name')}
 }
-async function googleAuth(){
+async function googleAuth(){$('authMsg').textContent='구글 로그인 창을 여는 중입니다…';
  try{
   await applyPersistence();
   const provider=new firebase.auth.GoogleAuthProvider();
@@ -355,6 +355,8 @@ async function linkGoogle(){
 }
 async function doAuth(){
  const email=$('email').value.trim(),pw=$('pw').value;
+ if(!email||!pw){$('authMsg').textContent='이메일과 비밀번호를 입력해 주세요.';$('authMsg').scrollIntoView({behavior:'smooth',block:'center'});return}
+ $('authMsg').textContent='로그인 중입니다…';
  try{
   await applyPersistence();
   let cred;
