@@ -300,9 +300,9 @@ async function doAuth(){
    const v=snap.val();
    if(!v||typeof v!=='object'||!v.ws||!v.deptId)throw new Error('초대 코드가 맞지 않거나 옛 코드입니다. 관리자에게 부서 초대 링크를 새로 받으세요.');
    S.ws=v.ws;S.myDeptId=v.deptId;S.deptId=v.deptId;
-   let perms=noPerms();
-   try{const ex=(await wsRef().child('authMembers/'+S.user.uid).once('value')).val();if(ex&&ex.deptId===v.deptId&&ex.perms)perms=Object.assign(noPerms(),ex.perms)}catch(e){}
-   await wsRef().child('authMembers/'+S.user.uid).set({role:'member',deptId:v.deptId,invite:code,name:S.user.name,email,perms,joinedAt:today()});
+   let perms=noPerms(),ex=null;
+   try{ex=(await wsRef().child('authMembers/'+S.user.uid).once('value')).val();if(ex&&ex.deptId===v.deptId&&ex.perms)perms=Object.assign(noPerms(),ex.perms)}catch(e){}
+   if(!(ex&&(ex.role==='admin'||ex.deptId===v.deptId)))await wsRef().child('authMembers/'+S.user.uid).set({role:'member',deptId:v.deptId,invite:code,name:S.user.name,email,perms:noPerms(),joinedAt:today()});
    S.role='member';S.perms=perms;
   }else{
    const snap=await S.db.ref('churchApp/userWs/'+S.user.uid).once('value');
