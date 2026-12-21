@@ -393,6 +393,62 @@ function moveMember(fromDept,memberId,toDept){
  persist('deptData/'+fromDept+'/members/'+memberId,null);
  render();
 }
+function selBox(key){
+ if(!isAdmin()||!S.selMode)return '';
+ return `<input type="checkbox" style="width:22px;height:22px;vertical-align:middle" ${S.sel&&S.sel[key]?'checked':''} onclick="event.stopPropagation()" onchange="toggleSel('${key}',this.checked)"> `;
+}
+function toggleSel(key,on){S.sel=S.sel||{};if(on)S.sel[key]=1;else delete S.sel[key];render()}
+function selKeys(){return Object.keys(S.sel||{})}
+function bulkBarHtml(){
+ if(!isAdmin())return '';
+ if(!S.selMode)return '<p><button class="sub" onclick="S.selMode=true;S.sel={};render()">☑ 선택해서 부서 이동</button></p>';
+ const n=selKeys().length;
+ const depts=Object.entries(S.data.departments||{}).sort((a,b)=>{const o=x=>{const i=DEFAULT_DEPTS.indexOf(String(x||'').trim());return i<0?99:i};return o(a[1].name)-o(b[1].name)});
+ return `<div class="warn" style="margin:10px 0"><b>${n}명 선택</b>
+ <button class="sub" onclick="(S._visibleSelKeys||[]).forEach(k=>{S.sel=S.sel||{};S.sel[k]=1});render()">전체 선택</button>
+ <button class="sub" onclick="S.sel={};render()">선택 해제</button>
+ <select id="bulkTarget" style="width:auto;display:inline-block">${depts.map(([id,d])=>`<option value="${id}">${esc(d.name)}(으)로</option>`).join('')}</select>
+ <button onclick="bulkMove()">선택한 아이 부서 이동</button>
+ <button class="sub" onclick="S.selMode=false;S.sel={};render()">선택 모드 끄기</button>
+ <br><small>출석·달란트 기록도 함께 이동합니다.</small></div>`;
+}
+function bulkMove(){
+ if(!isAdmin())return;
+ const target=$('bulkTarget')?$('bulkTarget').value:'';
+ if(!target){alert('이동할 부서를 고르세요.');return}
+ const items=selKeys().map(k=>{const i=k.indexOf(':');return{from:k.slice(0,i),id:k.slice(i+1)}})
+  .filter(x=>x.from!==target&&(deptDataOf(x.from).members||{})[x.id]);
+ if(!items.length){alert('이동할 아이를 먼저 체크하세요. (같은 부서는 제외됩니다)');return}
+ const names=items.map(x=>deptDataOf(x.from).members[x.id].name+'('+deptName(x.from)+')').join(', ');
+ if(!confirm(items.length+'명을 '+deptName(target)+'(으)로 옮길까요?\n'+names+'\n출석·달란트 기록도 함께 이동합니다.'))return;
+ if(!S.data.deptData[target])S.data.deptData[target]=emptyDept();
+ const dst=S.data.deptData[target];
+ items.forEach(({from,id})=>{
+  const src=S.data.deptData[from];
+  const moved=Object.assign({},src.members[id],{dept:deptName(target)});
+  dst.members[id]=moved;delete src.members[id];
+  persist('deptData/'+target+'/members/'+id,moved);
+  persist('deptData/'+from+'/members/'+id,null);
+  Object.entries(src.attendance||{}).forEach(([key,rec])=>{
+   if(rec&&rec[id]!==undefined){
+    if(!dst.attendance[key])dst.attendance[key]={};
+    dst.attendance[key][id]=rec[id];delete rec[id];
+    persist('deptData/'+target+'/attendance/'+key+'/'+id,dst.attendance[key][id]);
+    persist('deptData/'+from+'/attendance/'+key+'/'+id,null);
+   }
+  });
+  Object.entries(src.talentLedger||{}).forEach(([lid,r])=>{
+   if(r&&r.memberId===id){
+    dst.talentLedger[lid]=r;delete src.talentLedger[lid];
+    persist('deptData/'+target+'/talentLedger/'+lid,r);
+    persist('deptData/'+from+'/talentLedger/'+lid,null);
+   }
+  });
+ });
+ S.sel={};S.selMode=false;
+ alert(items.length+'명을 '+deptName(target)+'(으)로 옮겼습니다.');
+ render();
+}
 function deptCardsHtml(){
  const q=(S.deptSearch||'').trim();
  let entries=Object.entries(S.data.departments||{});
@@ -1082,16 +1138,17 @@ function render(){
   const deptEntries=Object.entries(S.data.departments||{}).sort((a,b)=>{const o=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};return o(a[1].name)-o(b[1].name)||String(a[1].name||'').localeCompare(String(b[1].name||''))});
   const totalAll=deptEntries.reduce((a,[id])=>a+Object.keys(deptDataOf(id).members||{}).length,0);
   const badge2=s=>s==='활동'?'green':s==='새신자'?'amber':s==='전출'?'red':'gray';
+  S._visibleSelKeys=deptEntries.filter(([id])=>!f||f===id).flatMap(([id])=>Object.entries(deptDataOf(id).members||{}).filter(([mid,o])=>!q||String(o.name||'').includes(q)).map(([mid])=>id+':'+mid));
   v.innerHTML=`<div class="card"><h3>전교인 — 부서별 (전체 ${totalAll.toLocaleString()}명)</h3>
   <input id="allSearch" placeholder="이름 검색" value="${esc(S.allSearch||'')}" oninput="S.allSearch=this.value;renderKeep('allSearch')">
-  <div class="chips"><button class="${!f?'on':''}" onclick="S.allDeptFilter='';render()">전체 부서</button>${deptEntries.map(([id,d])=>`<button class="${f===id?'on':''}" onclick="S.allDeptFilter='${id}';render()">${esc(d.name)} ${Object.keys(deptDataOf(id).members||{}).length}명</button>`).join('')}</div></div>`
+  <div class="chips"><button class="${!f?'on':''}" onclick="S.allDeptFilter='';render()">전체 부서</button>${deptEntries.map(([id,d])=>`<button class="${f===id?'on':''}" onclick="S.allDeptFilter='${id}';render()">${esc(d.name)} ${Object.keys(deptDataOf(id).members||{}).length}명</button>`).join('')}</div>${bulkBarHtml()}</div>`
   +deptEntries.filter(([id])=>!f||f===id).map(([id,d])=>{
    let mems=Object.entries(deptDataOf(id).members||{});
    const cnt=mems.length;
    if(q)mems=mems.filter(([mid,o])=>String(o.name||'').includes(q));
    mems.sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||'')));
    return `<div class="card"><h3>${esc(d.name)} <small>${cnt.toLocaleString()}명</small> <button class="sub" style="padding:6px 12px;font-size:13px" onclick="switchDept('${id}')">이 부서로 들어가기</button></h3>`
-   +(mems.map(([mid,o])=>`<div class="row" style="align-items:flex-start"><span>${avatarHtml(o,40)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge2(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(d.name)}</span><br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small></span><span style="white-space:nowrap"><select style="width:auto;padding:8px" onchange="moveMember('${id}','${mid}',this.value)"><option value="">부서 이동…</option>${deptEntries.filter(([tid])=>tid!==id).map(([tid,td])=>`<option value="${tid}">${esc(td.name)}(으)로</option>`).join('')}</select></span></div>`).join('')||'<p>교인이 없습니다.</p>')
+   +(mems.map(([mid,o])=>`<div class="row" style="align-items:flex-start"><span>${selBox(id+':'+mid)}${avatarHtml(o,40)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge2(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(d.name)}</span><br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small></span><span style="white-space:nowrap"><select style="width:auto;padding:8px" onchange="moveMember('${id}','${mid}',this.value)"><option value="">부서 이동…</option>${deptEntries.filter(([tid])=>tid!==id).map(([tid,td])=>`<option value="${tid}">${esc(td.name)}(으)로</option>`).join('')}</select></span></div>`).join('')||'<p>교인이 없습니다.</p>')
    +'</div>';
   }).join('');
  }
@@ -1104,6 +1161,7 @@ function render(){
   else if(S.memberFilter!=='전체')mems=mems.filter(x=>memberStatus(x[1])===S.memberFilter);
   if(q)mems=mems.filter(x=>[x[1].name,x[1].phone,x[1].group,x[1].dept].some(f=>String(f||'').includes(q)));
   const badge=s=>s==='활동'?'green':s==='새신자'?'amber':s==='전출'?'red':'gray';
+  S._visibleSelKeys=mems.map(x=>S.deptId+':'+x[0]);
   v.innerHTML=`<div class="card"><h3>${S.edit&&S.edit.kind==='members'?'교인 수정':'교인 등록'}</h3>
   <div class="formgrid">
   <label>이름 *<input id="mName" value="${esc(ed.name||'')}" placeholder="이름"></label>
@@ -1125,8 +1183,8 @@ function render(){
   <button class="sub" onclick="go('import')">엑셀 가져오기</button></div>
   <div class="card"><input id="memberSearch" placeholder="이름·전화·구역·부서 검색" value="${esc(S.memberSearch)}" oninput="S.memberSearch=this.value;renderKeep('memberSearch')">
   <div class="chips">${['전체','활동','새신자','휴면','전출','이달생일'].map(f=>`<button class="${S.memberFilter===f?'on':''}" onclick="S.memberFilter='${f}';render()">${f}</button>`).join('')}</div>
-  <small>${mems.length}명 표시 중</small>
-  ${mems.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span>${avatarHtml(o,44)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(o.dept||deptName(S.deptId))}</span><br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 10px;font-size:13px">전화걸기</button></a>`:''} ${editBtn('members',x[0])} ${delBtn('members',x[0])}</span></div>`}).join('')||'<p>교인이 없습니다.</p>'}</div>`;
+  <small>${mems.length}명 표시 중</small>${bulkBarHtml()}
+  ${mems.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span>${selBox(S.deptId+':'+x[0])}${avatarHtml(o,44)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(o.dept||deptName(S.deptId))}</span><br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 10px;font-size:13px">전화걸기</button></a>`:''} ${editBtn('members',x[0])} ${delBtn('members',x[0])}</span></div>`}).join('')||'<p>교인이 없습니다.</p>'}</div>`;
  }
  if(S.tab==='money'){
   if(!can('finance')){v.innerHTML='<div class="card warn">재정 권한이 없습니다.</div>';return}
@@ -1340,6 +1398,7 @@ function render(){
   if(S.kidsGroup&&S.kidsGroup!=='전체')shown=shown.filter(k=>(k.o.group||'(반 없음)')===S.kidsGroup);
   if(q)shown=shown.filter(k=>k.o.name.includes(q)||(k.o.group||'').includes(q));
   const byGroup={};shown.forEach(k=>{const g=k.o.group||'(반 없음)';(byGroup[g]=byGroup[g]||[]).push(k)});
+  S._visibleSelKeys=shown.map(k=>S.deptId+':'+k.id);
   v.innerHTML=`<div class="card"><h3>🧒 아이들 한눈에</h3>
   <div class="grid">
   <div class="stat"><span>전체 아이</span><b data-countup="${kids.length}" data-format="myeong" data-count-key="kids-total">${kids.length}명</b></div>
@@ -1350,9 +1409,9 @@ function render(){
   <div class="chips">${Object.entries(groupCounts).map(([g,n])=>`<button class="sub">${esc(g)} ${n}명</button>`).join('')}</div>
   ${absent.length?`<div class="warn"><b>챙길 아이 (3주 이상 결석)</b><br>${absent.map(k=>esc(k.o.name)+'('+(k.att.length?'마지막 '+k.att[0].date:'출석 기록 없음')+')').join(', ')}</div>`:''}
   <input id="kidsSearch" placeholder="이름·반 검색" value="${esc(S.kidsSearch||'')}" oninput="S.kidsSearch=this.value;renderKeep('kidsSearch')">
-  <div class="chips">${['전체',...groups].map(g=>`<button class="${(S.kidsGroup||'전체')===g?'on':''}" onclick="S.kidsGroup='${esc(g)}';render()">${esc(g)}</button>`).join('')}</div></div>
+  <div class="chips">${['전체',...groups].map(g=>`<button class="${(S.kidsGroup||'전체')===g?'on':''}" onclick="S.kidsGroup='${esc(g)}';render()">${esc(g)}</button>`).join('')}</div>${bulkBarHtml()}</div>
   ${Object.entries(byGroup).sort().map(([g,arr])=>`<div class="card"><h3>${esc(g)} (${arr.length}명)</h3><div class="kidgrid">
-  ${arr.map(k=>`<button class="kidcard" onclick="S.kidId='${k.id}';render()">${avatarHtml(k.o,56)}<br><b>${esc(k.o.name)}</b> <span class="badge ${memberStatus(k.o)==='새신자'?'amber':'green'}">${memberStatus(k.o)}</span>
+  ${arr.map(k=>`<button class="kidcard" onclick="S.kidId='${k.id}';render()">${selBox(S.deptId+':'+k.id)}${avatarHtml(k.o,56)}<br><b>${esc(k.o.name)}</b> <span class="badge ${memberStatus(k.o)==='새신자'?'amber':'green'}">${memberStatus(k.o)}</span>
   <small>${esc(k.o.group||'')}</small>
   <small>최근 출석 ${k.att.length?esc(k.att[0].date):'없음'}</small>
   ${can('talent')?`<small>🪙 달란트 <b data-countup="${k.bal}" data-format="num" data-count-key="kid-${k.id}">${k.bal.toLocaleString()}</b></small>`:''}
