@@ -84,7 +84,10 @@ label{font-size:14px;color:#475569}
 <label>이름<input id="name" placeholder="담당자 이름"></label>
 <label>이메일<input id="email" type="email"></label>
 <label>비밀번호<input id="pw" type="password"></label>
+<label style="display:flex;gap:8px;align-items:center"><input id="rememberLogin" type="checkbox" checked style="width:auto"> 로그인 상태 저장 (다음에 열면 자동 로그인)</label>
 <button onclick="doAuth()">시작하기</button>
+<p><button class="sub" style="width:100%" onclick="googleAuth()">G&nbsp; 구글로 로그인</button></p>
+<small>구글 계정으로 처음 들어오시는 분은 위에서 초대 코드로 가입 또는 새 교회 만들기를 먼저 고른 뒤 구글 로그인을 누르세요. 한 번 로그인하면 이 기기에서는 로그인 상태가 저장돼 다음부터 바로 열립니다.</small>
 <p><button class="sub" onclick="mode('login')">로그인</button>
 <button class="sub" onclick="mode('join')">초대 코드로 가입</button>
 <button class="sub" onclick="mode('create')">새 교회 만들기</button></p>
@@ -308,15 +311,58 @@ async function migrateLegacy(ref){
  if(Object.keys(upd).length)await ref.update(upd);
  for(const [code,did] of pendingInvites)await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
 }
-async function doAuth(){
- const email=$('email').value.trim(),pw=$('pw').value,name=$('name').value.trim();
+async function applyPersistence(){
+ const remember=!$('rememberLogin')||$('rememberLogin').checked;
+ try{await S.auth.setPersistence(remember?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){console.error('persistence failed',e)}
+ if(remember){localStorage.setItem('cm-email',$('email').value.trim());localStorage.setItem('cm-name',$('name').value.trim())}
+ else{localStorage.removeItem('cm-email');localStorage.removeItem('cm-name')}
+}
+async function googleAuth(){
  try{
+  await applyPersistence();
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  const cred=await S.auth.signInWithPopup(provider);
+  if(!$('name').value.trim())$('name').value=cred.user.displayName||'';
+  if(cred.user.email)$('email').value=cred.user.email;
+  await finishAuth(cred);
+ }catch(e){
+  console.error('google auth failed',e);
+  if(e.code==='auth/account-exists-with-different-credential')$('authMsg').textContent='이 이메일은 이미 이메일·비밀번호로 가입돼 있습니다. 먼저 이메일로 로그인한 뒤 설정에서 구글 계정을 연결해 주세요.';
+  else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')$('authMsg').textContent='구글 로그인이 취소됐습니다.';
+  else if(e.code==='auth/operation-not-allowed')$('authMsg').textContent='구글 로그인이 아직 서버에서 켜지지 않았습니다. 잠시 뒤 다시 눌러 주세요.';
+  else $('authMsg').textContent=authErrText(e);
+ }
+}
+async function linkGoogle(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  await S.auth.currentUser.linkWithPopup(provider);
+  alert('구글 계정을 연결했습니다. 다음부터 구글로 로그인하셔도 같은 교회·부서로 들어옵니다.');
+  render();
+ }catch(e){
+  console.error('link google failed',e);
+  if(e.code==='auth/credential-already-in-use')alert('이 구글 계정은 이미 다른 계정에 연결돼 있습니다.');
+  else if(e.code==='auth/provider-already-linked')alert('이미 구글 계정이 연결돼 있습니다.');
+  else alert('구글 연결 실패: '+authErrText(e));
+ }
+}
+async function doAuth(){
+ const email=$('email').value.trim(),pw=$('pw').value;
+ try{
+  await applyPersistence();
   let cred;
   if(S.mode==='login')cred=await S.auth.signInWithEmailAndPassword(email,pw);
   else{
    try{cred=await S.auth.createUserWithEmailAndPassword(email,pw)}
    catch(e){if(e.code==='auth/email-already-in-use')cred=await S.auth.signInWithEmailAndPassword(email,pw);else throw e}
   }
+  await finishAuth(cred);
+ }catch(e){console.error('auth failed',e);if(e.noChurch)noChurchGuide(email);else $('authMsg').textContent=authErrText(e)}
+}
+async function finishAuth(cred){
+ const email=cred.user.email||$('email').value.trim(),name=$('name').value.trim()||cred.user.displayName||'';
+ try{
   S.user={uid:cred.user.uid,name:name||email,email};
   if(S.mode==='create'){
    S.ws=S.db.ref('churchApp/workspaces').push().key;
@@ -1946,6 +1992,8 @@ function render(){
   <div class="row"><span>이름</span><b>${esc(S.user?S.user.name:'')}</b></div>
   <div class="row"><span>이메일</span><span>${esc(S.user?S.user.email:'')}</span></div>
   <div class="row"><span>역할</span><span>${S.isOwner?'최고 관리자':isAdmin()?'관리자':esc(S.officerRole||'담당자')} · ${esc(deptName(S.deptId))}${S.className?' · '+classIcon(S.className)+' '+esc(S.className):''}</span></div>
+  <p>${(S.auth&&S.auth.currentUser&&(S.auth.currentUser.providerData||[]).some(x=>x.providerId==='google.com'))?'<small>✅ 구글 계정 연결됨 — 구글로 로그인해도 같은 교회로 들어옵니다.</small>':'<button class="sub" onclick="linkGoogle()">구글 계정 연결하기</button> <small>연결하면 다음부터 비밀번호 없이 구글로 로그인할 수 있습니다.</small>'}</p>
+  <p><small>로그인 상태는 이 기기에 저장돼 있어 앱을 다시 열면 자동 로그인됩니다. 다른 사람과 함께 쓰는 기기에서는 로그아웃해 주세요.</small></p>
   <p><button class="sub" onclick="logout()">로그아웃</button></p></div>
   ${isAdmin()?`<div class="card"><h3>교회 설정</h3><label>교회 이름<input id="churchRename" value="${esc(S.data.meta.church||'')}"></label><button onclick="renameChurch()">교회 이름 저장</button>
   <small>부서 추가·대시보드 연결·초대 링크·가입자 권한 관리는 위 카드에서 합니다.</small></div>`:''}`;
@@ -1969,6 +2017,8 @@ async function copyInvite(){
  const c=cfg();
  if(!c){$('setup').classList.remove('hide');return}
  firebase.initializeApp(c);S.auth=firebase.auth();S.db=firebase.database();
+ S.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+ try{if(localStorage.getItem('cm-email'))$('email').value=localStorage.getItem('cm-email');if(localStorage.getItem('cm-name'))$('name').value=localStorage.getItem('cm-name')}catch(e){}
  $('auth').classList.remove('hide');
  if(h.get('join')){mode('join');$('invite').value=h.get('join')}
  S.auth.onAuthStateChanged(async u=>{
