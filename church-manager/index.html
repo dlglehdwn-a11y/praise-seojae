@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="교회관리">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAD00lEQVR4nO3dMY7TUBSGUQ9iCdRDg1jEsAM2MRTULIaaglWwAzaBaOhZBEVGnkzCgJ3fsd/zPaeMPJKV9+naSpw3N7d39wNc6sXWJ0DfBEREQEQERERARAREREBEBEREQEQERERARAREREBEBETk5dYn0JCfn79NPPLNp/dXPZOOmEBEBEREQEQERERARAREREBEBEREQEQERERARARE5KbCb+Onf0u6rArfuZpARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREpMTjHBP5bfwFTCAiAiIiICICevDr+9dZB886fsdsMDUvnfM/fP3uw3Ln0p/qEygfJMVHUd0JtODCVx5FFSfQle5gao6icgFddZkL3lwXuoSttrSlrmglJtAmg6HIKNp/QBsuZIUr2p4DamT9WjiH69ltQE0tWyMpX8MOH+dofKl2dnO9q4AaT2e0p4b2E1Av9Yz2kdEeAuoundEOGuo7oH7TOdZ1Rh0HtI96Rp1m1GVAO0tn1GNDnQW013SO9ZVRTwFVqGfUS0Z9BFQqnVEXDXUQUM16Ro1n1HRAxdMZtdxQowFJ51ybGbUYkHr+obWM2gpIOlM01VArAUlnrkYyauKBMvVcoJE3beMJ1Mi70LVtR9GWAalnQVtltE1A0rmGTRpaOyDpXNvKGa16E62eFaz8Jq80gaSzvnVGUSufAx1T23Ma+eznWBOfA9EvAREREBEBEREQEQERKbTF3SxvP/4+eeXHl1ebnEnjBHTqPJ3j12V0wiXsiefqmX5ANQJ6NDEODR0T0INZWWhoJCAiAhqGiyaKIXQgICICIiIgIgIiIiAiAhqGi76g8J3GgYCICOjBrIli/IwE9GhiFuo5JqAn/huHek54HujUIREPlE0koL+Ty0QuYUQERERARARExE30o+l7X9g/ZCSgYZi/bcrheBkNAkp23JHRUPweaJH9mhrc9GlNpQMiVzegBSdH5SFUNyAWUTSgxWdG2SFUNCCWIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiRQNafGvVsnu1Fg2IpdQNaMGZUXb8DJUDYhGlA1pkclQeP4N/dXBY/sv2WC2ezkH1gA7mZiSd0c3t3f3W50DHSt8DkRMQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQER+QNH6vjVRnRGXAAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f6f4ef;color:#1c2733;padding-bottom:76px}
 header{background:#f6f4ef;color:#1c2430;padding:16px;border-bottom:1px solid #e4dfd2;position:sticky;top:0;z-index:8}
@@ -1361,10 +1361,14 @@ function monthStats(m){
   if(!date.startsWith(m))return;
   if(isClassDept()&&service!=='주일예배'&&service!=='유초등부')return;
   const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
-  Object.keys(rec||{}).forEach(id=>{if(targetIds.has(id))recMap[k].ids[id]=1});
+  Object.keys(rec||{}).forEach(id=>{recMap[k].ids[id]=1});
  });
  const sessions=Object.values(recMap).sort((a,b)=>a.date.localeCompare(b.date));
- const attTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).length,0);
+ const attTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).filter(id=>targetIds.has(id)).length,0);
+ const teacherIds=new Set(teachers.map(x=>x[0]));
+ const teacherAttTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).filter(id=>teacherIds.has(id)).length,0);
+ const teacherAttAvg=sessions.length?teacherAttTotal/sessions.length:0;
+ const teacherAttRate=teachers.length&&sessions.length?teacherAttAvg/teachers.length*100:0;
  const attAvg=sessions.length?attTotal/sessions.length:0;
  const denom=targetIds.size;
  const attRate=denom&&sessions.length?attAvg/denom*100:0;
@@ -1372,8 +1376,8 @@ function monthStats(m){
  deptClassNames().forEach(g=>classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0});
  kids.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].kids++});
  teachers.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].teachers++});
- sessions.forEach(r=>Object.keys(r.ids).forEach(id=>{const mem=D().members[id];const g=classNameOf(mem)||'(반 없음)';if(classAtt[g])classAtt[g].total++}));
- Object.values(classAtt).forEach(v=>{v.avg=sessions.length?v.total/sessions.length:0;v.rate=v.kids&&sessions.length?v.avg/v.kids*100:0});
+ sessions.forEach(r=>Object.keys(r.ids).forEach(id=>{const mem=D().members[id];if(!mem)return;const g=classNameOf(mem)||'(반 없음)';if(!classAtt[g])return;if(isChildMember(mem))classAtt[g].total++;if(isTeacherMember(mem))classAtt[g].teacherTotal=(classAtt[g].teacherTotal||0)+1}));
+ Object.values(classAtt).forEach(v=>{v.avg=sessions.length?v.total/sessions.length:0;v.rate=v.kids&&sessions.length?v.avg/v.kids*100:0;v.teacherAvg=sessions.length?(v.teacherTotal||0)/sessions.length:0;v.teacherRate=v.teachers&&sessions.length?v.teacherAvg/v.teachers*100:0});
  const income=sumMonth('offerings',m),expense=sumMonth('expenses',m);
  const incomeTypes={};INCOME_TYPES.forEach(t=>incomeTypes[t]=sumIncomeType(t,m));
  const offeringTypes={};OFFERING_TYPES.forEach(t=>offeringTypes[t]=sumOfferingType(t,m));
@@ -1391,7 +1395,7 @@ function monthStats(m){
  const newKids=registered.filter(x=>isChildMember(x[1]));
  const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===m.slice(5,7));
  return {month:m,members:mems.length,kids:kids.length,teachers:teachers.length,officers:officers.length,
-  sessions:sessions.length,attTotal,attAvg,attRate,classAtt,income,expense,diff:income-expense,
+  sessions:sessions.length,attTotal,attAvg,attRate,teacherAttTotal,teacherAttAvg,teacherAttRate,classAtt,income,expense,diff:income-expense,
   incomeTypes,offeringTypes,expenseCats,talentPlus,talentMinus,talentNet:talentPlus-talentMinus,
   talentBalance,talentAvg:bals.length?talentBalance/bals.length:0,visits,prayersNew,prayersAnswered,praying,
   registered:registered.length,newKids:newKids.length,birthdays:birthdays.length};
@@ -1420,7 +1424,8 @@ function monthlyReportText(m){
  if(can('attendance')){
   lines.push('');
   lines.push('■ 출석 보고');
-  lines.push('주일 출석 '+prev.sessions+'회 평균 '+prev.attAvg.toFixed(1)+'명('+prev.attRate.toFixed(1)+'%) → '+cur.sessions+'회 평균 '+cur.attAvg.toFixed(1)+'명('+cur.attRate.toFixed(1)+'%)');
+  lines.push('아이 주일 출석 '+prev.sessions+'회 평균 '+prev.attAvg.toFixed(1)+'명('+prev.attRate.toFixed(1)+'%) → '+cur.sessions+'회 평균 '+cur.attAvg.toFixed(1)+'명('+cur.attRate.toFixed(1)+'%)');
+  lines.push('교사 주일 출석 평균 '+prev.teacherAttAvg.toFixed(1)+'명('+prev.teacherAttRate.toFixed(1)+'%) → '+cur.teacherAttAvg.toFixed(1)+'명('+cur.teacherAttRate.toFixed(1)+'%)');
   Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).forEach(([g,v])=>{
    const pv=prev.classAtt[g]||{avg:0,rate:0};
    lines.push(classIcon(g)+' '+g+': 아이 '+v.kids+'명, 교사 '+v.teachers+'명, 평균 출석 '+pv.avg.toFixed(1)+'명 → '+v.avg.toFixed(1)+'명('+v.rate.toFixed(1)+'%)');
@@ -1717,12 +1722,23 @@ function render(){
   const q=S.attSearch.trim();
   const shown=mems.filter(x=>!q||String(x[1].name||'').includes(q));
   const count=Object.keys(S.attDraft||{}).length;
+  const teacherMems=mems.filter(x=>isTeacherMember(x[1])||isOfficerMember(x[1]));
+  const kidMems=mems.filter(x=>isChildMember(x[1]));
+  const teacherCount=teacherMems.filter(x=>S.attDraft[x[0]]).length;
+  const kidCount=kidMems.filter(x=>S.attDraft[x[0]]).length;
+  const attBtn=x=>`<button class="${S.attDraft[x[0]]?'on':''}" onclick="attToggle('${x[0]}')">${esc(x[1].name)}${S.attDraft[x[0]]?' ✓':''}<br><small>${isClassDept()?(x[1].group?classIcon(x[1].group)+' '+esc(x[1].group)+' · ':'')+memberKind(x[1]):esc(x[1].group||'')}</small></button>`;
+  const shownTeachers=shown.filter(x=>isTeacherMember(x[1])||isOfficerMember(x[1]));
+  const shownKids=shown.filter(x=>isChildMember(x[1]));
+  const shownOthers=shown.filter(x=>!isTeacherMember(x[1])&&!isOfficerMember(x[1])&&!isChildMember(x[1]));
   v.innerHTML=`<div class="card"><h3>출석 체크</h3>
   <div class="formgrid"><label>날짜<input type="date" value="${S.attDate}" onchange="S.attDate=this.value;S.attKey='';render()"></label>
   <label>예배<select onchange="S.attService=this.value;S.attKey='';render()">${SERVICES.map(s2=>`<option ${S.attService===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
   ${can('members')?`<input id="attSearch" placeholder="이름 검색" value="${esc(S.attSearch)}" oninput="S.attSearch=this.value;renderKeep('attSearch')">
-  <p><b>출석 ${count}명</b> / 전체 ${mems.length}명</p>
-  <div class="attgrid">${shown.map(x=>`<button class="${S.attDraft[x[0]]?'on':''}" onclick="attToggle('${x[0]}')">${esc(x[1].name)}${S.attDraft[x[0]]?' ✓':''}<br><small>${isClassDept()?(x[1].group?classIcon(x[1].group)+' '+esc(x[1].group)+' · ':'')+memberKind(x[1]):esc(x[1].group||'')}</small></button>`).join('')}||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>
+  <p><b>출석 ${count}명</b> / 전체 ${mems.length}명 · 교사·임원 ${teacherCount}/${teacherMems.length}명 · 아이 ${kidCount}/${kidMems.length}명</p>
+  ${isClassDept()?`<h4>👩‍🏫 교사·임원 출석</h4><div class="attgrid">${shownTeachers.map(attBtn).join('')||'<p>등록된 교사·임원이 없습니다. 교인 등록에서 구분을 교사로 정하거나 임원으로 지정하세요.</p>'}</div>
+  <h4>🧒 아이 출석</h4><div class="attgrid">${shownKids.map(attBtn).join('')||'<p>등록된 아이가 없습니다.</p>'}</div>
+  ${shownOthers.length?`<h4>그 밖의 교인</h4><div class="attgrid">${shownOthers.map(attBtn).join('')}</div>`:''}`
+  :`<div class="attgrid">${shown.map(attBtn).join('')||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>`}
   <button class="sub" onclick="attAll(true)">전체 선택</button> <button class="sub" onclick="attAll(false)">전체 해제</button> <button onclick="attSave()">출석 저장</button>`
   :'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}</div>`;
  }
@@ -1764,7 +1780,9 @@ function render(){
   <div class="hbar"><span>${monthLabel(prev.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(prev.attAvg/maxAtt*100)}%"></div></div><b>${prev.attAvg.toFixed(1)}명</b></div>
   <div class="hbar"><span>${monthLabel(cur.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(cur.attAvg/maxAtt*100)}%;background:#16a34a"></div></div><b>${cur.attAvg.toFixed(1)}명</b></div>
   ${row('주일 출석 횟수',prev.sessions,cur.sessions,'회')}
-  ${row('평균 출석 인원',prev.attAvg,cur.attAvg,'명',1)}
+  ${row('아이 평균 출석',prev.attAvg,cur.attAvg,'명',1)}
+  ${row('교사 평균 출석',prev.teacherAttAvg,cur.teacherAttAvg,'명',1)}
+  ${row('교사 출석률',prev.teacherAttRate,cur.teacherAttRate,'%',1)}
   ${row('출석률',prev.attRate,cur.attRate,'%',1)}
   <h4>반별 출석</h4>
   ${Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).map(([g,val])=>{const pv=prev.classAtt[g]||{avg:0,rate:0};return `<div class="row"><span><b>${classIcon(g)} ${esc(g)}</b><br><small>아이 ${val.kids}명 · 교사 ${val.teachers}명</small></span><span style="text-align:right">평균 ${pv.avg.toFixed(1)}명 → <b>${val.avg.toFixed(1)}명</b><br><small>출석률 ${val.rate.toFixed(1)}% · ${deltaText(val.avg,pv.avg,'명',1)}</small></span></div>`}).join('')||'<p>반 자료가 없습니다.</p>'}
