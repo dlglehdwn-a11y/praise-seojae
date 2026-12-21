@@ -68,6 +68,7 @@ label{font-size:14px;color:#475569}
 <button class="sub" onclick="mode('join')">초대 코드로 가입</button>
 <button class="sub" onclick="mode('create')">새 교회 만들기</button></p>
 <p id="authMsg"></p>
+<p><button class="sub" onclick="resetLogin()">로그아웃하고 새로 로그인</button></p>
 </section>
 
 <section id="app" class="hide">
@@ -305,7 +306,8 @@ async function doAuth(){
  }catch(e){console.error('auth failed',e);if(e.noChurch)noChurchGuide(email);else $('authMsg').textContent=authErrText(e)}
 }
 function enter(){$('setup').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');$('headBtns').classList.remove('hide');render()}
-function logout(){clearListeners();if(S.auth)S.auth.signOut();localStorage.removeItem('cm-ws');location.reload()}
+function logout(){clearListeners();if(S.auth)S.auth.signOut();localStorage.removeItem('cm-ws');localStorage.removeItem('cm-dept');location.reload()}
+async function resetLogin(){try{clearListeners()}catch(e){}try{if(S.auth)await S.auth.signOut()}catch(e){console.error('signOut failed',e)}localStorage.removeItem('cm-ws');localStorage.removeItem('cm-dept');location.reload()}
 function persist(path,value){
  if(S.demo){localStorage.setItem('cm-demo',JSON.stringify(S.data));return}
  wsRef().child(path).set(value).catch(e=>alert('저장 권한이 없습니다: '+e.message));
