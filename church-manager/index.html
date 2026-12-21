@@ -40,6 +40,9 @@ label{font-size:14px;color:#475569}
 @keyframes fillGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .flash{display:inline-block;font-weight:800;animation:flashUp 1.6s ease forwards}
 @keyframes flashUp{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.kidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kidcard{background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:14px;text-align:left;color:#1c2733;box-shadow:0 2px 10px #1e3a5f14}
+.kidcard b{font-size:18px}.kidcard small{display:block;margin-top:3px}
 .minibars{display:flex;align-items:flex-end;gap:6px;height:74px}.minibars .barpair{height:56px}.minibars .bar{width:11px}.amtbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.amtbtns button{padding:8px 12px;font-size:14px}
 </style></head><body>
 <header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
@@ -626,6 +629,21 @@ function animateCounts(){
   requestAnimationFrame(step);
  });
 }
+function memberAttendance(memberId){
+ const out=[];
+ Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+  if(rec&&rec[memberId])out.push({date:key.slice(0,10),service:key.length>10?key.slice(11):'주일예배'});
+ });
+ return out.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function birthdaySoon(birth){
+ if(!birth||birth.length<10)return '';
+ const now=new Date(today()+'T00:00:00');
+ let d=new Date(now.getFullYear(),Number(birth.slice(5,7))-1,Number(birth.slice(8,10)));
+ if(d<now)d=new Date(now.getFullYear()+1,Number(birth.slice(5,7))-1,Number(birth.slice(8,10)));
+ const diff=Math.round((d-now)/86400000);
+ return diff===0?'🎂 오늘 생일':diff<=14?'🎂 생일 D-'+diff:'';
+}
 function render(){
  $('who').textContent=S.user?(S.user.name+(isAdmin()?' (관리자)':'')):'';
  $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
@@ -664,7 +682,7 @@ function render(){
  if(can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
  if(can('attendance'))tabs.push(['att','✅','출석','']);
  if(can('finance')||can('members')||can('ministry')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
- const subTabs=['settings','excel','import','groups','report','talent'];
+ const subTabs=['settings','excel','import','groups','report','talent','kids'];
  if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
  $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
  const v=$('view');
@@ -690,6 +708,7 @@ function render(){
   if(can('finance')||can('members'))menu.push(['📊','리포트',"go('report')"]);
   if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
   if(can('members'))menu.push(['➕','교인등록',"go('members')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
+  if(talentEnabled()&&can('members'))menu.push(['🧒','아이들 한눈에',"S.kidId='';go('kids')"]);
   if(talentEnabled()&&can('talent'))menu.push(['🪙','달란트통장',"go('talent')"]);
   const dashUrl=S.deptId?(S.data.departments[S.deptId]||{}).dashboardUrl:'';
   const acts=[];
@@ -917,6 +936,64 @@ function render(){
   list('members').forEach(x=>{const g=x[1].group||'(구역 없음)',d=x[1].dept||deptName(S.deptId);(byGroup[g]=byGroup[g]||[]).push(x[1].name);(byDept[d]=byDept[d]||[]).push(x[1].name)});
   const section=(title,obj)=>`<div class="card"><h3>${title}</h3>${Object.entries(obj).sort((a,b)=>b[1].length-a[1].length).map(([k,names])=>`<div class="row" style="align-items:flex-start"><span><b>${esc(k)}</b> <small>${names.length}명</small><br><small>${names.map(esc).join(', ')}</small></span></div>`).join('')||'<p>자료가 없습니다.</p>'}</div>`;
   v.innerHTML=section('모임·구역별',byGroup)+section('부서별',byDept);
+ }
+ if(S.tab==='kids'){
+  if(!talentEnabled()){v.innerHTML='<div class="card warn">달란트 통장이 켜진 부서에서만 볼 수 있습니다.</div>';return}
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  const bals={};talentBalances().forEach(b=>bals[b.memberId||('name:'+b.name)]=b.balance);
+  const kids=list('members').map(x=>({id:x[0],o:x[1],att:memberAttendance(x[0]),bal:bals[x[0]]||0}));
+  if(S.kidId){
+   const kid=kids.find(k=>k.id===S.kidId);
+   if(kid){
+    const o=kid.o;
+    const ledger=can('talent')?Object.entries(D().talentLedger||{}).filter(([id,r])=>r.memberId===kid.id).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||'')):[];
+    v.innerHTML=`<div class="card"><button class="sub" onclick="S.kidId='';render()">← 아이들 목록</button>
+    <h3>${esc(o.name)} <small>${esc(o.group||'')} · ${memberStatus(o)}</small> ${birthdaySoon(o.birth)?'<span class="badge amber">'+birthdaySoon(o.birth)+'</span>':''}</h3>
+    <div class="row"><span>연락처</span><span>${esc(o.phone||'-')} ${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 12px;font-size:13px">전화걸기</button></a>`:''}</span></div>
+    <div class="row"><span>보호자/가족</span><span>${esc(o.family||'-')}</span></div>
+    <div class="row"><span>생일</span><span>${esc(o.birth||'-')}</span></div>
+    <div class="row"><span>주소</span><span>${esc(o.address||'-')}</span></div>
+    <div class="row"><span>메모</span><span>${esc(o.memo||'-')}</span></div>
+    ${can('talent')?`<div class="row"><span>달란트 잔액</span><b data-countup="${kid.bal}" data-format="num" data-count-key="kid-${kid.id}">${kid.bal.toLocaleString()}</b></div>
+    <p><button onclick="S.talentMemberId='${kid.id}';go('talent')">달란트 적립/사용</button> <button class="sub" onclick="startEdit('members','${kid.id}')">아이 정보 수정</button></p>
+    <h4>달란트 내역</h4>${ledger.map(([id,r])=>`<div class="row"><span>${esc(r.date)} ${esc(r.reason||'')}</span><b style="color:${r.amount>=0?'#16a34a':'#b91c1c'}">${r.amount>=0?'+':''}${Number(r.amount).toLocaleString()}</b></div>`).join('')||'<p>내역이 없습니다.</p>'}`
+    :`<p><button class="sub" onclick="startEdit('members','${kid.id}')">아이 정보 수정</button></p>`}
+    <h4>출석 기록</h4>${kid.att.slice(0,20).map(a=>`<div class="row"><span>${esc(a.date)}</span><span>${esc(a.service)}</span></div>`).join('')||'<p>출석 기록이 없습니다.</p>'}
+    </div>`;
+    animateCounts();return;
+   }
+   S.kidId='';
+  }
+  const groups=[...new Set(kids.map(k=>k.o.group||'(반 없음)'))].sort();
+  const groupCounts={};kids.forEach(k=>{const g=k.o.group||'(반 없음)';groupCounts[g]=(groupCounts[g]||0)+1});
+  const sunday=attendanceSeries(30).filter(r=>r.service==='주일예배'||r.service==='유초등부').slice(-1)[0];
+  const cutoff=new Date(Date.now()-21*86400000).toISOString().slice(0,10);
+  const absent=kids.filter(k=>['활동','새신자'].includes(memberStatus(k.o))&&(!k.att.length||k.att[0].date<cutoff));
+  const newKids=kids.filter(k=>memberStatus(k.o)==='새신자');
+  const q=(S.kidsSearch||'').trim();
+  let shown=kids;
+  if(S.kidsGroup&&S.kidsGroup!=='전체')shown=shown.filter(k=>(k.o.group||'(반 없음)')===S.kidsGroup);
+  if(q)shown=shown.filter(k=>k.o.name.includes(q)||(k.o.group||'').includes(q));
+  const byGroup={};shown.forEach(k=>{const g=k.o.group||'(반 없음)';(byGroup[g]=byGroup[g]||[]).push(k)});
+  v.innerHTML=`<div class="card"><h3>🧒 아이들 한눈에</h3>
+  <div class="grid">
+  <div class="stat"><span>전체 아이</span><b data-countup="${kids.length}" data-format="myeong" data-count-key="kids-total">${kids.length}명</b></div>
+  <div class="stat"><span>최근 주일 출석</span><b data-countup="${sunday?sunday.count:0}" data-format="myeong" data-count-key="kids-sunday">${sunday?sunday.count:0}명</b><small>${sunday?esc(sunday.date)+' '+esc(sunday.service):'기록 없음'}</small></div>
+  <div class="stat"><span>새신자</span><b data-countup="${newKids.length}" data-format="myeong" data-count-key="kids-new">${newKids.length}명</b></div>
+  <div class="stat"><span>3주 이상 결석</span><b data-countup="${absent.length}" data-format="myeong" data-count-key="kids-absent">${absent.length}명</b><small>챙길 아이</small></div>
+  </div>
+  <div class="chips">${Object.entries(groupCounts).map(([g,n])=>`<button class="sub">${esc(g)} ${n}명</button>`).join('')}</div>
+  ${absent.length?`<div class="warn"><b>챙길 아이 (3주 이상 결석)</b><br>${absent.map(k=>esc(k.o.name)+'('+(k.att.length?'마지막 '+k.att[0].date:'출석 기록 없음')+')').join(', ')}</div>`:''}
+  <input id="kidsSearch" placeholder="이름·반 검색" value="${esc(S.kidsSearch||'')}" oninput="S.kidsSearch=this.value;renderKeep('kidsSearch')">
+  <div class="chips">${['전체',...groups].map(g=>`<button class="${(S.kidsGroup||'전체')===g?'on':''}" onclick="S.kidsGroup='${esc(g)}';render()">${esc(g)}</button>`).join('')}</div></div>
+  ${Object.entries(byGroup).sort().map(([g,arr])=>`<div class="card"><h3>${esc(g)} (${arr.length}명)</h3><div class="kidgrid">
+  ${arr.map(k=>`<button class="kidcard" onclick="S.kidId='${k.id}';render()"><b>${esc(k.o.name)}</b> <span class="badge ${memberStatus(k.o)==='새신자'?'amber':'green'}">${memberStatus(k.o)}</span>
+  <small>${esc(k.o.group||'')}</small>
+  <small>최근 출석 ${k.att.length?esc(k.att[0].date):'없음'}</small>
+  ${can('talent')?`<small>🪙 달란트 <b data-countup="${k.bal}" data-format="num" data-count-key="kid-${k.id}">${k.bal.toLocaleString()}</b></small>`:''}
+  ${birthdaySoon(k.o.birth)?`<small>${birthdaySoon(k.o.birth)} (${esc((k.o.birth||'').slice(5))})</small>`:(k.o.birth?`<small>생일 ${esc(k.o.birth.slice(5))}</small>`:'')}
+  </button>`).join('')}
+  </div></div>`).join('')||'<div class="card">아이가 없습니다. 먼저 교인을 등록하세요.</div>'}`;
  }
  if(S.tab==='talent'){
   if(!talentEnabled()){v.innerHTML='<div class="card warn">이 부서는 달란트 통장을 사용하지 않습니다. 관리자가 설정에서 켤 수 있습니다.</div>';return}
