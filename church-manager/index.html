@@ -292,6 +292,13 @@ async function transferOwner(uid){
  }catch(e){alert('넘기기 실패: '+e.message)}
  render();
 }
+async function setDashboardUrl(){
+ if(!isAdmin()||!S.deptId){alert('대시보드 연결은 관리자만 바꿀 수 있습니다.');return}
+ const url=$('dashUrl').value.trim();
+ if(url&&!/^https:\/\/[^\s]+$/.test(url)){alert('https:// 로 시작하는 주소만 넣을 수 있습니다.');return}
+ try{await wsRef().child('departments/'+S.deptId+'/dashboardUrl').set(url||null);alert(url?'대시보드를 연결했습니다.':'대시보드 연결을 지웠습니다.')}
+ catch(e){alert('저장 실패: '+e.message)}
+}
 function sum(kind){const m=today().slice(0,7);return list(kind).filter(x=>(x[1].date||'').startsWith(m)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
 function render(){
  $('who').textContent=S.user?S.user.name:'';
@@ -301,7 +308,7 @@ function render(){
  $('copyBtn').classList.toggle('hide',!isAdmin()||!S.deptId);
  $('exportBtn').classList.toggle('hide',!can('export'));
  if(isAdmin()&&!S.demo){
-  $('deptBox').innerHTML='<b>부서</b><div class="chips">'+Object.entries(S.data.departments).map(([id,d])=>`<button class="${S.deptId===id?'on':''}" onclick="switchDept('${id}')">${esc(d.name)}</button>`).join('')+'<button onclick="addDept()">＋ 부서 추가</button></div><small>관리자는 모든 부서를 볼 수 있습니다. 부서마다 초대 링크가 따로 있어 담당자는 자기 부서만 봅니다.</small>';
+  $('deptBox').innerHTML='<b>부서</b><div class="chips">'+Object.entries(S.data.departments).map(([id,d])=>`<button class="${S.deptId===id?'on':''}" onclick="switchDept('${id}')">${esc(d.name)}</button>`).join('')+'<button onclick="addDept()">＋ 부서 추가</button></div><small>관리자는 모든 부서를 볼 수 있습니다. 부서마다 초대 링크가 따로 있어 담당자는 자기 부서만 봅니다.</small>'+(S.deptId?'<div style="margin-top:10px"><b>'+esc(deptName(S.deptId))+' 대시보드 연결</b><input id="dashUrl" placeholder="https://... (비우면 연결 해제)" value="'+esc((S.data.departments[S.deptId]||{}).dashboardUrl||'')+'"><button class="sub" onclick="setDashboardUrl()">대시보드 링크 저장</button></div>':'');
   const permLabels=[['members','교인'],['finance','재정'],['ministry','사역'],['attendance','출석'],['delete','삭제'],['export','엑셀']];
   const ownerUid=S.data.meta.admin;
   const owner=S.data.authMembers[ownerUid]||{};
@@ -346,7 +353,7 @@ function render(){
   if(can('finance'))recent.push(...list('offerings').map(x=>['헌금',x]));
   if(can('ministry'))recent.push(...list('visits').map(x=>['심방',x]),...list('prayers').map(x=>['기도',x]));
   v.innerHTML=(stats.length?`<div class="grid">${stats.map(s2=>`<div class="stat"><span>${s2[0]}</span><b>${s2[1]}</b></div>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
-  +(menu.length?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}</div></div>`:'')
+  +((menu.length||(S.data.departments[S.deptId]||{}).dashboardUrl)?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="S.tab='${m[0]}';render()"><i>${m[1]}</i>${m[2]}</button>`).join('')}${(S.data.departments[S.deptId]||{}).dashboardUrl?`<button onclick="window.open('${esc(S.data.departments[S.deptId].dashboardUrl)}','_blank','noopener')"><i>📊</i>대시보드</button>`:''}</div></div>`:'')
   +`<div class="card"><h3>최근 활동</h3>${recent.slice(0,8).map(x=>`<div class="row"><span>${x[0]} · ${esc(x[1][1].name||x[1][1].title||'')}</span><small>${esc(x[1][1].date||'')}</small></div>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`;
  }
  if(S.tab==='members'){
