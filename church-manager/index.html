@@ -1,40 +1,2257 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교회 관리 앱 — 새 주소로 이동</title>
-<link rel="canonical" href="https://dlglehdwn-a11y.github.io/church-manager/">
-<meta name="robots" content="noindex">
-<script>
-(function () {
-  var base = 'https://dlglehdwn-a11y.github.io/church-manager/';
-  location.replace(base + location.search + location.hash);
-})();
-</script>
-<meta http-equiv="refresh" content="0; url=https://dlglehdwn-a11y.github.io/church-manager/">
+<title>교회 관리 앱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교회관리">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  body { margin: 0; font-family: -apple-system, "Malgun Gothic", sans-serif; background: #f6f4ef; color: #1c2733; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
-  .card { background: #fff; border-radius: 16px; padding: 24px 26px; box-shadow: 0 2px 10px #1e3a5f14; max-width: 460px; text-align: center; line-height: 1.6; }
-  h1 { font-size: 20px; margin: 0 0 10px; color: #1e3a5f; }
-  p { margin: 8px 0; color: #334155; }
-  a { display: inline-block; margin-top: 14px; background: #1e3a5f; color: #fff; text-decoration: none; border-radius: 12px; padding: 12px 20px; font-weight: 700; }
-  small { display: block; margin-top: 12px; color: #64748b; word-break: break-all; }
-</style>
-</head>
-<body>
-<main class="card">
-  <h1>교회 관리 앱이 새 주소로 옮겼습니다</h1>
-  <p>잠시 후 전용 주소로 자동 이동합니다.</p>
-  <p>자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
-  <a id="go" href="https://dlglehdwn-a11y.github.io/church-manager/">전용 주소로 이동하기</a>
-  <small>https://dlglehdwn-a11y.github.io/church-manager/</small>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f6f4ef;color:#1c2733;padding-bottom:76px}
+header{background:#f6f4ef;color:#1c2430;padding:16px;border-bottom:1px solid #e4dfd2;position:sticky;top:0;z-index:8}
+header b{font-size:22px}header small{color:#7c7668;display:block;margin-top:4px}
+main{max-width:980px;margin:0 auto;padding:10px}
+.card{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;box-shadow:0 2px 10px #1e3a5f14}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(min-width:1024px){.grid{grid-template-columns:repeat(6,1fr)}.menu{grid-template-columns:repeat(7,1fr)}}
+.stat{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px #1e3a5f14}.stat span{color:#64748b;font-size:14px}.stat b{font-size:21px;display:block;margin-top:3px;color:#1d4ed8}
+.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.menu button{background:#fff;color:#1c2733;border-radius:14px;padding:10px 4px;box-shadow:0 2px 10px #1e3a5f14;font-size:14px}
+.menu i{display:block;font-size:22px;font-style:normal;margin-bottom:4px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d7e0ea;border-radius:12px;font-size:16px;background:#f8fafc}
+button{background:#1e3a5f;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer}
+button.sub{background:#e8eef7;color:#1c2733}button.del{background:#fee2e2;color:#b91c1c;padding:6px 10px;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -2px 14px #0002;z-index:9}
+nav button{flex:1;background:none;color:#64748b;border-radius:0;padding:10px 0 12px;font-size:13px}
+nav button i{display:block;font-size:22px;font-style:normal}nav button.on{color:#1e3a5f;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #eef2f7;align-items:center}
+small{color:#64748b}.hide{display:none}.warn{background:#fff7e0;border-radius:12px;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{background:#e8eef7;color:#334155;padding:9px 14px;font-size:14px}.chips button.on{background:#1e3a5f;color:#fff}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,1fr)}.menu{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){nav{left:50%;transform:translateX(-50%);max-width:980px;border-radius:18px 18px 0 0}}
+.headbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.headbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.headbtns button{padding:9px 14px;font-size:14px}
+.badge{display:inline-block;background:#e8eef7;color:#1e3a5f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.badge.green{background:#dcfce7;color:#166534}.badge.amber{background:#fef3c7;color:#92400e}.badge.gray{background:#e5e7eb;color:#475569}.badge.red{background:#fee2e2;color:#b91c1c}
+.stat{cursor:pointer;text-align:left;width:100%}.stat small{display:block;margin-top:4px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.formgrid{grid-template-columns:1fr}}
+.tabs2{display:flex;gap:8px;margin:10px 0}.tabs2 button{flex:1;background:#e8eef7;color:#334155}.tabs2 button.on{background:#1e3a5f;color:#fff}
+.monthnav{display:flex;gap:8px;align-items:center}.monthnav input{flex:1;text-align:center}
+.attgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}.attgrid button{background:#e8eef7;color:#334155;padding:12px 6px}.attgrid button.on{background:#1e3a5f;color:#fff}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.barpair{display:flex;align-items:flex-end;gap:3px;height:120px}.bar{width:16px;border-radius:4px 4px 0 0;background:#1d4ed8}.bar.out{background:#f59e0b}.barcol small{margin-top:6px}
+.hbar{display:flex;align-items:center;gap:8px;margin:7px 0}.hbar span{width:110px;font-size:14px}.hbar .track{flex:1;background:#eef2f7;border-radius:999px;height:16px;overflow:hidden}.hbar .fill{height:100%;background:#1d4ed8;border-radius:999px}.hbar b{width:110px;text-align:right;font-size:14px}
+.wideOnly{display:none}@media(min-width:900px){.wideOnly{display:block}}
+label{font-size:14px;color:#475569}
+.bar{transform-origin:bottom;animation:barGrow .6s ease}.hbar .fill{transform-origin:left;animation:fillGrow .6s ease;transition:width .6s ease}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fillGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.flash{display:inline-block;font-weight:800;animation:flashUp 1.6s ease forwards}
+@keyframes flashUp{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.kidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kidcard{background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:14px;text-align:left;color:#1c2733;box-shadow:0 2px 10px #1e3a5f14}
+.kidcard b{font-size:18px}.kidcard small{display:block;margin-top:3px}
+.classhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.classhead h3{margin-bottom:2px}
+.teacherstrip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.teachercard{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:6px 12px 6px 6px;color:#1c2733;box-shadow:none}.teachercard b{font-size:15px}.teachercard small{display:block;color:#64748b}
+.avatar{border-radius:50%;object-fit:cover;vertical-align:middle;background:#e8eef7}
+.avatar-init{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#1e3a5f;color:#fff;font-weight:700;vertical-align:middle}
+.deptgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:10px 0}
+.deptcard{background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:14px;text-align:left;color:#1c2733;width:100%}
+.deptcard b{font-size:19px}.deptcard small{display:block;margin-top:4px;line-height:1.5}
+.deptcard.on{border-color:#1e3a5f;background:#e8eef7}
+.curdept{background:#1e3a5f;color:#fff;border-radius:16px;padding:14px 18px;margin:12px 0;font-size:18px}
+.curdept small{color:#cbd5e1;display:block;margin-top:2px}
+.minibars{display:flex;align-items:flex-end;gap:6px;height:74px}.minibars .barpair{height:56px}.minibars .bar{width:11px}.amtbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.amtbtns button{padding:8px 12px;font-size:14px}
+
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:55vh;overflow-y:auto;padding:4px}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.q{align-self:flex-end;background:#1e3a5f;color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:#eef2f7;color:#1c2733;border-bottom-left-radius:4px}
+.askrow{display:flex;gap:8px}.askrow input{flex:1}.askrow button{white-space:nowrap}
+.microw{display:flex;gap:8px;align-items:flex-start}.microw textarea{flex:1}
+.micbtn{background:#e8eef7;color:#1c2733;padding:12px 14px;font-size:18px;line-height:1;white-space:nowrap}
+.micbtn.on{background:#dc2626;color:#fff;animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #dc262655}50%{transform:scale(1.08);box-shadow:0 0 0 8px #dc262600}}
+@media print{header,nav,.headbtns{display:none!important}body{padding:0;background:#fff}main{max-width:none}.card{box-shadow:none;border:1px solid #ddd}button{display:none!important}}
+h3{margin:6px 0 8px}h4{margin:10px 0 6px}.row{padding:8px 0}
+</style></head><body>
+<header><div class="headbar"><div><b id="headChurch" style="cursor:pointer" onclick="go('home')">⛪ 교회 관리 시스템</b><small id="who"></small></div><div class="headbtns hide" id="headBtns"><input id="headSearch" placeholder="🔍 교인 검색" style="width:130px;padding:9px 12px" onkeydown="if(event.key==='Enter')headMemberSearch()"><span id="headDepts" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="headAddMember" onclick="go('members')">+ 교인등록</button><button class="sub" onclick="go('settings')">설정</button></div></div></header>
+<main>
+<section id="setup" class="card hide">
+<h2>처음 설정 — 무료 서버(Firebase) 연결</h2>
+<div class="warn">여러 사람이 같은 자료를 보려면 무료 Firebase 프로젝트가 한 번 필요합니다. 설정 방법은 함께 배포된 README를 보세요. 연결 전에는 아래 체험 모드로 이 기기에만 저장됩니다.</div>
+<p>Firebase 콘솔에서 복사한 <b>firebaseConfig</b>를 붙여넣으세요.</p>
+<textarea id="cfg" rows="7" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...firebaseio.com","projectId":"..."}'></textarea>
+<button onclick="saveCfg()">서버 연결 저장</button>
+<button class="sub" onclick="demo()">체험 모드로 시작 (이 기기만)</button>
+</section>
+
+<section id="auth" class="card hide">
+<h2 id="authTitle">로그인</h2>
+<div id="joinBox" class="hide"><label>초대 코드<input id="invite" placeholder="예: ABC123"></label></div>
+<div id="churchBox" class="hide"><label>교회 이름<input id="church" placeholder="예: 금천중앙교회"></label><small>부서(장년·청년·청소년·유초등부·유아유치)는 자동으로 만들어집니다.</small></div>
+<label>이름<input id="name" placeholder="담당자 이름"></label>
+<label>이메일<input id="email" type="email"></label>
+<label>비밀번호<input id="pw" type="password"></label>
+<label style="display:flex;gap:8px;align-items:center"><input id="rememberLogin" type="checkbox" checked style="width:auto"> 로그인 상태 저장 (다음에 열면 자동 로그인)</label>
+<button onclick="doAuth()">시작하기</button>
+<p id="authMsg" style="font-weight:bold;color:#b91c1c;min-height:24px"></p>
+<p><button class="sub" style="width:100%" onclick="googleAuth()">G&nbsp; 구글로 로그인</button></p>
+<small>구글 계정으로 처음 들어오시는 분은 위에서 초대 코드로 가입 또는 새 교회 만들기를 먼저 고른 뒤 구글 로그인을 누르세요. 한 번 로그인하면 이 기기에서는 로그인 상태가 저장돼 다음부터 바로 열립니다.</small>
+<p><button class="sub" onclick="mode('login')">로그인</button>
+<button class="sub" onclick="mode('join')">초대 코드로 가입</button>
+<button class="sub" onclick="mode('create')">새 교회 만들기</button></p>
+<p><button class="sub" id="installAppBtn" style="width:100%" onclick="installApp()">📱 내 폰에 앱으로 설치하기</button></p>
+<p><button class="sub" onclick="resetLogin()">로그아웃하고 새로 로그인</button></p>
+</section>
+
+<section id="app" class="hide">
+<div class="card hide" id="topCard"><b id="churchName"></b><br><small id="inviteInfo"></small>
+<div id="deptBox"></div><div id="memberAdmin"></div><p><button class="sub" id="copyBtn" onclick="copyInvite()">초대 링크 복사</button>
+<button class="sub" id="exportBtn" onclick="go('excel')">Excel공유</button>
+<button class="sub" onclick="logout()">로그아웃</button></p></div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+</section>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-(function () {
-  var a = document.getElementById('go');
-  if (a) a.setAttribute('href', 'https://dlglehdwn-a11y.github.io/church-manager/' + location.search + location.hash);
+let S={mode:'login',tab:'home',deptId:null,myDeptId:null,data:empty(),ws:null,user:null,demo:false,db:null,auth:null,role:null,isOwner:false,perms:noPerms(),listeners:[],officerRole:'',className:'',memberId:'',isTeacher:false};
+function noPerms(){return{members:false,finance:false,financeView:false,ministry:false,visits:false,attendance:false,delete:false,export:false,privatePrayer:false,talent:false}}
+function allPerms(){return{members:true,finance:true,financeView:true,ministry:true,visits:true,attendance:true,delete:true,export:true,privatePrayer:false,talent:true}}
+function officerPerms(role,isTeacher){
+ const p=noPerms();
+ if(role==='부장'||role==='총무'){p.members=true;p.financeView=true;p.ministry=true;p.visits=true;p.attendance=true;p.talent=true}
+ else if(role==='회계'){p.members=true;p.finance=true;p.financeView=true;p.export=true}
+ if(isTeacher||role==='교사'){p.members=true;p.attendance=true;p.talent=true;p.visits=true}
+ return p;
+}
+function emptyDept(){return{members:{},offerings:{},expenses:{},visits:{},prayers:{},prayersPrivate:{},attendance:{},talentLedger:{},classList:{},classIcons:{},auditLog:{},notices:{},board:{},meetingNotes:{}}}
+function empty(){return{meta:{church:''},authMembers:{},departments:{},deptSecrets:{},deptData:{}}}
+function isAdmin(){return S.demo||S.role==='admin'}
+function can(p){
+ if(p==='privatePrayer')return S.demo||S.isOwner||!!S.perms.privatePrayer;
+ if(isAdmin())return true;
+ if(p==='financeView')return !!(S.perms.finance||S.perms.financeView);
+ if(p==='visits')return !!(S.perms.visits||S.perms.ministry);
+ return !!S.perms[p];
+}
+function canPrivatePrayer(){return can('privatePrayer')}
+const KIND_PERM={notices:'members',board:'members',meetingNotes:'members',members:'members',offerings:'financeView',expenses:'financeView',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members',auditLog:'financeView'};
+const KIND_WRITE_PERM={notices:'members',board:'members',meetingNotes:'members',members:'members',offerings:'finance',expenses:'finance',visits:'visits',prayers:'ministry',prayersPrivate:'privatePrayer',attendance:'attendance',talentLedger:'talent',classList:'members',classIcons:'members',auditLog:'finance'};
+function canManageClasses(){return isAdmin()||S.officerRole==='부장'||S.officerRole==='총무'}
+const INCOME_TYPES=['헌금','교회 재정','찬조','기타'];
+function incomeType(x){return x&&INCOME_TYPES.includes(x.type)?x.type:'헌금'}
+function sumIncomeType(t,month){const m=month||today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+const OFFERING_TYPES=['십일조','주일헌금','감사헌금','선교헌금','건축헌금','절기헌금','기타'];
+const PAY_METHODS=['현금','계좌이체','카드'];
+function offeringType(x){return incomeType(x)==='헌금'&&x&&OFFERING_TYPES.includes(x.offeringType)?x.offeringType:''}
+function incomeLabel(x){const t=incomeType(x),k=offeringType(x);return k?t+'·'+k:t}
+function sumOfferingType(t,month){const m=month||today().slice(0,7);return list('offerings').filter(x=>(x[1].date||'').startsWith(m)&&incomeType(x[1])==='헌금'&&offeringType(x[1])===t).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function onIncomeTypeChange(){const t=$('oType').value;$('oKindBox').style.display=t==='헌금'?'':'none';$('oNameLabel').textContent=t==='헌금'?'헌금자 (무명이면 비워 두세요)':t==='찬조'?'찬조한 분/단체':t==='교회 재정'?'출처':'이름/항목';$('oName').placeholder=t==='헌금'?'헌금자 이름 (무명 가능)':t==='찬조'?'찬조한 분/단체 이름':t==='교회 재정'?'예: 교회 지원금, 부서 예산':'이름/항목'}
+function setOfferingKind(btn,k){window._oKind=k;document.querySelectorAll('#oKindChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function addAmt(n){const a=$('oAmt');a.value=(Number(a.value)||0)+n;a.focus()}
+function saveIncome(){const t=$('oType').value;const obj={date:$('oDate').value,type:t,name:$('oName').value.trim(),amount:+$('oAmt').value,method:$('oMethod').value,memo:$('oMemo').value};if(t==='헌금')obj.offeringType=window._oKind||'주일헌금';add('offerings',obj)}
+function canKind(k){return can(KIND_PERM[k])}
+function canWriteKind(k){return can(KIND_WRITE_PERM[k])}
+function delBtn(kind,id){return can('delete')&&canWriteKind(kind)?`<button class="del" onclick="del('${kind}','${id}')">삭제</button>`:''}
+function D(){if(!S.deptId)return emptyDept();if(!S.data.deptData[S.deptId])S.data.deptData[S.deptId]=emptyDept();const d=S.data.deptData[S.deptId];for(const k in emptyDept())if(!d[k])d[k]={};return d}
+function deptName(id){return (S.data.departments[id]||{}).name||id||''}
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const won=n=>Number(n||0).toLocaleString()+'원', today=()=>new Date().toISOString().slice(0,10);
+const code6=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const DEFAULT_CFG={apiKey:"AIzaSyCC6fBPU1WdT8QRbF0KrZ5W8bfRob1Ayzc",authDomain:"church-manager-56f17.firebaseapp.com",databaseURL:"https://church-manager-56f17-default-rtdb.firebaseio.com",projectId:"church-manager-56f17",storageBucket:"church-manager-56f17.firebasestorage.app",messagingSenderId:"285882206638",appId:"1:285882206638:web:44a41870a73886b63ba03f"};
+function cfg(){try{return JSON.parse(localStorage.getItem('cm-cfg')||'null')||DEFAULT_CFG}catch(e){return DEFAULT_CFG}}
+function parseCfg(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;let s=m[0];try{return JSON.parse(s)}catch(e){}s=s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/'([^']*)'/g,'"$1"').replace(/,(\s*[}\]])/g,'$1');return JSON.parse(s)}
+function saveCfg(){try{let c=parseCfg($('cfg').value);if(!c.databaseURL&&c.projectId)c.databaseURL='https://'+c.projectId+'-default-rtdb.firebaseio.com';if(!c.apiKey||!c.databaseURL)throw 0;localStorage.setItem('cm-cfg',JSON.stringify(c));location.reload()}catch(e){alert('설정 형식이 맞지 않습니다. Firebase 콘솔의 firebaseConfig 전체를 복사해 붙여넣으세요.')}}
+function demo(){
+ S.demo=true;S.role='admin';S.perms=allPerms();S.user={uid:'demo',name:'체험 사용자'};
+ let raw=null;try{raw=JSON.parse(localStorage.getItem('cm-demo')||'null')}catch(e){}
+ if(raw&&raw.deptData){S.data=Object.assign(empty(),raw)}
+ else{ // 옛 체험 자료 마이그레이션
+  S.data=empty();S.data.meta={church:(raw&&raw.meta&&raw.meta.church)||'체험 교회'};
+  const did='demoDept';S.data.departments[did]={name:'기본 부서',date:today()};S.data.deptData[did]=emptyDept();
+  if(raw)for(const k in emptyDept())S.data.deptData[did][k]=raw[k]||{};
+ }
+ S.deptId=Object.keys(S.data.departments)[0]||null;S.myDeptId=S.deptId;enter();
+}
+function mode(m){S.mode=m;$('joinBox').classList.toggle('hide',m!=='join');$('churchBox').classList.toggle('hide',m!=='create');$('authTitle').textContent={login:'로그인',join:'초대 코드로 가입',create:'새 교회 만들기'}[m]}
+function authErrText(e){
+ const map={'auth/invalid-email':'이메일 형식이 맞지 않습니다.','auth/wrong-password':'비밀번호가 맞지 않습니다.','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않습니다.','auth/user-not-found':'등록되지 않은 이메일입니다. 처음이면 새 교회 만들기를 눌러 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/email-already-in-use':'이미 가입된 이메일입니다. 비밀번호가 맞으면 그대로 이어서 진행합니다.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+ if(e&&e.code&&map[e.code])return map[e.code];
+ if(e&&(e.code==='PERMISSION_DENIED'||/permission/i.test(e.message||'')))return '접근 권한이 없습니다. 부서 초대 링크로 가입했는지 확인하세요. ('+(e.message||e.code)+')';
+ return (e&&e.message)||String(e);
+}
+function noChurchGuide(email){
+ mode('create');
+ if(email&&!$('email').value)$('email').value=email;
+ $('authMsg').textContent='계정은 있지만 연결된 교회가 없습니다. 처음 시작하는 분은 교회 이름과 첫 부서를 적고 시작하기를 눌러 주세요. 초대받으신 분은 아래 초대 코드로 가입을 눌러 주세요.';
+}
+function wsRef(){return S.db.ref('churchApp/workspaces/'+S.ws)}
+function listen(ref,cb){ref.on('value',cb);S.listeners.push(ref)}
+function clearListeners(){S.listeners.forEach(r=>r.off());S.listeners=[]}
+async function subscribe(){
+ try{return await subscribeInner()}catch(e){console.error('subscribe failed',e);throw e}
+}
+async function subscribeInner(){
+ clearListeners();
+ const ref=wsRef();
+ const metaSnap=await ref.child('meta').once('value');
+ const meta=metaSnap.val();
+ if(!meta)throw new Error('연결된 교회 자료를 찾을 수 없습니다.');
+ S.data.meta=meta;
+ let mine=null;
+ try{mine=(await ref.child('authMembers/'+S.user.uid).once('value')).val()}catch(e){}
+ S.isOwner=meta.admin===S.user.uid;
+ if(S.isOwner||(mine&&mine.role==='admin')){
+  S.role='admin';S.myDeptId=(mine&&mine.deptId)||'';S.officerRole='';S.className='';S.memberId='';S.perms=Object.assign(allPerms(),{privatePrayer:!!(mine&&mine.perms&&mine.perms.privatePrayer)});
+  if(S.isOwner&&(!mine||mine.role!=='admin')){try{await ref.child('authMembers/'+S.user.uid).set({role:'admin',deptId:'',name:S.user.name||'',email:S.user.email||'',perms:allPerms(),joinedAt:today()})}catch(e){}}
+  await migrateLegacy(ref);
+  const [deps,secrets,ams]=await Promise.all([ref.child('departments').once('value'),ref.child('deptSecrets').once('value'),ref.child('authMembers').once('value')]);
+  S.data.departments=deps.val()||{};S.data.deptSecrets=secrets.val()||{};S.data.deptData={};S.data.authMembers=ams.val()||{};
+  await loadAdminDeptData(ref);
+  const ids=Object.keys(S.data.departments);
+  S.deptId=(localStorage.getItem('cm-dept')&&S.data.departments[localStorage.getItem('cm-dept')])?localStorage.getItem('cm-dept'):(ids[0]||null);
+  listen(ref.child('departments'),s=>{S.data.departments=s.val()||{};if(!S.data.departments[S.deptId])S.deptId=Object.keys(S.data.departments)[0]||null;subscribeAdminDeptData(ref);render()});
+  listen(ref.child('deptSecrets'),s=>{S.data.deptSecrets=s.val()||{};render()});
+  subscribeAdminDeptData(ref);
+  listen(ref.child('authMembers'),s=>{S.data.authMembers=s.val()||{};render()});
+  listen(ref.child('meta'),s=>{if(s.val()){S.data.meta=s.val();S.isOwner=s.val().admin===S.user.uid;render()}});
+ }else{
+  if(!mine||!mine.deptId)throw new Error('이 교회의 부서 담당자로 등록되어 있지 않습니다. 부서 초대 링크로 가입하세요.');
+  S.role='member';S.myDeptId=mine.deptId;S.deptId=mine.deptId;
+  S.officerRole=mine.officerRole==='교사'?'':(mine.officerRole||'');S.isTeacher=!!mine.isTeacher||mine.officerRole==='교사';S.className=mine.className||'';S.memberId=mine.memberId||'';
+  S.perms=Object.assign(noPerms(),mine.perms||{});
+  S.tab='home';
+  if(S.isTeacher)S.kidsGroup=S.className||'전체';
+  const depSnap=await ref.child('departments/'+S.deptId).once('value');
+  S.data.departments={};if(depSnap.val())S.data.departments[S.deptId]=depSnap.val();
+  subscribeDeptNodes();
+  listen(ref.child('authMembers/'+S.user.uid),s=>{
+   const m=s.val();if(!m)return;
+   const np=Object.assign(noPerms(),m.perms||{});
+   const changed=JSON.stringify(np)!==JSON.stringify(S.perms)||(m.officerRole||'')!==S.officerRole||!!m.isTeacher!==S.isTeacher||(m.className||'')!==S.className||(m.memberId||'')!==S.memberId;
+   if(changed){
+    const wasTeacher=S.isTeacher;
+    S.perms=np;S.officerRole=m.officerRole==='교사'?'':(m.officerRole||'');S.isTeacher=!!m.isTeacher||m.officerRole==='교사';S.className=m.className||'';S.memberId=m.memberId||'';
+    if(S.isTeacher&&!wasTeacher){S.kidsGroup=S.className||'전체'}
+    if(S.isTeacher&&S.className&&(!S.kidsGroup||S.kidsGroup==='전체'))S.kidsGroup=S.className;
+    subscribeDeptNodes();render();
+   }
+  });
+ }
+ render();
+}
+function canSeePrivateDept(deptId){return S.demo||S.isOwner||(!!S.perms.privatePrayer&&S.myDeptId===deptId)}
+async function loadAdminDeptData(ref){
+ const jobs=[];
+ for(const deptId of Object.keys(S.data.departments)){
+  S.data.deptData[deptId]=emptyDept();
+  for(const k in emptyDept()){
+   if(k==='prayersPrivate'&&!canSeePrivateDept(deptId))continue;
+   jobs.push(ref.child('deptData/'+deptId+'/'+k).once('value').then(s=>{S.data.deptData[deptId][k]=s.val()||{}}).catch(()=>{}));
+  }
+ }
+ await Promise.all(jobs);
+}
+function subscribeAdminDeptData(ref){
+ S._deptSubs=S._deptSubs||{};
+ for(const deptId of Object.keys(S.data.departments)){
+  if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();
+  for(const k in emptyDept()){
+   const key=deptId+'/'+k;
+   if(S._deptSubs[key])continue;
+   if(k==='prayersPrivate'&&!canSeePrivateDept(deptId))continue;
+   S._deptSubs[key]=1;
+   listen(ref.child('deptData/'+deptId+'/'+k),s=>{if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();S.data.deptData[deptId][k]=s.val()||{};render()});
+  }
+ }
+}
+function subscribeDeptNodes(){
+ // 기존 부서 노드 리스너만 정리하고 권한 있는 노드만 다시 구독
+ S.listeners=S.listeners.filter(r=>{if(String(r).includes('/deptData/')){r.off();return false}return true});
+ const ref=wsRef();
+ for(const k in emptyDept()){
+  if(!canKind(k)){D()[k]={};continue}
+  listen(ref.child('deptData/'+S.deptId+'/'+k),s=>{D()[k]=s.val()||{};render()});
+ }
+}
+async function migrateLegacy(ref){
+ // 옛 구조(최상위 members 등 + departments 이름 목록)를 부서별 deptData로 옮긴다. 관리자만 실행.
+ const kinds=Object.keys(emptyDept()).filter(k=>k!=='prayersPrivate'&&k!=='talentLedger');
+ const snaps=await Promise.all(kinds.map(k=>ref.child(k).once('value').catch(()=>null)));
+ const legacy={};let has=false;
+ kinds.forEach((k,i)=>{legacy[k]=(snaps[i]&&snaps[i].val())||{};if(Object.keys(legacy[k]).length)has=true});
+ const depsSnap=await ref.child('departments').once('value').catch(()=>null);
+ const oldDeps=depsSnap?depsSnap.val()||{}:{};
+ const ddSnap=await ref.child('deptData').once('value').catch(()=>null);
+ const hasDeptData=ddSnap&&ddSnap.val()&&Object.keys(ddSnap.val()).length;
+ if(!has&&hasDeptData)return;
+ if(!has&&Object.keys(oldDeps).length&&hasDeptData)return;
+ if(!has&&!Object.keys(oldDeps).length)return; // 새 구조 빈 교회
+ // 부서 이름 -> deptId (기존 departments 항목 재사용, 없으면 새로)
+ const nameToId={};const upd={};
+ for(const id in oldDeps){const nm=oldDeps[id].name;if(nm)nameToId[nm]=id}
+ function deptIdFor(nm){
+  nm=(nm||'').trim()||'기본 부서';
+  if(nameToId[nm])return nameToId[nm];
+  const id=ref.child('departments').push().key;nameToId[nm]=id;
+  upd['departments/'+id]={name:nm,date:today()};
+  const code=code6();upd['deptSecrets/'+id]={invite:code};
+  pendingInvites.push([code,id]);
+  return id;
+ }
+ const pendingInvites=[];
+ // 기존 부서에도 초대 코드가 없으면 발급
+ const secSnap=await ref.child('deptSecrets').once('value').catch(()=>null);
+ const secrets=(secSnap&&secSnap.val())||{};
+ for(const id in oldDeps){if(!secrets[id]||!secrets[id].invite){const code=code6();upd['deptSecrets/'+id]={invite:code};pendingInvites.push([code,id])}}
+ if(has){
+  for(const k of kinds){
+   if(k==='attendance')continue;
+   for(const id in legacy[k]){const rec=legacy[k][id]||{};const did=deptIdFor(rec.dept||rec.group||'');upd['deptData/'+did+'/'+k+'/'+id]=rec}
+  }
+  const attDept=deptIdFor('기본 부서');
+  for(const d in legacy.attendance)for(const mid in legacy.attendance[d])upd['deptData/'+attDept+'/attendance/'+d+'/'+mid]=legacy.attendance[d][mid];
+  for(const k of kinds)upd[k]=null;
+ }
+ if(Object.keys(upd).length)await ref.update(upd);
+ for(const [code,did] of pendingInvites)await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
+}
+async function applyPersistence(){
+ const remember=!$('rememberLogin')||$('rememberLogin').checked;
+ try{await S.auth.setPersistence(remember?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){console.error('persistence failed',e)}
+ if(remember){localStorage.setItem('cm-email',$('email').value.trim());localStorage.setItem('cm-name',$('name').value.trim())}
+ else{localStorage.removeItem('cm-email');localStorage.removeItem('cm-name')}
+}
+async function googleAuth(){$('authMsg').textContent='구글 로그인 창을 여는 중입니다…';
+ try{
+  await applyPersistence();
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  const cred=await S.auth.signInWithPopup(provider);
+  if(!$('name').value.trim())$('name').value=cred.user.displayName||'';
+  if(cred.user.email)$('email').value=cred.user.email;
+  await finishAuth(cred);
+ }catch(e){
+  console.error('google auth failed',e);
+  if(e.code==='auth/account-exists-with-different-credential')$('authMsg').textContent='이 이메일은 이미 이메일·비밀번호로 가입돼 있습니다. 먼저 이메일로 로그인한 뒤 설정에서 구글 계정을 연결해 주세요.';
+  else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')$('authMsg').textContent='구글 로그인이 취소됐습니다.';
+  else if(e.code==='auth/operation-not-allowed')$('authMsg').textContent='구글 로그인이 아직 서버에서 켜지지 않았습니다. 잠시 뒤 다시 눌러 주세요.';
+  else $('authMsg').textContent=authErrText(e);
+ }
+}
+async function linkGoogle(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  await S.auth.currentUser.linkWithPopup(provider);
+  alert('구글 계정을 연결했습니다. 다음부터 구글로 로그인하셔도 같은 교회·부서로 들어옵니다.');
+  render();
+ }catch(e){
+  console.error('link google failed',e);
+  if(e.code==='auth/credential-already-in-use')alert('이 구글 계정은 이미 다른 계정에 연결돼 있습니다.');
+  else if(e.code==='auth/provider-already-linked')alert('이미 구글 계정이 연결돼 있습니다.');
+  else alert('구글 연결 실패: '+authErrText(e));
+ }
+}
+async function doAuth(){
+ const email=$('email').value.trim(),pw=$('pw').value;
+ if(!email||!pw){$('authMsg').textContent='이메일과 비밀번호를 입력해 주세요.';$('authMsg').scrollIntoView({behavior:'smooth',block:'center'});return}
+ $('authMsg').textContent='로그인 중입니다…';
+ try{
+  await applyPersistence();
+  let cred;
+  if(S.mode==='login')cred=await S.auth.signInWithEmailAndPassword(email,pw);
+  else{
+   try{cred=await S.auth.createUserWithEmailAndPassword(email,pw)}
+   catch(e){if(e.code==='auth/email-already-in-use')cred=await S.auth.signInWithEmailAndPassword(email,pw);else throw e}
+  }
+  await finishAuth(cred);
+ }catch(e){console.error('auth failed',e);if(e.noChurch)noChurchGuide(email);else $('authMsg').textContent=authErrText(e)}
+}
+async function finishAuth(cred){
+ const email=cred.user.email||$('email').value.trim(),name=$('name').value.trim()||cred.user.displayName||'';
+ try{
+  S.user={uid:cred.user.uid,name:name||email,email};
+  if(S.mode==='create'){
+   S.ws=S.db.ref('churchApp/workspaces').push().key;
+   const ref=wsRef();
+   S.data=empty();
+   S.data.meta={church:$('church').value.trim()||'우리 교회',admin:S.user.uid};
+   const inviteList=[];
+   DEFAULT_DEPTS.forEach(nm=>{
+    const did=ref.child('departments').push().key;const code=code6();
+    S.data.departments[did]={name:nm,date:today()};
+    S.data.deptSecrets[did]={invite:code};
+    inviteList.push([code,did]);
+   });
+   S.data.authMembers[S.user.uid]={role:'admin',deptId:'',name:S.user.name,email,perms:allPerms(),joinedAt:today()};
+   S.role='admin';S.isOwner=true;S.perms=allPerms();S.deptId=inviteList[0][1];localStorage.setItem('cm-dept',S.deptId);
+   await ref.set(S.data);
+   for(const [code,did] of inviteList)await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
+  }else if(S.mode==='join'){
+   const code=$('invite').value.trim().toUpperCase();
+   if(!code)throw new Error('초대 코드를 입력하세요.');
+   const snap=await S.db.ref('churchApp/inviteCodes/'+code).once('value');
+   const v=snap.val();
+   if(!v||typeof v!=='object'||!v.ws||!v.deptId)throw new Error('초대 코드가 맞지 않거나 옛 코드입니다. 관리자에게 부서 초대 링크를 새로 받으세요.');
+   S.ws=v.ws;S.myDeptId=v.deptId;S.deptId=v.deptId;
+   let perms=noPerms(),ex=null;
+   try{ex=(await wsRef().child('authMembers/'+S.user.uid).once('value')).val();if(ex&&ex.deptId===v.deptId&&ex.perms)perms=Object.assign(noPerms(),ex.perms)}catch(e){}
+   if(!(ex&&(ex.role==='admin'||ex.deptId===v.deptId)))await wsRef().child('authMembers/'+S.user.uid).set({role:'member',deptId:v.deptId,invite:code,name:S.user.name,email,perms:noPerms(),joinedAt:today()});
+   S.role='member';S.perms=perms;
+  }else{
+   const snap=await S.db.ref('churchApp/userWs/'+S.user.uid).once('value');
+   if(!snap.val()){const err=new Error('연결된 교회가 없습니다.');err.noChurch=true;throw err}
+   S.ws=snap.val();
+  }
+  await S.db.ref('churchApp/userWs/'+S.user.uid).set(S.ws);
+  localStorage.setItem('cm-ws',S.ws);
+  await subscribe();
+  enter();
+ }catch(e){console.error('auth failed',e);if(e.noChurch)noChurchGuide(email);else $('authMsg').textContent=authErrText(e)}
+}
+function enter(){$('setup').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');$('headBtns').classList.remove('hide');render()}
+function logout(){clearListeners();if(S.auth)S.auth.signOut();localStorage.removeItem('cm-ws');localStorage.removeItem('cm-dept');location.reload()}
+async function resetLogin(){try{clearListeners()}catch(e){}try{if(S.auth)await S.auth.signOut()}catch(e){console.error('signOut failed',e)}localStorage.removeItem('cm-ws');localStorage.removeItem('cm-dept');location.reload()}
+function persist(path,value){
+ if(S.demo){localStorage.setItem('cm-demo',JSON.stringify(S.data));return}
+ wsRef().child(path).set(value).catch(e=>alert('저장 권한이 없습니다: '+e.message));
+}
+function save(){ // 체험 모드 전체 저장 / 온라인은 항목별 persist 사용
+ if(S.demo)localStorage.setItem('cm-demo',JSON.stringify(S.data));
+}
+function financeSummary(kind,o){
+ if(!o)return '';
+ if(kind==='offerings')return '['+incomeLabel(o)+'] '+(o.name||'')+' '+won(o.amount)+' · '+(o.date||'')+(o.method?' · '+o.method:'')+(o.memo?' · '+o.memo:'');
+ return '['+(o.category||'기타')+'] '+(o.payee||o.name||'')+' '+won(o.amount)+' · '+(o.date||'')+(o.memo?' · '+o.memo:'');
+}
+function financeDiff(kind,before,after){
+ const fields=kind==='offerings'?[['date','날짜'],['type','구분'],['offeringType','헌금 종류'],['name','이름'],['amount','금액'],['method','방법'],['memo','메모']]
+  :[['date','날짜'],['category','분류'],['payee','지급처'],['amount','금액'],['memo','메모']];
+ return fields.filter(([k])=>String((before||{})[k]||'')!==String((after||{})[k]||''))
+  .map(([k,label])=>label+': '+((before||{})[k]||'(없음)')+' → '+((after||{})[k]||'(없음)')).join(' / ');
+}
+function logFinance(action,kind,id,before,after){
+ if(!S.deptId)return;
+ const logId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const entry={action,kind,itemId:id,by:S.user?S.user.uid:'',byName:S.user?S.user.name:'',at:new Date().toISOString(),
+  before:before?financeSummary(kind,before):'',after:after?financeSummary(kind,after):'',
+  diff:action==='수정'?financeDiff(kind,before,after):''};
+ if(!D().auditLog)D().auditLog={};
+ D().auditLog[logId]=entry;
+ persist('deptData/'+S.deptId+'/auditLog/'+logId,entry);
+}
+function add(kind,obj){
+ if(!canWriteKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
+ if(!S.deptId){alert('먼저 부서를 만드세요.');return}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ obj.by=S.user?S.user.uid:'';obj.byName=S.user?S.user.name:'';obj.createdAt=new Date().toISOString();
+ D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj);if(kind==='offerings'||kind==='expenses')logFinance('입력',kind,id,null,obj);render();return id;
+}
+function del(kind,id){
+ if(!can('delete')||!canWriteKind(kind)){alert('삭제 권한이 없습니다. 관리자에게 요청하세요.');return}
+ if(confirm('지울까요?')){const before=D()[kind][id];delete D()[kind][id];persist('deptData/'+S.deptId+'/'+kind+'/'+id,null);if(kind==='offerings'||kind==='expenses')logFinance('삭제',kind,id,before,null);render()}
+}
+function list(kind){return Object.entries(D()[kind]||{}).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''))}
+async function addDept(){
+ if(!isAdmin()){alert('부서 추가는 관리자만 할 수 있습니다.');return}
+ const n=prompt('부서 이름을 입력하세요 (예: 유초등부, 찬양팀, 재정)');if(!n||!n.trim())return;
+ const ref=wsRef();const did=ref.child('departments').push().key;const code=code6();
+ try{
+  await ref.child('departments/'+did).set({name:n.trim(),date:today()});
+  await ref.child('deptSecrets/'+did).set({invite:code});
+  await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
+  S.deptId=did;localStorage.setItem('cm-dept',did);
+  alert(n.trim()+' 부서를 만들었습니다. 초대 링크 복사 버튼으로 이 부서 담당자에게 보내세요.');
+ }catch(e){alert('부서 추가 실패: '+e.message)}
+ render();
+}
+async function addDefaultDepts(){
+ if(!isAdmin()){alert('기본 부서 만들기는 관리자만 할 수 있습니다.');return}
+ const have=new Set(Object.values(S.data.departments||{}).map(d=>String(d.name||'').trim()));
+ const missing=DEFAULT_DEPTS.filter(nm=>!have.has(nm));
+ if(!missing.length){alert('기본 부서가 모두 있습니다.');return}
+ try{
+  for(const nm of missing){
+   const ref=wsRef();const did=ref.child('departments').push().key;const code=code6();
+   await ref.child('departments/'+did).set({name:nm,date:today()});
+   await ref.child('deptSecrets/'+did).set({invite:code});
+   await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:did});
+   S.data.departments[did]={name:nm,date:today()};S.data.deptSecrets[did]={invite:code};
+  }
+  alert('기본 부서 '+missing.join(', ')+'을(를) 만들었습니다. 부서마다 초대 링크가 따로 있습니다.');
+ }catch(e){alert('기본 부서 만들기 실패: '+e.message)}
+ render();
+}
+function switchDept(id){if(!isAdmin())return;S.deptId=id;S.tab='home';localStorage.setItem('cm-dept',id);render();window.scrollTo(0,0)}
+function moveMember(fromDept,memberId,toDept){
+ if(!isAdmin()||!toDept||toDept===fromDept)return;
+ const src=deptDataOf(fromDept),dst=deptDataOf(toDept);
+ const obj=src.members&&src.members[memberId];
+ if(!obj){alert('교인을 찾을 수 없습니다.');return}
+ if(!confirm((obj.name||'교인')+' 님을 '+deptName(fromDept)+'에서 '+deptName(toDept)+'(으)로 옮길까요?')){render();return}
+ const moved=Object.assign({},obj,{dept:deptName(toDept)});
+ if(!S.data.deptData[toDept])S.data.deptData[toDept]=emptyDept();
+ if(!S.data.deptData[toDept].members)S.data.deptData[toDept].members={};
+ S.data.deptData[toDept].members[memberId]=moved;
+ delete S.data.deptData[fromDept].members[memberId];
+ persist('deptData/'+toDept+'/members/'+memberId,moved);
+ persist('deptData/'+fromDept+'/members/'+memberId,null);
+ render();
+}
+function selBox(key){
+ if(!(isAdmin()||canManageClasses())||!S.selMode)return '';
+ return `<input type="checkbox" style="width:22px;height:22px;vertical-align:middle" ${S.sel&&S.sel[key]?'checked':''} onclick="event.stopPropagation()" onchange="toggleSel('${key}',this.checked)"> `;
+}
+function toggleSel(key,on){S.sel=S.sel||{};if(on)S.sel[key]=1;else delete S.sel[key];render()}
+function selKeys(){return Object.keys(S.sel||{})}
+function bulkBarHtml(){
+ if(!isAdmin()&&!canManageClasses())return '';
+ if(!S.selMode)return '<p><button class="sub" onclick="S.selMode=true;S.sel={};render()">☑ 선택해서 '+(isAdmin()?'부서 이동·반 정하기':'반 정하기')+'</button></p>';
+ const n=selKeys().length;
+ const depts=Object.entries(S.data.departments||{}).sort((a,b)=>{const o=x=>{const i=DEFAULT_DEPTS.indexOf(String(x||'').trim());return i<0?99:i};return o(a[1].name)-o(b[1].name)});
+ return `<div class="warn" style="margin:10px 0"><b>${n}명 선택</b>
+ <button class="sub" onclick="(S._visibleSelKeys||[]).forEach(k=>{S.sel=S.sel||{};S.sel[k]=1});render()">전체 선택</button>
+ <button class="sub" onclick="S.sel={};render()">선택 해제</button>
+ ${isAdmin()?`<select id="bulkTarget" style="width:auto;display:inline-block">${depts.map(([id,d])=>`<option value="${id}">${esc(d.name)}(으)로</option>`).join('')}</select>
+ <button onclick="bulkMove()">선택한 아이 부서 이동</button>`:''}
+ <button class="sub" onclick="S.selMode=false;S.sel={};render()">선택 모드 끄기</button>
+ <br><small>${isAdmin()?'부서 이동 시 출석·달란트 기록도 함께 이동합니다.':'체크한 교사·아이의 반을 아래에서 한 번에 바꿀 수 있습니다.'}</small></div>`;
+}
+function bulkMove(){
+ if(!isAdmin())return;
+ const target=$('bulkTarget')?$('bulkTarget').value:'';
+ if(!target){alert('이동할 부서를 고르세요.');return}
+ const items=selKeys().map(k=>{const i=k.indexOf(':');return{from:k.slice(0,i),id:k.slice(i+1)}})
+  .filter(x=>x.from!==target&&(deptDataOf(x.from).members||{})[x.id]);
+ if(!items.length){alert('이동할 아이를 먼저 체크하세요. (같은 부서는 제외됩니다)');return}
+ const names=items.map(x=>deptDataOf(x.from).members[x.id].name+'('+deptName(x.from)+')').join(', ');
+ if(!confirm(items.length+'명을 '+deptName(target)+'(으)로 옮길까요?\n'+names+'\n출석·달란트 기록도 함께 이동합니다.'))return;
+ if(!S.data.deptData[target])S.data.deptData[target]=emptyDept();
+ const dst=S.data.deptData[target];
+ items.forEach(({from,id})=>{
+  const src=S.data.deptData[from];
+  const moved=Object.assign({},src.members[id],{dept:deptName(target)});
+  dst.members[id]=moved;delete src.members[id];
+  persist('deptData/'+target+'/members/'+id,moved);
+  persist('deptData/'+from+'/members/'+id,null);
+  Object.entries(src.attendance||{}).forEach(([key,rec])=>{
+   if(rec&&rec[id]!==undefined){
+    if(!dst.attendance[key])dst.attendance[key]={};
+    dst.attendance[key][id]=rec[id];delete rec[id];
+    persist('deptData/'+target+'/attendance/'+key+'/'+id,dst.attendance[key][id]);
+    persist('deptData/'+from+'/attendance/'+key+'/'+id,null);
+   }
+  });
+  Object.entries(src.talentLedger||{}).forEach(([lid,r])=>{
+   if(r&&r.memberId===id){
+    dst.talentLedger[lid]=r;delete src.talentLedger[lid];
+    persist('deptData/'+target+'/talentLedger/'+lid,r);
+    persist('deptData/'+from+'/talentLedger/'+lid,null);
+   }
+  });
+ });
+ S.sel={};S.selMode=false;
+ alert(items.length+'명을 '+deptName(target)+'(으)로 옮겼습니다.');
+ render();
+}
+function deptCardsHtml(){
+ let entries=Object.entries(S.data.departments||{});
+ if(!isAdmin())entries=entries.filter(([id])=>id===S.myDeptId||id===S.deptId);
+ const order=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};
+ entries.sort((a,b)=>order(a[1].name)-order(b[1].name)||String(a[1].name||'').localeCompare(String(b[1].name||'')));
+ const haveNames=new Set(Object.values(S.data.departments||{}).map(d=>String(d.name||'').trim()));
+ const missingDefaults=DEFAULT_DEPTS.filter(nm=>!haveNames.has(nm));
+ const chips=[];
+ if(isAdmin()){
+  const totalMembers=Object.keys(S.data.departments||{}).reduce((a,id)=>a+Object.keys(deptDataOf(id).members||{}).length,0);
+  chips.push(`<button class="sub" style="padding:8px 14px" onclick="go('allmembers')">⛪ 전체 · 전교인 ${totalMembers}명</button>`);
+ }
+ entries.forEach(([id,d])=>{
+  const cur=id===S.deptId,st=deptStats(id);
+  chips.push(`<button class="${cur?'':'sub'}" style="padding:8px 14px" onclick="switchDept('${id}')">${esc(d.name||'부서')}${can('members')?' '+st.members+'명':''}${cur?' · 지금':''}</button>`);
+ });
+ return `<div class="card" style="padding:12px 16px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>부서</b>${chips.join('')}`
+ +(isAdmin()&&missingDefaults.length?'<button class="sub" style="padding:8px 14px" onclick="addDefaultDepts()">기본 부서 만들기</button>':'')
+ +(isAdmin()?'<button class="sub" style="padding:8px 14px" onclick="addDept()">＋ 부서 추가</button>':'')
+ +'</div></div>';
+}
+async function setPerm(uid,key,val){
+ if(!isAdmin())return;
+ try{await wsRef().child('authMembers/'+uid+'/perms/'+key).set(!!val)}catch(e){alert('권한 변경 실패: '+e.message);render()}
+}
+async function setOfficer(uid){
+ if(!isAdmin())return;
+ const m=S.data.authMembers[uid];if(!m)return;
+ if(uid===S.data.meta.admin||m.role==='admin'){alert('관리자는 임원 권한 프리셋을 적용하지 않습니다.');return}
+ const roleEl=$('officerRole-'+uid),classEl=$('officerClass-'+uid),newEl=$('officerClassNew-'+uid),teacherEl=$('officerTeacher-'+uid);
+ const role=roleEl?roleEl.value:'';
+ const isTeacher=!!(teacherEl&&teacherEl.checked);
+ const className=((newEl&&newEl.value.trim())||(classEl?classEl.value:'')||'').trim();
+ if((role||isTeacher)&&!m.deptId){alert('먼저 부서 초대 링크로 가입한 사람만 임원·교사로 지정할 수 있습니다.');return}
+ const roleLabel=[role,isTeacher?'반교사':''].filter(Boolean).join(' · ')||'일반 담당자';
+ const desc=(role==='부장'||role==='총무'?'자기 부서 전체를 보고 관리하되 재정은 보기만 합니다. 수입·지출 입력과 수정은 할 수 없습니다. '
+  :role==='회계'?'수입·지출을 입력하고 수정할 수 있습니다. ':'')
+  +(isTeacher?'반교사로 아이들 출석·달란트·심방을 관리합니다.':'')
+  +(!role&&!isTeacher?'임원·교사 지정을 해제합니다. 아래 권한 체크는 그대로 둡니다.':'');
+ if(!confirm((m.name||m.email)+' 님을 '+roleLabel+'(으)로 지정할까요?\n'+desc+(className?'\n담당 반: '+className:'')))return;
+ try{
+  const deptId=m.deptId||S.deptId;
+  const d=deptDataOf(deptId);
+  const entries=Object.entries(d.members||{});
+  let found=entries.find(([id])=>id===m.memberId)
+   ||entries.find(([id,o])=>o.name===m.name&&(isTeacherMember(o)||isOfficerMember(o)))
+   ||entries.find(([id,o])=>o.name===m.name&&!['어린이','학생'].includes(o.position));
+  const memberId=found?found[0]:'auth-'+uid;
+  const old=found?found[1]:{};
+  const memberObj=Object.assign({},old,{
+   name:m.name||old.name||'',dept:deptName(deptId),officerRole:role,
+   group:className||old.group||'',status:old.status||'활동',date:old.date||today()
+  });
+  if(isTeacher){memberObj.memberType='교사';memberObj.isTeacher=true}
+  else{memberObj.memberType=memberObj.memberType==='아이'?'아이':'';memberObj.isTeacher=false}
+  if(role&&(!memberObj.position||memberObj.position==='성도'||memberObj.position==='교사'))memberObj.position=role;
+  if(!role&&isTeacher&&(!memberObj.position||memberObj.position==='성도'))memberObj.position='교사';
+  const authUpdate={officerRole:role,className,memberId,isTeacher};
+  if(role||isTeacher)authUpdate.perms=officerPerms(role,isTeacher);
+  await wsRef().child('authMembers/'+uid).update(authUpdate);
+  if(deptId)await wsRef().child('deptData/'+deptId+'/members/'+memberId).set(memberObj);
+  S.data.authMembers[uid]=Object.assign({},m,authUpdate);
+  if(deptId){if(!S.data.deptData[deptId])S.data.deptData[deptId]=emptyDept();S.data.deptData[deptId].members[memberId]=memberObj}
+  alert((m.name||m.email)+' 님을 '+roleLabel+'(으)로 지정했습니다.');
+  render();
+ }catch(e){alert('임원 지정 실패: '+e.message);render()}
+}
+async function setRole(uid,role){
+ const m=S.data.authMembers[uid];if(!m)return;
+ if(role!=='admin'&&!S.isOwner){alert('관리자 해제는 최고 관리자만 할 수 있습니다.');return}
+ if(uid===S.data.meta.admin){alert('최고 관리자는 해제할 수 없습니다. 먼저 최고 관리자 넘기기를 하세요.');return}
+ if(!confirm((m.name||m.email)+' 님을 '+(role==='admin'?'관리자로 지정할까요? 모든 부서와 자료를 보고 권한을 설정할 수 있게 됩니다.':'관리자에서 해제할까요? 권한이 모두 꺼집니다.')))return;
+ try{
+  await wsRef().child('authMembers/'+uid+'/role').set(role);
+  await wsRef().child('authMembers/'+uid+'/perms').set(role==='admin'?Object.assign(allPerms(),{privatePrayer:!!(m.perms&&m.perms.privatePrayer)}):noPerms());
+ }catch(e){alert('변경 실패: '+e.message)}
+}
+async function transferOwner(uid){
+ if(!S.isOwner){alert('최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.');return}
+ const m=S.data.authMembers[uid];if(!m)return;
+ if(!confirm((m.name||m.email)+' 님에게 최고 관리자를 넘길까요? 넘긴 뒤에는 그분만 소유권 이전과 관리자 해제를 할 수 있고, 본인은 일반 관리자로 남습니다.'))return;
+ if(!confirm('정말 넘기시겠습니까? 이 작업은 새 최고 관리자만 되돌릴 수 있습니다.'))return;
+ try{
+  await wsRef().child('authMembers/'+uid+'/role').set('admin');
+  await wsRef().child('authMembers/'+uid+'/perms').set(Object.assign(allPerms(),{privatePrayer:!!(m.perms&&m.perms.privatePrayer)}));
+  await wsRef().child('meta/admin').set(uid);
+  S.isOwner=false;alert('최고 관리자를 넘겼습니다. 본인은 일반 관리자로 남습니다.');
+ }catch(e){alert('넘기기 실패: '+e.message)}
+ render();
+}
+const ELEMENTARY_DASHBOARD_URL='https://dlglehdwn-a11y.github.io/church-manager/dashboard/';
+const OLD_MUSE_DASHBOARD_URL='https://muse.ai/s/2027-yucodeungbu-sayeog-daesibodeu-wxm7expxt7xaxtsu/0sWszn9jFyDZopB7V5pkp5V94WmvHsF0DbLWXlGqdR8';
+function dashboardUrlForDept(deptId){
+ const d=S.data.departments[deptId||S.deptId]||{};
+ if(d.dashboardUrl!==undefined)return d.dashboardUrl===OLD_MUSE_DASHBOARD_URL?ELEMENTARY_DASHBOARD_URL:(d.dashboardUrl||'');
+ return String(d.name||'').includes('유초등부')?ELEMENTARY_DASHBOARD_URL:'';
+}
+function openDashboard(url){
+ if(!url)return;
+ const ua=navigator.userAgent||'';
+ const isAndroid=/Android/i.test(ua);
+ const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ try{
+  const u=new URL(url);
+  if(isAndroid){
+   location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+   return;
+  }
+  if(isIOS){
+   const started=Date.now();
+   location.href=(u.protocol==='https:'?'googlechromes://':'googlechrome://')+u.host+u.pathname+u.search;
+   setTimeout(()=>{if(!document.hidden&&Date.now()-started<2500)window.open(url,'_blank','noopener')},1400);
+   return;
+  }
+ }catch(e){}
+ window.open(url,'_blank','noopener');
+}
+function dashboardBannerHtml(){
+ const url=dashboardUrlForDept(S.deptId);
+ if(!url)return '';
+ const isElem=String(deptName(S.deptId)).includes('유초등부');
+ return `<button onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))" style="width:100%;text-align:left;background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 20px #1e3a5f33">
+ <span style="display:block;font-size:14px;opacity:.85">📋 ${esc(deptName(S.deptId))} 대시보드</span>
+ <b style="display:block;font-size:22px;margin:4px 0">${isElem?'2027 유초등부 사역 대시보드':'부서 대시보드 열기'} →</b>
+ <small style="color:#dbeafe">${isElem?'연간 계획 · 예배 콘티 · 결산·예산 · 앤드류 작전 · THE BASIC':'눌러서 대시보드를 엽니다'}${nextMonthPlan(today().slice(0,7))?'<br>다음달: '+esc(nextMonthPlan(today().slice(0,7)).unit):''}</small></button>`;
+}
+async function setDashboardUrl(){
+ if(!isAdmin()||!S.deptId){alert('대시보드 연결은 관리자만 바꿀 수 있습니다.');return}
+ const url=$('dashUrl').value.trim();
+ if(url&&!/^https:\/\/[^\s]+$/.test(url)){alert('https:// 로 시작하는 주소만 넣을 수 있습니다.');return}
+ try{await wsRef().child('departments/'+S.deptId+'/dashboardUrl').set(url);if(S.data.departments[S.deptId])S.data.departments[S.deptId].dashboardUrl=url;alert(url?'대시보드를 연결했습니다.':'대시보드 연결을 지웠습니다.');render()}
+ catch(e){alert('저장 실패: '+e.message)}
+}
+const DEFAULT_DEPTS=['장년','청년','청소년','유초등부','유아유치'];
+const POSITIONS=['목사','전도사','부장','총무','회계','교사','장로','권사','안수집사','집사','성도','청년','학생','어린이'];
+const MEMBER_STATUS=['활동','새신자','휴면','전출'];
+const EXPENSE_CATS=['사례비','예배·행사','교육','선교·구제','시설·관리','사무·행정','식사·교제','기타'];
+const VISIT_TYPES=['가정','병원','전화','교회상담','사업장'];
+const SERVICES=['주일예배','주일오후예배','수요예배','금요기도회','새벽예배','유초등부','중고등부','청년부'];
+S.finMonth=today().slice(0,7);S.reportMonth=today().slice(0,7);S.excelMonth=today().slice(0,7);S.monthlyMonth=today().slice(0,7);
+S.finTab='income';S.careTab='visits';S.memberFilter='전체';S.memberSearch='';
+S.attDate=today();S.attService='주일예배';S.attSearch='';S.attDraft=null;S.attKey='';
+S.edit=null;S.qa=[];S.qaText='';
+// 마이크 받아쓰기 (브라우저 음성인식)
+let _mic=null;
+function micBtn(targetId){return '<button type="button" class="micbtn" id="mic-'+targetId+'" title="마이크로 받아쓰기" aria-label="마이크로 받아쓰기" onclick="toggleMic(\''+targetId+'\')">🎤</button>'}
+function stopMic(){if(_mic){const m=_mic;_mic=null;try{m.rec.stop()}catch(e){}micBtnReset(m.targetId)}}
+function micBtnReset(targetId){const b=$('mic-'+targetId);if(b){b.classList.remove('on');b.textContent='🎤';b.title='마이크로 받아쓰기'}}
+function toggleMic(targetId){
+ if(_mic&&_mic.targetId===targetId){stopMic();return}
+ stopMic();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('이 브라우저에서는 음성 입력이 안 됩니다. 크롬에서 열어 주세요.');return}
+ const el=$(targetId);if(!el)return;
+ const rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=true;
+ const base=el.value;let finalText='';
+ const joinText=(a,b)=>{b=(b||'').trim();if(!b)return a;if(!a)return b;return /[\s\n]$/.test(a)?a+b:a+' '+b};
+ _mic={rec:rec,targetId:targetId};
+ rec.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const t=e.results[i][0].transcript;
+   if(e.results[i].isFinal)finalText=joinText(finalText,t);else interim+=t;
+  }
+  const cur=$(targetId);if(!cur)return;
+  cur.value=joinText(joinText(base,finalText),interim);
+  cur.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ rec.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('마이크 사용이 막혀 있습니다. 브라우저에서 마이크 권한을 허용해 주세요.');
+  else if(e.error==='audio-capture')alert('마이크를 찾을 수 없습니다.');
+ };
+ rec.onend=()=>{const cur=$(targetId);if(cur)cur.value=joinText(base,finalText);if(_mic&&_mic.rec===rec)_mic=null;micBtnReset(targetId)};
+ try{rec.start()}catch(e){_mic=null;alert('음성 입력을 시작할 수 없습니다.');return}
+ const b=$('mic-'+targetId);if(b){b.classList.add('on');b.textContent='⏹';b.title='듣는 중 — 누르면 멈춤'}
+ el.focus();
+}
+function go(tab,opts){stopMic();S.tab=tab;if(opts)Object.assign(S,opts);render();window.scrollTo(0,0)}
+function renderKeep(id){render();const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
+function shiftMonth(m,d){const[y,mo]=m.split('-').map(Number);const dt=new Date(y,mo-1+d,1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
+function sumMonth(kind,month){return list(kind).filter(x=>(x[1].date||'').startsWith(month)).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function sumExpenseCat(c,month){return list('expenses').filter(x=>(x[1].date||'').startsWith(month)&&(x[1].category||'기타')===c).reduce((a,x)=>a+Number(x[1].amount||0),0)}
+function memberStatus(x){return MEMBER_STATUS.includes(x.status)?x.status:'활동'}
+function isTeacherMember(x){return !!x&&(x.memberType==='교사'||x.isTeacher===true||x.position==='교사'||x.officerRole==='교사')}
+function isOfficerMember(x){return !!x&&['부장','총무','회계'].includes(x.officerRole)}
+function isChildMember(x){return !!x&&!isTeacherMember(x)&&!isOfficerMember(x)}
+function memberKind(x){const parts=[];if(isOfficerMember(x))parts.push(x.officerRole);if(isTeacherMember(x))parts.push('교사');return parts.join('·')||'아이'}
+function classNameOf(x){return String((x&&x.group)||'').trim()}
+function classSort(a,b){if(a==='(반 없음)')return 1;if(b==='(반 없음)')return -1;return String(a).localeCompare(String(b),'ko',{numeric:true})}
+function deptClassNames(){
+ const stored=((S.data.departments[S.deptId]||{}).classes||[]).concat(Object.keys(D().classList||{})).map(x=>String(x||'').trim()).filter(Boolean);
+ const used=list('members').map(x=>classNameOf(x[1])).filter(Boolean);
+ return [...new Set(stored.concat(used))].sort(classSort);
+}
+function classNamesForDept(deptId){
+ const stored=((S.data.departments[deptId]||{}).classes||[]).concat(Object.keys(deptDataOf(deptId).classList||{})).map(x=>String(x||'').trim()).filter(Boolean);
+ const used=Object.values(deptDataOf(deptId).members||{}).map(o=>classNameOf(o)).filter(Boolean);
+ return [...new Set(stored.concat(used))].sort(classSort);
+}
+const CLASS_ICONS=['🐣','🐰','🦁','🐼','🦊','🐸','🐶','🐱','🦋','🌻','⭐','🌈','🍎','🍇','🚀','⚽','🎨','🎵','✝️','🕊️','❤️','😊','☀️','🌿'];
+function classIcon(name){
+ const saved=(D().classIcons||{})[name];if(saved)return saved;
+ const n=String(name||'');
+ const named={'사랑':'❤️','믿음':'✝️','소망':'🌈','기쁨':'😊','평화':'🕊️','은혜':'🌿','햇살':'☀️','별':'⭐','무지개':'🌈','새싹':'🌱','열매':'🍎','빛':'💡','소금':'🧂'};
+ for(const k in named)if(n.includes(k))return named[k];
+ const num=n.match(/\d+/);if(num)return CLASS_ICONS[(Number(num[0])-1+CLASS_ICONS.length)%CLASS_ICONS.length];
+ let h=0;for(const ch of n)h=(h*31+ch.codePointAt(0))>>>0;
+ return n==='(반 없음)'?'❔':CLASS_ICONS[h%CLASS_ICONS.length];
+}
+function openClass(name){S.kidId='';S.kidsGroup=name||'전체';S.kidsSearch='';go('kids')}
+function setClassIcon(name,icon){
+ if(!canManageClasses()){alert('반 아이콘은 관리자·부장·총무만 바꿀 수 있습니다.');return}
+ if(!D().classIcons)D().classIcons={};
+ D().classIcons[name]=icon;
+ persist('deptData/'+S.deptId+'/classIcons/'+name,icon);
+ render();
+}
+function isClassDept(){return talentEnabled()||/유초등부|유아유치|청소년/.test(deptName(S.deptId))}
+async function saveDeptClasses(classes){
+ classes=[...new Set((classes||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort(classSort);
+ if(S.data.departments[S.deptId])S.data.departments[S.deptId].classes=classes;
+ const obj={};classes.forEach(c=>obj[c]=true);D().classList=obj;
+ persist('deptData/'+S.deptId+'/classList',obj);
+ return classes;
+}
+async function addClass(){
+ if(!canManageClasses()){alert('반 추가는 관리자·부장·총무만 할 수 있습니다.');return}
+ const name=prompt('새 반 이름을 입력하세요. 예: 1반, 사랑반');
+ if(name===null)return;
+ const nm=name.trim();if(!nm){alert('반 이름을 입력해 주세요.');return}
+ try{await saveDeptClasses(deptClassNames().concat(nm));S.kidsGroup=nm;render()}
+ catch(e){alert('반 추가 실패: '+e.message)}
+}
+async function renameClass(oldName){
+ if(!canManageClasses()||!oldName||oldName==='(반 없음)')return;
+ const name=prompt(oldName+'의 새 반 이름을 입력하세요.',oldName);
+ if(name===null)return;
+ const nm=name.trim();if(!nm){alert('반 이름을 입력해 주세요.');return}
+ if(nm===oldName)return;
+ const targets=list('members').filter(x=>classNameOf(x[1])===oldName);
+ if(!confirm(oldName+' 교사·아이 '+targets.length+'명을 '+nm+'(으)로 바꿀까요?'))return;
+ try{
+  await saveDeptClasses(deptClassNames().filter(x=>x!==oldName).concat(nm));
+  targets.forEach(([id,o])=>put('members',id,Object.assign({},o,{group:nm})));
+  Object.entries(D().talentLedger||{}).forEach(([id,r])=>{if(String(r.group||'').trim()===oldName)put('talentLedger',id,Object.assign({},r,{group:nm}))});
+  if(D().classIcons&&D().classIcons[oldName]){D().classIcons[nm]=D().classIcons[oldName];delete D().classIcons[oldName];persist('deptData/'+S.deptId+'/classIcons/'+nm,D().classIcons[nm]);persist('deptData/'+S.deptId+'/classIcons/'+oldName,null)}
+  S.kidsGroup=nm;render();
+ }catch(e){alert('반 이름 변경 실패: '+e.message)}
+}
+function classBulkBarHtml(){
+ if(!canManageClasses()||!S.selMode)return '';
+ const classes=deptClassNames();
+ return `<div class="warn" style="margin:10px 0"><b>선택한 교사·아이 반 정하기</b><br>
+ <select id="bulkClass" style="width:auto;display:inline-block"><option value="">반 선택…</option>${classes.map(c=>`<option value="${esc(c)}">${classIcon(c)} ${esc(c)}</option>`).join('')}<option value="__none__">(반 없음)</option></select>
+ <input id="bulkClassNew" placeholder="새 반 이름 직접 입력" style="width:auto;display:inline-block">
+ <button onclick="bulkAssignClass()">선택한 사람 반 저장</button>
+ <br><small>체크한 교사·아이를 고른 반으로 한 번에 옮깁니다.</small></div>`;
+}
+function bulkAssignClass(){
+ if(!canManageClasses())return;
+ const typed=$('bulkClassNew')?$('bulkClassNew').value.trim():'';
+ const picked=$('bulkClass')?$('bulkClass').value:'';
+ const target=typed||(picked==='__none__'?'':picked);
+ if(!typed&&!picked){alert('옮길 반을 고르거나 새 반 이름을 입력하세요.');return}
+ const items=selKeys().map(k=>{const i=k.indexOf(':');return{from:k.slice(0,i),id:k.slice(i+1)}})
+  .filter(x=>x.from===S.deptId&&(D().members||{})[x.id]);
+ if(!items.length){alert('반을 정할 교사·아이를 먼저 체크하세요.');return}
+ const names=items.map(x=>D().members[x.id].name).join(', ');
+ if(!confirm(items.length+'명을 '+(target||'(반 없음)')+'(으)로 정할까요?\n'+names))return;
+ const finish=()=>{
+  items.forEach(({id})=>put('members',id,Object.assign({},D().members[id],{group:target})));
+  Object.entries(D().talentLedger||{}).forEach(([lid,r])=>{if(items.some(x=>x.id===r.memberId))put('talentLedger',lid,Object.assign({},r,{group:target}))});
+  S.sel={};S.selMode=false;S.kidsGroup=target||'(반 없음)';
+  alert(items.length+'명을 '+(target||'(반 없음)')+'(으)로 정했습니다.');render();
+ };
+ if(target&&!deptClassNames().includes(target))saveDeptClasses(deptClassNames().concat(target)).then(finish).catch(e=>alert('반 저장 실패: '+e.message));
+ else finish();
+}
+function prayerStatus(x){return x.status==='응답'?'응답':'기도중'}
+function put(kind,id,obj){D()[kind][id]=obj;persist('deptData/'+S.deptId+'/'+kind+'/'+id,obj)}
+function editObj(kind){return S.edit&&S.edit.kind===kind?(D()[kind][S.edit.id]||{}):null}
+function startEdit(kind,id){
+ const o=D()[kind][id]||{};S.edit={kind,id};
+ if(kind==='offerings'){window._oKind=offeringType(o)||'주일헌금';go('money',{finTab:'income'})}
+ else if(kind==='expenses'){window._eCat=o.category||'기타';go('money',{finTab:'expense'})}
+ else if(kind==='members'){S._photo=undefined;go('members')}
+ else if(kind==='visits'){window._vType=o.visitType||'가정';go('care',{careTab:'visits'})}
+ else if(kind==='prayers'||kind==='prayersPrivate')go('care',{careTab:'prayers'});
+}
+function cancelEdit(){S.edit=null;S._photo=undefined;render()}
+function editBtn(kind,id){return canWriteKind(kind)?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="startEdit('${kind}','${id}')">수정</button>`:''}
+function saveForm(kind,obj){
+ if(!canWriteKind(kind)){alert('이 영역은 권한이 없습니다. 관리자에게 권한을 요청하세요.');return}
+ const ed=editObj(kind);
+ if(ed){const before=Object.assign({},ed);const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});put(kind,S.edit.id,merged);if(kind==='offerings'||kind==='expenses')logFinance('수정',kind,S.edit.id,before,merged);S.edit=null;render()}
+ else add(kind,obj);
+}
+function onIncomeTypeChange(){const t=$('oType').value;$('oKindBox').style.display=t==='헌금'?'':'none';$('oNameLabel').textContent=t==='헌금'?'헌금자 * (무명이면 무명 버튼)':t==='찬조'?'찬조한 분/단체 *':t==='교회 재정'?'출처 *':'이름/항목 *';$('oName').placeholder=t==='헌금'?'헌금자 이름 검색 또는 직접 입력':t==='찬조'?'찬조한 분/단체 이름':t==='교회 재정'?'예: 교회 지원금, 부서 예산':'이름/항목'}
+function setExpenseCat(btn,c){window._eCat=c;document.querySelectorAll('#eCatChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function setVisitType(btn,t){window._vType=t;document.querySelectorAll('#vTypeChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function addAmtTo(id,n){
+ const a=$(id),from=Number(a.value)||0,to=from+n;a.focus();
+ if(!window.requestAnimationFrame){a.value=to;return}
+ const start=performance.now(),dur=300;
+ const step=t=>{const p=Math.min(1,(t-start)/dur);const e=1-Math.pow(1-p,3);a.value=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function saveIncome(){
+ const t=$('oType').value,name=$('oName').value.trim(),amt=+$('oAmt').value;
+ if(!name){alert(t==='헌금'?'헌금자를 입력하거나 무명 버튼을 눌러 주세요.':'이름/출처를 입력해 주세요.');return}
+ if(!amt||amt<=0){alert('금액을 입력해 주세요.');return}
+ const obj={date:$('oDate').value||today(),type:t,name,amount:amt,method:$('oMethod').value,memo:$('oMemo').value};
+ if(t==='헌금')obj.offeringType=window._oKind||'주일헌금';else obj.offeringType='';
+ saveForm('offerings',obj);
+}
+function saveExpense(){
+ const amt=+$('eAmt').value;
+ if(!amt||amt<=0){alert('금액을 입력해 주세요.');return}
+ saveForm('expenses',{date:$('eDate').value||today(),category:window._eCat||'기타',amount:amt,payee:$('ePayee').value.trim(),name:$('ePayee').value.trim(),memo:$('eMemo').value});
+}
+function avatarHtml(o,size){
+ size=size||44;
+ if(o&&o.photo)return `<img class="avatar" src="${esc(o.photo)}" width="${size}" height="${size}" alt="">`;
+ const ch=esc(String((o&&o.name)||'?').trim().slice(0,1)||'?');
+ return `<span class="avatar-init" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.45)}px">${ch}</span>`;
+}
+function onPhotoPick(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const img=new Image();
+ img.onload=()=>{
+  const max=240,scale=Math.min(1,max/Math.max(img.width,img.height));
+  const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  S._photo=c.toDataURL('image/jpeg',0.8);
+  URL.revokeObjectURL(img.src);render();
+ };
+ img.onerror=()=>alert('사진을 읽을 수 없습니다. 다른 사진을 골라 주세요.');
+ img.src=URL.createObjectURL(f);
+}
+function removePhoto(){S._photo='';render()}
+function saveMember(){
+ const name=$('mName').value.trim();
+ if(!name){alert('이름을 입력해 주세요.');return}
+ const ed=editObj('members')||{};
+ const obj={name,phone:$('mPhone').value.trim(),birth:$('mBirth').value,gender:$('mGender').value,position:$('mPosition').value,status:$('mStatus').value,group:$('mGroup').value.trim(),dept:($('mDept').value.trim()||deptName(S.deptId)),regDate:$('mRegDate').value,family:$('mFamily').value.trim(),address:$('mAddress').value.trim(),memo:$('mMemo').value,date:ed.date||today()};
+ const typeEl=$('mMemberType');
+ let memberType=typeEl?typeEl.value:(ed.memberType||'');
+ if(obj.position==='교사')memberType='교사';
+ if(memberType){obj.memberType=memberType;obj.isTeacher=memberType==='교사'}
+ if(S._photo!==undefined)obj.photo=S._photo;
+ saveForm('members',obj);S._photo=undefined;
+}
+function saveVisit(){stopMic();
+ const name=$('vName').value.trim();
+ if(!name){alert('심방 대상을 입력해 주세요.');return}
+ saveForm('visits',{name,date:$('vDate').value||today(),visitType:window._vType||'가정',visitor:$('vVisitor').value.trim(),nextDate:$('vNext').value,memo:$('vMemo').value});
+}
+function savePrayer(){stopMic();
+ const title=$('pTitle').value.trim();
+ if(!title){alert('기도 제목을 입력해 주세요.');return}
+ const vis=$('pVisibility')?$('pVisibility').value:'공개';
+ const kind=vis==='비공개'?'prayersPrivate':'prayers';
+ if(kind==='prayersPrivate'&&!canPrivatePrayer()){alert('비공개 기도는 최고 관리자와 사역자 권한이 있는 사람만 쓸 수 있습니다.');return}
+ if(kind==='prayers'&&!can('ministry')){alert('공개 기도는 사역 권한이 필요합니다.');return}
+ const obj={title,name:$('pName').value.trim(),memo:$('pMemo').value,date:$('pDate').value||today(),status:$('pStatus').value,visibility:vis};
+ const edKind=S.edit&&(S.edit.kind==='prayers'||S.edit.kind==='prayersPrivate')?S.edit.kind:null;
+ if(edKind){
+  const ed=D()[edKind][S.edit.id]||{};
+  const merged=Object.assign({},ed,obj,{updatedBy:S.user?S.user.name:'',updatedAt:new Date().toISOString()});
+  if(edKind!==kind){delete D()[edKind][S.edit.id];persist('deptData/'+S.deptId+'/'+edKind+'/'+S.edit.id,null);put(kind,S.edit.id,merged)}
+  else put(kind,S.edit.id,merged);
+  S.edit=null;render();
+ }else add(kind,obj);
+}
+function markAnswered(id,kind){kind=kind||'prayers';const o=D()[kind][id];if(!o)return;put(kind,id,Object.assign({},o,{status:'응답',answeredAt:today()}));render()}
+function allPrayers(){
+ const pub=list('prayers').map(x=>({kind:'prayers',id:x[0],o:x[1]}));
+ const priv=canPrivatePrayer()?list('prayersPrivate').map(x=>({kind:'prayersPrivate',id:x[0],o:x[1]})):[];
+ return pub.concat(priv).sort((a,b)=>(b.o.date||'').localeCompare(a.o.date||''));
+}
+function attStoreKey(date,service){return date+'_'+service}
+function attRecord(date,service){
+ const out={};
+ if(service==='주일예배')Object.assign(out,D().attendance[date]||{});
+ Object.assign(out,D().attendance[attStoreKey(date,service)]||{});
+ return out;
+}
+function attLoadDraft(){
+ const key=attStoreKey(S.attDate,S.attService);
+ if(S.attKey!==key){S.attKey=key;S.attDraft=Object.assign({},attRecord(S.attDate,S.attService))}
+}
+function attToggle(id){attLoadDraft();if(S.attDraft[id])delete S.attDraft[id];else S.attDraft[id]=1;render()}
+function attAll(on){attLoadDraft();S.attDraft={};if(on)list('members').forEach(x=>S.attDraft[x[0]]=1);render()}
+function attSave(){
+ if(!can('attendance')){alert('출석 권한이 없습니다.');return}
+ attLoadDraft();
+ const key=attStoreKey(S.attDate,S.attService);
+ D().attendance[key]=Object.assign({},S.attDraft);
+ persist('deptData/'+S.deptId+'/attendance/'+key,S.attDraft);
+ if(S.attService==='주일예배'&&D().attendance[S.attDate]){delete D().attendance[S.attDate];persist('deptData/'+S.deptId+'/attendance/'+S.attDate,null)}
+ alert('출석을 저장했습니다. ('+Object.keys(S.attDraft).length+'명)');
+ render();
+}
+function downloadCsv(filename,rows){
+ const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+function exportCsvType(type){
+ if(!can('export')){alert('엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.');return}
+ const dn=deptName(S.deptId),m=S.excelMonth;
+ if(type==='members'){
+  const rows=[['이름','구분','전화','생년월일','성별','직분','상태','반·구역·셀','부서','등록일','가족','주소','메모']];
+  list('members').forEach(x=>{const o=x[1];rows.push([o.name,isClassDept()?memberKind(o):'',o.phone,o.birth,o.gender,o.position,memberStatus(o),o.group,o.dept||dn,o.regDate,o.family,o.address,o.memo])});
+  downloadCsv('교인명단-'+dn+'.csv',rows);
+ }else if(type==='income'){
+  const rows=[['날짜','수입 구분','헌금 종류','이름/출처','금액','방법','메모','입력자']];
+  list('offerings').filter(x=>(x[1].date||'').startsWith(m)).forEach(x=>{const o=x[1];rows.push([o.date,incomeType(o),offeringType(o),o.name,o.amount,o.method,o.memo,o.byName])});
+  downloadCsv('월별수입-'+dn+'-'+m+'.csv',rows);
+ }else if(type==='expense'){
+  const rows=[['날짜','분류','지급처','금액','내용·메모','입력자']];
+  list('expenses').filter(x=>(x[1].date||'').startsWith(m)).forEach(x=>{const o=x[1];rows.push([o.date,o.category||'기타',o.payee||o.name,o.amount,o.memo,o.byName])});
+  downloadCsv('월별지출-'+dn+'-'+m+'.csv',rows);
+ }else if(type==='talent'){
+  const rows=[['반','이름','달란트 잔액']];
+  talentBalances().forEach(b=>rows.push([b.group,b.name,b.balance]));
+  downloadCsv('달란트잔액-'+dn+'.csv',rows);
+ }else if(type==='attendance'){
+  const rows=[['날짜','예배','이름','출석']];
+  const names={};list('members').forEach(x=>names[x[0]]=x[1].name);
+  const seen={};
+  Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+   const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+   Object.keys(rec||{}).forEach(mid=>{const k=date+'|'+service+'|'+mid;if(seen[k])return;seen[k]=1;rows.push([date,service,names[mid]||mid,'출석'])});
+  });
+  rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  downloadCsv('출석-'+dn+'.csv',rows);
+ }
+}
+function parseCsv(text){
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===','){row.push(cur);cur=''}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+  else if(c!=='\r')cur+=c;
+ }
+ if(cur||row.length){row.push(cur);rows.push(row)}
+ return rows.filter(r=>r.some(c=>String(c).trim()));
+}
+function importCsvFile(input){
+ const f=input.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const rows=parseCsv(String(reader.result));
+   if(rows.length<2){alert('자료가 없습니다. 첫 줄에 제목(이름, 전화 등)이 있어야 합니다.');return}
+   const head=rows[0].map(h=>String(h).trim());
+   const find=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
+   const idx={name:find('이름','성명'),memberType:find('구분','교사여부'),phone:find('전화','연락처','휴대폰','핸드폰'),birth:find('생년월일','생일','생년'),position:find('직분'),group:find('반','구역','셀'),dept:find('부서'),gender:find('성별'),status:find('상태'),address:find('주소'),family:find('가족'),memo:find('메모','비고')};
+   if(idx.name<0){alert('이름 열을 찾지 못했습니다. 첫 줄에 이름 또는 성명이 있어야 합니다.');return}
+   let count=0;
+   rows.slice(1).forEach(r=>{
+    const name=String(r[idx.name]||'').trim();if(!name)return;
+    const get=k=>idx[k]>=0?String(r[idx[k]]||'').trim():'';
+    let birth=get('birth').replace(/[./]/g,'-');
+    if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(birth)){const p=birth.split('-');birth=p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0')}
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+count;
+    const position=POSITIONS.includes(get('position'))?get('position'):'성도';
+    const memberType=(get('memberType').includes('교사')||position==='교사')?'교사':(get('memberType').includes('아이')?'아이':'');
+    put('members',id,{name,memberType,isTeacher:memberType==='교사',phone:get('phone'),birth,gender:get('gender'),position,status:MEMBER_STATUS.includes(get('status'))?get('status'):'활동',group:get('group'),dept:get('dept')||deptName(S.deptId),regDate:today(),family:get('family'),address:get('address'),memo:get('memo'),date:today(),by:S.user?S.user.uid:'',byName:S.user?S.user.name:'',createdAt:new Date().toISOString()});
+    count++;
+   });
+   alert(count+'명을 가져왔습니다.');
+   go('members');
+  }catch(e){alert('가져오기 실패: '+e.message)}
+ };
+ reader.readAsText(f,'utf-8');
+}
+async function renameChurch(){
+ if(!isAdmin())return;
+ const name=$('churchRename').value.trim();if(!name)return;
+ try{await wsRef().child('meta/church').set(name);S.data.meta.church=name;alert('교회 이름을 바꿨습니다.');render()}
+ catch(e){alert('변경 실패: '+e.message)}
+}
+function hbar(label,val,max){
+ const pct=max>0?Math.round(val/max*100):0;
+ return `<div class="hbar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><b>${won(val)}</b></div>`;
+}
+function memberDatalist(){return `<datalist id="memberNames">${list('members').map(x=>`<option value="${esc(x[1].name)}">`).join('')}</datalist>`}
+function fmtShort(n){n=Number(n||0);if(Math.abs(n)>=10000)return Math.round(n/10000)+'만';return n.toLocaleString()}
+function attendanceSeries(limit){
+ const recMap={};
+ Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+  const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+  const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
+  Object.keys(rec||{}).forEach(id=>recMap[k].ids[id]=1);
+ });
+ const arr=Object.values(recMap).map(r=>({date:r.date,service:r.service,count:Object.keys(r.ids).length})).sort((a,b)=>a.date.localeCompare(b.date));
+ return limit?arr.slice(-limit):arr;
+}
+function deptDataOf(deptId){return S.data.deptData[deptId]||emptyDept()}
+function deptStats(deptId){
+ const d=deptDataOf(deptId),m=today().slice(0,7);
+ const sumKind=k=>Object.values(d[k]||{}).filter(o=>(o.date||'').startsWith(m)).reduce((a,o)=>a+Number(o.amount||0),0);
+ const recMap={};
+ Object.entries(d.attendance||{}).forEach(([key,rec])=>{const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};Object.keys(rec||{}).forEach(id=>recMap[k].ids[id]=1)});
+ const att=Object.values(recMap).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ return{members:Object.keys(d.members||{}).length,income:sumKind('offerings'),expense:sumKind('expenses'),attDate:att?att.date:'',attService:att?att.service:'',attCount:att?Object.keys(att.ids).length:0};
+}
+function talentEnabled(deptId){
+ const d=S.data.departments[deptId||S.deptId]||{};
+ if(d.talentEnabled!==undefined)return !!d.talentEnabled;
+ return String(d.name||'').includes('유초등부');
+}
+async function setTalentEnabled(on){
+ if(!isAdmin()||!S.deptId)return;
+ try{await wsRef().child('departments/'+S.deptId+'/talentEnabled').set(!!on);if(S.data.departments[S.deptId])S.data.departments[S.deptId].talentEnabled=!!on;render()}
+ catch(e){alert('저장 실패: '+e.message);render()}
+}
+function talentBalances(){
+ const map={};
+ list('members').filter(x=>isChildMember(x[1])).forEach(x=>{map[x[0]]={memberId:x[0],name:x[1].name||'',group:x[1].group||'',balance:0}});
+ Object.values(D().talentLedger||{}).forEach(o=>{
+  if(o.memberId&&D().members[o.memberId]&&!isChildMember(D().members[o.memberId]))return;
+  const key=o.memberId||('name:'+o.name);
+  if(!map[key])map[key]={memberId:o.memberId||'',name:o.name||'',group:o.group||'',balance:0};
+  map[key].balance+=Number(o.amount||0);
+  if(o.group)map[key].group=o.group;
+ });
+ return Object.values(map).sort((a,b)=>(a.group||'').localeCompare(b.group||'')||a.name.localeCompare(b.name));
+}
+function saveTalent(){
+ if(!can('talent')){alert('달란트 권한이 없습니다.');return}
+ const sel=$('tMember');const memberId=sel?sel.value:'';
+ const mem=memberId?(D().members[memberId]||{}):{};
+ const name=mem.name||($('tName')?$('tName').value.trim():'');
+ if(!name){alert('아이를 선택해 주세요.');return}
+ const amt=Math.abs(+$('tAmt').value||0);
+ if(!amt){alert('금액을 입력해 주세요.');return}
+ const sign=window._tSign===-1?-1:1;
+ const bal=(talentBalances().find(b=>b.memberId===memberId||(!memberId&&b.name===name))||{}).balance||0;
+ if(sign<0&&bal-amt<0&&!confirm('잔액이 부족합니다. 그래도 사용으로 기록할까요? (잔액 '+bal+' → '+(bal-amt)+')'))return;
+ const obj={memberId,name,group:mem.group||($('tGroup')?$('tGroup').value.trim():''),amount:sign*amt,reason:$('tReason').value.trim()||(sign>0?'적립':'사용'),date:$('tDate').value||today()};
+ S.talentFlash={key:memberId||('name:'+name),amount:sign*amt};
+ add('talentLedger',obj);
+ setTimeout(()=>{S.talentFlash=null;if(S.tab==='talent')render()},1700);
+}
+function animateCounts(){
+ window._countPrev=window._countPrev||{};
+ document.querySelectorAll('[data-countup]').forEach(el=>{
+  const key=el.getAttribute('data-count-key')||el.getAttribute('data-countup');
+  const target=Number(el.getAttribute('data-countup'))||0;
+  const fmt=el.getAttribute('data-format')||'num';
+  const format=v=>fmt==='won'?won(Math.round(v)):fmt==='myeong'?Math.round(v).toLocaleString()+'명':fmt==='geon'?Math.round(v).toLocaleString()+'건':Math.round(v).toLocaleString();
+  const from=window._countPrev[key];
+  window._countPrev[key]=target;
+  if(from===undefined||from===target||!window.requestAnimationFrame){el.textContent=format(target);return}
+  const start=performance.now(),dur=600;
+  const step=t=>{const p=Math.min(1,(t-start)/dur);const e=1-Math.pow(1-p,3);el.textContent=format(from+(target-from)*e);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+ });
+}
+function memberAttendance(memberId){
+ const out=[];
+ Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+  if(rec&&rec[memberId])out.push({date:key.slice(0,10),service:key.length>10?key.slice(11):'주일예배'});
+ });
+ return out.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function birthdaySoon(birth){
+ if(!birth||birth.length<10)return '';
+ const now=new Date(today()+'T00:00:00');
+ let d=new Date(now.getFullYear(),Number(birth.slice(5,7))-1,Number(birth.slice(8,10)));
+ if(d<now)d=new Date(now.getFullYear()+1,Number(birth.slice(5,7))-1,Number(birth.slice(8,10)));
+ const diff=Math.round((d-now)/86400000);
+ return diff===0?'🎂 오늘 생일':diff<=14?'🎂 생일 D-'+diff:'';
+}
+
+// ===== 앱 내 질문 답하기 (외부 AI 없이 앱 자료만 계산, 자료가 밖으로 나가지 않음) =====
+function qaNum(n){return Number(n||0).toLocaleString()}
+function qaAvg(n){return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})}
+function qaDept(){return '['+deptName(S.deptId)+'] '}
+function qaDenied(area){return qaDept()+'권한이 없어 볼 수 없습니다. 관리자에게 '+area+' 권한을 요청하세요.'}
+function qaMonth(q){
+ const cur=today().slice(0,7);
+ if(q.includes('지난달')||q.includes('저번달')||q.includes('전달'))return shiftMonth(cur,-1);
+ const ym=q.match(/(\d{4})년(\d{1,2})월/);
+ if(ym)return ym[1]+'-'+String(ym[2]).padStart(2,'0');
+ const mm=q.match(/(^|[^0-9])(\d{1,2})월/);
+ if(mm&&!q.includes('이달')&&!q.includes('이번달')){const y=Number(cur.slice(0,4));const mo=Number(mm[2]);if(mo>=1&&mo<=12)return (mo>Number(cur.slice(5,7))?y-1:y)+'-'+String(mo).padStart(2,'0')}
+ return cur;
+}
+function qaMonthLabel(m){return m===today().slice(0,7)?'이달('+m+')':m}
+function qaExamples(){
+ const ex=[];
+ if(talentEnabled()&&can('talent'))ex.push('아이들 달란트 평균 얼마야?','달란트 가장 많은 아이는 누구야?','반별 달란트 평균 알려줘');
+ if(can('members'))ex.push('전체 교인 몇 명이야?','이달 생일인 사람 누구야?','3주 이상 결석한 아이 누구야?');
+ if(can('members')&&isClassDept())ex.push('반별 아이와 교사 몇 명이야?','교사 누구야?');
+ if(can('financeView'))ex.push('이달 수입 얼마야?','헌금 종류별 합계 알려줘','이달 지출 분류별 합계 알려줘');
+ if(can('attendance'))ex.push('최근 출석 몇 명이야?','출석률 얼마야?');
+ if(can('ministry')||canPrivatePrayer())ex.push('기도 중 몇 건이야?');
+ if(can('visits'))ex.push('심방 예정 알려줘');
+ return ex.length?ex:['전체 교인 몇 명이야?','이달 수입 얼마야?'];
+}
+function answerQuestion(raw){
+ const q=String(raw||'').replace(/\s+/g,'');
+ if(!q)return qaDept()+'질문을 입력해 주세요.';
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ const m=qaMonth(q),ml=qaMonthLabel(m);
+ // 달란트
+ if(has('달란트')){
+  if(!can('talent'))return qaDenied('달란트');
+  const bals=talentBalances();
+  if(!bals.length)return qaDept()+'아직 달란트 기록이 없습니다.';
+  const total=bals.reduce((a,b)=>a+b.balance,0),avg=total/bals.length;
+  if(has('반별')){
+   const g={};bals.forEach(b=>{const k=b.group||'(반 없음)';(g[k]=g[k]||[]).push(b)});
+   const lines=Object.entries(g).sort().map(([k,arr])=>{const t=arr.reduce((a,b)=>a+b.balance,0);return k+': 평균 '+qaAvg(t/arr.length)+'달란트 (합계 '+qaNum(t)+'달란트, '+arr.length+'명)'});
+   return qaDept()+'반별 달란트 평균입니다.\n'+lines.join('\n');
+  }
+  if(has('가장많','제일많','최고','1등')){
+   const mx=Math.max(...bals.map(b=>b.balance));
+   const names=bals.filter(b=>b.balance===mx).map(b=>b.name+(b.group?'('+b.group+')':'')).join(', ');
+   return qaDept()+'달란트가 가장 많은 아이는 '+names+'이고, '+qaNum(mx)+'달란트입니다.';
+  }
+  if(has('가장적','제일적','최저')){
+   const mn=Math.min(...bals.map(b=>b.balance));
+   const names=bals.filter(b=>b.balance===mn).map(b=>b.name+(b.group?'('+b.group+')':'')).join(', ');
+   return qaDept()+'달란트가 가장 적은 아이는 '+names+'이고, '+qaNum(mn)+'달란트입니다.';
+  }
+  if(has('평균')&&has('합계','총'))return qaDept()+'아이 '+bals.length+'명의 달란트 합계는 '+qaNum(total)+'달란트, 평균은 '+qaAvg(avg)+'달란트입니다.';
+  if(has('합계','총'))return qaDept()+'아이 '+bals.length+'명의 달란트 합계는 '+qaNum(total)+'달란트입니다.';
+  if(has('평균'))return qaDept()+'아이 '+bals.length+'명의 달란트 평균은 '+qaAvg(avg)+'달란트입니다. (합계 '+qaNum(total)+'달란트)';
+  const mx=bals.reduce((a,b)=>b.balance>a.balance?b:a,bals[0]);
+  return qaDept()+'아이 '+bals.length+'명, 달란트 합계 '+qaNum(total)+'달란트, 평균 '+qaAvg(avg)+'달란트입니다. 가장 많은 아이는 '+mx.name+'('+qaNum(mx.balance)+'달란트)입니다.';
+ }
+ // 재정: 헌금 종류 / 수입 구분 / 지출 분류
+ if(has('종류별')||OFFERING_TYPES.some(t=>q.includes(t))){
+  if(!can('financeView'))return qaDenied('재정');
+  if(!has('종류별')){
+   const t=OFFERING_TYPES.find(t=>q.includes(t));
+   if(t)return qaDept()+ml+' '+t+' 합계는 '+won(sumOfferingType(t,m))+'입니다.';
+  }
+  const lines=OFFERING_TYPES.map(t=>t+': '+won(sumOfferingType(t,m)));
+  const legacy=sumOfferingType('',m);
+  if(legacy)lines.push('헌금(종류 미지정): '+won(legacy));
+  lines.push('헌금 전체: '+won(sumIncomeType('헌금',m)));
+  return qaDept()+ml+' 헌금 종류별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('수입')&&has('구분별','구분')){
+  if(!can('financeView'))return qaDenied('재정');
+  const lines=INCOME_TYPES.map(t=>t+': '+won(sumIncomeType(t,m)));
+  lines.push('수입 전체: '+won(sumMonth('offerings',m)));
+  return qaDept()+ml+' 수입 구분별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('지출')&&has('분류별','분류','항목별')){
+  if(!can('financeView'))return qaDenied('재정');
+  const lines=EXPENSE_CATS.map(c=>c+': '+won(sumExpenseCat(c,m)));
+  lines.push('지출 전체: '+won(sumMonth('expenses',m)));
+  return qaDept()+ml+' 지출 분류별 합계입니다.\n'+lines.join('\n');
+ }
+ if(has('찬조')&&!has('수입')){
+  if(!can('financeView'))return qaDenied('재정');
+  return qaDept()+ml+' 찬조 합계는 '+won(sumIncomeType('찬조',m))+'입니다.';
+ }
+ if(has('수입','지출','잔액','헌금')){
+  if(!can('financeView'))return qaDenied('재정');
+  const inc=sumMonth('offerings',m),out=sumMonth('expenses',m);
+  const balAll=list('offerings').reduce((a,x)=>a+Number(x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+Number(x[1].amount||0),0);
+  if(has('누적'))return qaDept()+'누적 잔액은 '+won(balAll)+'입니다. (전체 수입에서 전체 지출을 뺀 값)';
+  if(has('잔액'))return qaDept()+ml+' 잔액은 '+won(inc-out)+'입니다. (수입 '+won(inc)+' - 지출 '+won(out)+')\n누적 잔액은 '+won(balAll)+'입니다.';
+  if(has('수입')&&has('지출'))return qaDept()+ml+' 수입은 '+won(inc)+', 지출은 '+won(out)+', 차액은 '+won(inc-out)+'입니다.';
+  if(has('지출'))return qaDept()+ml+' 지출은 '+won(out)+'입니다.';
+  return qaDept()+ml+' 수입은 '+won(inc)+'입니다. (헌금 '+won(sumIncomeType('헌금',m))+', 교회 재정 '+won(sumIncomeType('교회 재정',m))+', 찬조 '+won(sumIncomeType('찬조',m))+', 기타 '+won(sumIncomeType('기타',m))+')';
+ }
+ // 결석
+ if(has('결석','안나온','안온')){
+  if(!can('members'))return qaDenied('교인');
+  if(!can('attendance'))return qaDenied('출석');
+  const weeks=(q.match(/(\d+)주/)||[])[1]?Number(q.match(/(\d+)주/)[1]):3;
+  const cutoff=new Date(Date.now()-weeks*86400000).toISOString().slice(0,10);
+  const absent=list('members').map(x=>({o:x[1],att:memberAttendance(x[0])}))
+   .filter(k=>['활동','새신자'].includes(memberStatus(k.o))&&(!k.att.length||k.att[0].date<cutoff));
+  if(!absent.length)return qaDept()+weeks+'주 이상 결석한 사람은 없습니다.';
+  return qaDept()+weeks+'주 이상 결석한 사람은 '+absent.length+'명입니다.\n'+absent.slice(0,20).map(k=>k.o.name+(k.o.group?'('+k.o.group+')':'')+' - '+(k.att.length?'마지막 출석 '+k.att[0].date:'출석 기록 없음')).join('\n')+(absent.length>20?'\n외 '+(absent.length-20)+'명':'');
+ }
+ // 출석
+ if(has('출석')){
+  if(!can('attendance'))return qaDenied('출석');
+  const series=attendanceSeries();
+  if(!series.length)return qaDept()+'아직 출석 기록이 없습니다.';
+  const last=series[series.length-1];
+  let rateText='';
+  if(can('members')){
+   const base=list('members').filter(x=>['활동','새신자'].includes(memberStatus(x[1]))).length;
+   if(base)rateText=' 활동·새신자 '+base+'명 기준 출석률은 '+qaAvg(last.count/base*100)+'%입니다.';
+  }
+  if(has('출석률','비율'))return qaDept()+'최근 출석('+last.date+' '+last.service+')은 '+last.count+'명이고,'+(rateText||' 교인 권한이 없어 출석률은 계산할 수 없습니다.');
+  return qaDept()+'최근 출석은 '+last.date+' '+last.service+' '+last.count+'명입니다.'+rateText;
+ }
+ // 생일
+ if(has('생일')){
+  if(!can('members'))return qaDenied('교인');
+  const mo=m.slice(5,7);
+  const arr=list('members').filter(x=>(x[1].birth||'').slice(5,7)===mo)
+   .sort((a,b)=>(a[1].birth||'').slice(8).localeCompare((b[1].birth||'').slice(8)));
+  if(!arr.length)return qaDept()+ml+' 생일인 사람은 없습니다.';
+  return qaDept()+ml+' 생일인 사람은 '+arr.length+'명입니다.\n'+arr.map(x=>x[1].name+' ('+(x[1].birth||'').slice(5).replace('-','월 ')+'일)').join('\n');
+ }
+ // 기도
+ if(has('기도')){
+  if(!can('ministry')&&!canPrivatePrayer())return qaDenied('사역');
+  const all=allPrayers();
+  const praying=all.filter(x=>prayerStatus(x.o)==='기도중');
+  const answered=all.filter(x=>prayerStatus(x.o)==='응답');
+  if(has('응답'))return qaDept()+'응답으로 표시된 기도는 '+answered.length+'건, 기도 중은 '+praying.length+'건입니다.';
+  return qaDept()+'기도 중인 기도제목은 '+praying.length+'건입니다. (응답 '+answered.length+'건)';
+ }
+ // 심방
+ if(has('심방')){
+  if(!can('visits'))return qaDenied('심방');
+  if(has('예정','다음','앞으로')){
+   const up=list('visits').filter(x=>(x[1].nextDate||'')>=today()).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate));
+   if(!up.length)return qaDept()+'예정된 심방이 없습니다.';
+   return qaDept()+'심방 예정은 '+up.length+'건입니다.\n'+up.slice(0,10).map(x=>x[1].nextDate+' '+x[1].name).join('\n');
+  }
+  const cnt=list('visits').filter(x=>(x[1].date||'').startsWith(m)).length;
+  const up=list('visits').filter(x=>(x[1].nextDate||'')>=today()).length;
+  return qaDept()+ml+' 심방은 '+cnt+'건이고, 예정된 심방은 '+up+'건입니다.';
+ }
+ // 반별 인원·교사
+ if(has('반별')&&has('인원','몇명','수','교사','선생님')){
+  if(!can('members'))return qaDenied('교인');
+  const g={};
+  deptClassNames().forEach(c=>g[c]={kids:0,teachers:[]});
+  list('members').forEach(x=>{
+   const k=classNameOf(x[1])||'(반 없음)';
+   if(!g[k])g[k]={kids:0,teachers:[]};
+   if(isTeacherMember(x[1]))g[k].teachers.push(x[1].name||'');else if(isChildMember(x[1]))g[k].kids++;
+  });
+  const lines=Object.entries(g).sort((a,b)=>classSort(a[0],b[0])).map(([k,v])=>k+': 아이 '+v.kids+'명, 교사 '+v.teachers.length+'명'+(v.teachers.length?' ('+v.teachers.join(', ')+')':''));
+  return qaDept()+'반별 인원입니다.\n'+(lines.join('\n')||'등록된 반이 없습니다.');
+ }
+ if(has('교사','선생님')){
+  if(!can('members'))return qaDenied('교인');
+  const teachers=list('members').filter(x=>isTeacherMember(x[1]));
+  return qaDept()+'교사는 '+teachers.length+'명입니다.'+(teachers.length?'\n'+teachers.map(x=>x[1].name+'('+(classNameOf(x[1])||'반 없음')+')').join(', '):'');
+ }
+ // 교인 수
+ if(has('교인','아이','인원','몇명','새신자','활동','휴면','전출')){
+  if(!can('members'))return qaDenied('교인');
+  const mems=list('members');
+  const st=MEMBER_STATUS.find(s2=>q.includes(s2));
+  if(st&&!has('전체'))return qaDept()+st+' 교인은 '+mems.filter(x=>memberStatus(x[1])===st).length+'명입니다. (전체 '+mems.length+'명)';
+  const lines=MEMBER_STATUS.map(s2=>s2+' '+mems.filter(x=>memberStatus(x[1])===s2).length+'명').join(', ');
+  return qaDept()+'전체 교인은 '+mems.length+'명입니다. ('+lines+')';
+ }
+ return qaDept()+'그 질문은 아직 답할 수 없습니다. 이런 질문을 해 보세요.\n'+qaExamples().map(e=>'· '+e).join('\n');
+}
+function askSubmit(text){stopMic();
+ const input=$('qaInput');
+ const q=(text!==undefined?text:(input?input.value:'')).trim();
+ if(!q)return;
+ S.qa=S.qa||[];S.qa.push({role:'q',text:q});
+ let a;try{a=answerQuestion(q)}catch(e){console.error(e);a=qaDept()+'답을 계산하다 문제가 생겼습니다. 다른 질문으로 해 보세요.'}
+ S.qa.push({role:'a',text:a});
+ S.qaText='';render();
+ const el=$('qaInput');if(el)el.focus();
+ const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
+}
+
+const PLAN_2027={
+ '2027-01':{unit:'1단원 · 소금이신 예수님 (1~5과)',items:['신년주일 · 신입생 환영회 · 반 편성','생일파티','1월 16일 겨울나들이','5과 THE BASIC','말씀암송 · 성경 골든벨','월례회 1월 17일']},
+ '2027-02':{unit:'2단원 · 빛이신 예수님 (6~9과)',items:['설맞이 민속놀이 · 레크리에이션','생일파티','사순절 시작','말씀암송 · 성경 골든벨','월례회 2월 21일']},
+ '2027-03':{unit:'3단원 · 고난받으신 예수님 (10~13과)',items:['생일파티','종려주일 · 고난주간','부활주일','말씀암송 · 성경 골든벨','월례회 3월 21일']},
+ '2027-04':{unit:'4단원 · 부활하신 예수님 (14~17과)',items:['생일파티','월례회 4월 18일','4월 25일 야외예배(의견) · 간단한 게임 준비','말씀암송 · 성경 골든벨']},
+ '2027-05':{unit:'5단원 · 사랑의 예수님 (18~22과)',items:['어린이주일 · 생일파티','어버이주일','스승의주일 · 교사 감사 편지','월례회 5월 16일','22과 THE BASIC','말씀암송 · 성경 골든벨']},
+ '2027-06':{unit:'6단원 · 말씀이신 예수님 (23~26과)',items:['생일파티','여름사역 자체세미나','월례회 6월 20일','말씀암송 · 성경 골든벨']},
+ '2027-07':{unit:'7단원 · 성령을 약속하신 예수님 (27~30과)',items:['맥추감사주일 · 생일파티','여름성경학교 홍보와 준비','여름성경학교 7월 17~19일','물놀이 7월 24일','월례회 7월 18일']},
+ '2027-08':{unit:'8단원 · 평화의 왕이신 예수님 (31~35과)',items:['생일파티','여름사역 후기 · 연결활동','월례회 8월 15일','35과 THE BASIC','말씀암송 · 성경 골든벨']},
+ '2027-09':{unit:'9단원 · 자연을 다스리시는 예수님 (36~39과)',items:['생일파티 · 반별 친교모임','월례회 9월 19일','말씀암송 · 성경 골든벨']},
+ '2027-10':{unit:'10단원 · 복음을 전하신 예수님 (40~44과)',items:['앤드류 작전 시작','친구 초청과 전도설교','월례회 10월 17일','10월 31일 친구초청','44과 THE BASIC']},
+ '2027-11':{unit:'11단원 · 감사의 왕이신 예수님 (45~48과)',items:['생일파티','11월 21일 추수감사절 전도축제 후속 프로그램 · 홀리파티','월례회 11월 21일','말씀암송 · 성경 골든벨']},
+ '2027-12':{unit:'12단원 · 섬김의 왕이신 예수님 (49~52과)',items:['생일파티 · 성탄 준비','월례회 12월 19일','성탄 발표회','12월 25일 전교인성탄절예배','수료 · 졸업 · 진급 예배']}
+};
+function nextMonthPlan(m){
+ if(!String(deptName(S.deptId)).includes('유초등부'))return null;
+ const next=shiftMonth(m||today().slice(0,7),1);
+ const plan=PLAN_2027[next];
+ return plan?{month:next,unit:plan.unit,items:plan.items}:null;
+}
+function openPlan(month,item){S.planMonth=month;S.planItem=item||'';S.tab='plan';render();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
+function planForMonth(month){
+ if(!String(deptName(S.deptId)).includes('유초등부'))return null;
+ const plan=PLAN_2027[month];
+ return plan?{month,unit:plan.unit,items:plan.items}:null;
+}
+
+const LESSON_START={'2027-01':1,'2027-02':6,'2027-03':10,'2027-04':14,'2027-05':18,'2027-06':23,'2027-07':27,'2027-08':31,'2027-09':36,'2027-10':40,'2027-11':45,'2027-12':49};
+const LESSON_KNOWN={1:['예수님은 우리를 고쳐주세요','눅 5:17-26'],2:['나는 세상의 소금이에요','마 5:13'],3:['요셉을 따라가요','창 41:37-43'],4:['선한 영향력','고전 10:32-33'],5:['유일한 기준','딤후 3:15-17'],6:['예수님은 빛으로 오셨어요','요 1:9-14'],7:['나는 빛의 자녀예요','엡 5:1-9'],8:['아리마대 요셉을 따라가요','눅 23:50-56'],9:['무엇을 하든지','시 148:13-14'],10:['예수님이 종이 되셨어요','마 12:9-21'],11:['나는 착하고 충성된 종이에요','눅 19:11-27'],12:['NO CROSS NO CROWN','사 53:4-6'],13:['예수님이 다시 살아나셨어요!','막 16:1-8'],14:['예수님은 영원한 왕이에요','마 28:18-20'],15:['나에게는 부활의 소망이 있어요','벧전 1:3-9'],16:['베드로를 따라가요','행 4:13-22'],17:['부활 신앙','딤후 2:8-13'],18:['예수님은 친구가 되어 주셨어요','요 15:12-17'],19:['나는 부모님을 사랑해요','엡 6:1-3'],20:['엘리사를 따라가요','왕하 2:7-14'],21:['친구를 위하여','요일 3:16-20'],22:['예수님 안에 거하는 삶','요 15:4-7'],23:['예수님은 말씀이에요','요 1:1-3'],24:['나는 말씀을 따라 살아가요','시 119:101-106'],25:['사무엘을 따라가요','삼상 3:1-21'],26:['과학과 신앙','시 33:4-9'],27:['예수님이 성령을 보내주셨어요','요 14:25-31'],28:['성령의 열매를 맺어요','갈 5:16-26'],29:['바나바를 따라가요','행 11:19-26'],30:['인간의 지혜 VS 하나님의 지혜','고전 1:25-31'],31:['예수님은 평화의 왕이에요','엡 2:11-22'],32:['나는 피스메이커예요','살전 5:12-15'],33:['아비가일을 따라가요','삼상 25:2-38'],34:['우리는 하나','갈 3:26-29'],35:['서로 용서해요','창 50:15-21'],36:['예수님이 자연을 다스리세요','막 4:35-41'],37:['나는 자연 지킴이에요','창 1:26-30'],38:['나봇을 따라가요','왕상 21:1-3'],39:['자연 학교','롬 1:18-20'],40:['예수님은 복음을 전하셨어요','눅 4:42-44'],41:['나는 그리스도의 편지예요','고후 3:1-5'],42:['에스겔을 따라가요','겔 3:16-21'],43:['어린이 전도왕','롬 10:13-15'],44:['바르게 알아요','행 9:1-7'],45:['예수님은 감사의 왕이세요','마 26:17-30'],46:['나는 감사왕이에요','시 50:23'],47:['감사한 사마리아 사람을 따라가요','눅 17:11-19'],48:['불평 제로','골 3:17'],49:['예수님은 섬기기 위해 오셨어요','요 13:1-20'],50:['나는 ‘섬기는 자’예요','막 10:35-45'],51:['세례 요한을 따라가요','요 1:19-34'],52:['나는 낮게 남은 낫게','빌 2:3-4']};
+function stageMeaning(stage){
+ if(stage.startsWith('L'))return '예수님 만나기';
+ if(stage.startsWith('I'))return '정체성 확립하기';
+ if(stage.startsWith('F'))return '성경 속 인물 따라가기';
+ if(stage.startsWith('E'))return '삶에서 실천하기';
+ return '신앙의 기초 훈련';
+}
+function planLessons(plan){
+ const start=LESSON_START[plan.month];if(!start)return [];
+ const [y,m]=plan.month.split('-').map(Number);
+ const sundays=[];const d=new Date(y,m-1,1);
+ while(d.getMonth()===m-1){if(d.getDay()===0)sundays.push(d.getDate());d.setDate(d.getDate()+1)}
+ const stages=['L · Lord','I · Identity','F · Followship','E · Execute','THE BASIC'];
+ return sundays.map((day,i)=>{
+  const lesson=start+i;const known=LESSON_KNOWN[lesson];
+  return {day,lesson,stage:stages[i]||'',title:known?known[0]:'',passage:known?known[1]:''};
+ });
+}
+function eventDetailHtml(plan,sel){
+ if(!sel)return '';
+ const rows=[];
+ const add=(k,v)=>rows.push(`<div class="row"><span>${k}</span><b style="text-align:right">${v}</b></div>`);
+ let extra='';
+ if(sel.includes('생일')){
+  const mm=plan.month.slice(5,7);
+  const people=list('members').filter(x=>(x[1].birth||'').slice(5,7)===mm)
+   .sort((a,b)=>String(a[1].birth).slice(8,10).localeCompare(String(b[1].birth).slice(8,10)));
+  extra=`<h4>🎂 ${Number(mm)}월 생일자</h4>`+(people.length?people.map(x=>`<div class="row"><span><b>${esc(x[1].name)}</b> <small>${memberKind(x[1])}${x[1].group?' · '+classIcon(x[1].group)+' '+esc(x[1].group):''}</small></span><b>${Number(String(x[1].birth).slice(5,7))}월 ${Number(String(x[1].birth).slice(8,10))}일</b></div>`).join('')
+   :'<p>앱에 등록된 이달 생일자가 없습니다. 교인 등록에서 생년월일을 넣어 주세요.</p>');
+  add('진행','매월 첫 주일, 생일자를 이름으로 부르고 선물·케익으로 축하');
+ }else if(sel.includes('겨울나들이')){
+  add('날짜','2027년 1월 16일 토요일');add('장소','천안 상록리조트 씽씽 눈썰매장');add('방식','당일 왕복');add('예산','1,200,000원');
+ }else if(sel.includes('THE BASIC')){
+  const lesson=Number((sel.match(/(\d+)과/)||[])[1]||0);const known=LESSON_KNOWN[lesson];
+  if(known){add('과',lesson+'과');add('제목','‘'+known[0]+'’');add('본문',known[1])}
+  add('무엇','단원 5주차 신앙의 기초 훈련');
+  add('내용','핵심 신앙 가치를 배우고 말씀 위에 신앙의 뿌리를 깊게 내리는 시간');
+  add('진행','예배 말씀과 반별 공과(11:35~12:00)를 같은 과로 진행');
+  add('남길 것','핵심 한 문장을 공과책에 적고 달란트 도장 찍기');
+  add('비용','추가 비용 0원 · 팻머스 멤버십 기본 제공');
+ }else if(sel.includes('월례회')){
+  add('순서','재정보고 → 출석 보고 → 다음달 계획');
+  extra='<p><button onclick="go(\'monthly\')">월례회 자료 열기</button></p>';
+ }else if(sel.includes('여름성경학교')&&!sel.includes('홍보')&&!sel.includes('준비')){
+  add('날짜','2027년 7월 17일 토요일 ~ 19일 월요일');add('기간','3일');
+ }else if(sel.includes('물놀이')){
+  add('날짜','2027년 7월 24일 토요일');add('내용','여름성경학교 다음 주 물놀이 활동');
+ }else if(sel.includes('야외예배')){
+  add('날짜','2027년 4월 25일 주일');add('상태','의견 단계 · 장소 미정');add('준비','간단한 게임 준비');add('장소 후보','배수지공원 · 한라비발디 뒤 공원 · 체육관');
+ }else if(sel.includes('앤드류')||sel.includes('친구')){
+  add('기간','10월 첫 주부터 시작');add('친구초청','2027년 10월 31일');
+  add('흐름','40~43과 전도설교 · 44과 복음설교와 친구 초청 주일');
+ }else if(sel.includes('홀리파티')){
+  add('날짜','2027년 11월 21일 주일');add('성격','추수감사절 전도축제 후속 프로그램 · 연 1회');
+ }else if(sel.includes('전교인성탄절예배')){
+  add('날짜','2027년 12월 25일 토요일');add('구분','교회 전체 예배');
+ }else if(sel.includes('말씀암송')||sel.includes('골든벨')){
+  add('진행','이달의 말씀 1구절을 매주 반복해 외우고 월말에 확인');
+  add('공과','반별 공과에서 티처북 큐카드로 성경 골든벨');
+ }
+ return `<div class="warn" style="font-size:17px"><b>📌 ${esc(sel)}</b><br><small>${monthLabel(plan.month)} · ${esc(plan.unit)}</small>${rows.join('')}${extra}</div>`;
+}
+function nextMonthPlanHtml(m){
+ const plan=nextMonthPlan(m);
+ if(!plan)return '';
+ const url=dashboardUrlForDept(S.deptId);
+ return `<div class="card" style="border:2px solid #bfdbfe"><div class="classhead"><div style="cursor:pointer" onclick="openPlan('${plan.month}','')"><h3>🗓️ 다음달 계획 · ${monthLabel(plan.month)} ›</h3><small>${esc(plan.unit)} · 행사를 누르면 내용이 열립니다</small></div>${url?`<button class="sub" onclick="openDashboard(decodeURIComponent('${encodeURIComponent(url)}'))">대시보드 열기</button>`:''}</div>
+ <div class="menu" style="margin-top:10px">${plan.items.map((x,i)=>`<button onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><i>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]}</i>${esc(x)}</button>`).join('')}</div></div>`;
+}
+function nextMonthPlanText(m){
+ const plan=nextMonthPlan(m);
+ if(!plan)return '';
+ return '\n\n■ 다음달 계획 ('+monthLabel(plan.month)+')\n'+plan.unit+'\n'+plan.items.map(x=>'· '+x).join('\n');
+}
+function monthLabel(m){const p=String(m||'').split('-');return p.length===2?p[0]+'년 '+Number(p[1])+'월':m}
+function monthStats(m){
+ const mems=list('members');
+ const kids=mems.filter(x=>isChildMember(x[1]));
+ const teachers=mems.filter(x=>isTeacherMember(x[1]));
+ const officers=mems.filter(x=>isOfficerMember(x[1]));
+ const targetIds=new Set((isClassDept()?kids:mems).map(x=>x[0]));
+ const recMap={};
+ Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+  const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+  if(!date.startsWith(m))return;
+  if(isClassDept()&&service!=='주일예배'&&service!=='유초등부')return;
+  const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
+  Object.keys(rec||{}).forEach(id=>{recMap[k].ids[id]=1});
+ });
+ const sessions=Object.values(recMap).sort((a,b)=>a.date.localeCompare(b.date));
+ const attTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).filter(id=>targetIds.has(id)).length,0);
+ const teacherIds=new Set(teachers.map(x=>x[0]));
+ const teacherAttTotal=sessions.reduce((a,r)=>a+Object.keys(r.ids).filter(id=>teacherIds.has(id)).length,0);
+ const teacherAttAvg=sessions.length?teacherAttTotal/sessions.length:0;
+ const teacherAttRate=teachers.length&&sessions.length?teacherAttAvg/teachers.length*100:0;
+ const attAvg=sessions.length?attTotal/sessions.length:0;
+ const denom=targetIds.size;
+ const attRate=denom&&sessions.length?attAvg/denom*100:0;
+ const classAtt={};
+ deptClassNames().forEach(g=>classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0});
+ kids.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].kids++});
+ teachers.forEach(x=>{const g=classNameOf(x[1])||'(반 없음)';if(!classAtt[g])classAtt[g]={kids:0,teachers:0,total:0,avg:0,rate:0};classAtt[g].teachers++});
+ sessions.forEach(r=>Object.keys(r.ids).forEach(id=>{const mem=D().members[id];if(!mem)return;const g=classNameOf(mem)||'(반 없음)';if(!classAtt[g])return;if(isChildMember(mem))classAtt[g].total++;if(isTeacherMember(mem))classAtt[g].teacherTotal=(classAtt[g].teacherTotal||0)+1}));
+ Object.values(classAtt).forEach(v=>{v.avg=sessions.length?v.total/sessions.length:0;v.rate=v.kids&&sessions.length?v.avg/v.kids*100:0;v.teacherAvg=sessions.length?(v.teacherTotal||0)/sessions.length:0;v.teacherRate=v.teachers&&sessions.length?v.teacherAvg/v.teachers*100:0});
+ const income=sumMonth('offerings',m),expense=sumMonth('expenses',m);
+ const incomeTypes={};INCOME_TYPES.forEach(t=>incomeTypes[t]=sumIncomeType(t,m));
+ const offeringTypes={};OFFERING_TYPES.forEach(t=>offeringTypes[t]=sumOfferingType(t,m));
+ const expenseCats={};EXPENSE_CATS.forEach(c=>expenseCats[c]=sumExpenseCat(c,m));
+ const talentRows=Object.values(D().talentLedger||{}).filter(o=>(o.date||'').startsWith(m));
+ const talentPlus=talentRows.filter(o=>Number(o.amount)>0).reduce((a,o)=>a+Number(o.amount),0);
+ const talentMinus=Math.abs(talentRows.filter(o=>Number(o.amount)<0).reduce((a,o)=>a+Number(o.amount),0));
+ const bals=talentBalances();
+ const talentBalance=bals.reduce((a,b)=>a+b.balance,0);
+ const visits=list('visits').filter(x=>(x[1].date||'').startsWith(m)).length;
+ const prayersNew=allPrayers().filter(x=>(x.o.date||'').startsWith(m)).length;
+ const prayersAnswered=allPrayers().filter(x=>(x.o.answeredAt||'').startsWith(m)).length;
+ const praying=allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length;
+ const registered=mems.filter(x=>String(x[1].regDate||x[1].date||'').startsWith(m));
+ const newKids=registered.filter(x=>isChildMember(x[1]));
+ const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===m.slice(5,7));
+ return {month:m,members:mems.length,kids:kids.length,teachers:teachers.length,officers:officers.length,
+  sessions:sessions.length,attTotal,attAvg,attRate,teacherAttTotal,teacherAttAvg,teacherAttRate,classAtt,income,expense,diff:income-expense,
+  incomeTypes,offeringTypes,expenseCats,talentPlus,talentMinus,talentNet:talentPlus-talentMinus,
+  talentBalance,talentAvg:bals.length?talentBalance/bals.length:0,visits,prayersNew,prayersAnswered,praying,
+  registered:registered.length,newKids:newKids.length,birthdays:birthdays.length};
+}
+function deltaText(cur,prev,unit,digits){
+ const d=Number(cur||0)-Number(prev||0);
+ const fmt=v=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0});
+ if(Math.abs(d)<0.05)return '변화 없음';
+ return (d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+(unit||'');
+}
+function monthlyReportText(m){
+ const cur=monthStats(m),prev=monthStats(shiftMonth(m,-1));
+ const lines=[];
+ lines.push('['+deptName(S.deptId)+' 월례회 자료] '+monthLabel(m));
+ lines.push('지난달('+monthLabel(prev.month)+')과 이번달('+monthLabel(cur.month)+') 비교');
+ lines.push('');
+ if(can('financeView')){
+  lines.push('');
+  lines.push('■ 재정보고');
+  lines.push('수입 '+won(prev.income)+' → '+won(cur.income)+' ('+deltaText(cur.income,prev.income,'원')+')');
+  lines.push('지출 '+won(prev.expense)+' → '+won(cur.expense)+' ('+deltaText(cur.expense,prev.expense,'원')+')');
+  lines.push('차액 '+won(prev.diff)+' → '+won(cur.diff)+' ('+deltaText(cur.diff,prev.diff,'원')+')');
+  lines.push('수입 구분: '+INCOME_TYPES.map(t=>t+' '+won(cur.incomeTypes[t])).join(', '));
+  lines.push('지출 분류: '+EXPENSE_CATS.filter(c=>cur.expenseCats[c]).map(c=>c+' '+won(cur.expenseCats[c])).join(', '));
+ }
+ if(can('attendance')){
+  lines.push('');
+  lines.push('■ 출석 보고');
+  lines.push('아이 평균 '+prev.attAvg.toFixed(1)+'명 → '+cur.attAvg.toFixed(1)+'명');
+  lines.push('교사 평균 '+prev.teacherAttAvg.toFixed(1)+'명 → '+cur.teacherAttAvg.toFixed(1)+'명');
+  lines.push('아이 출석률 '+prev.attRate.toFixed(1)+'% → '+cur.attRate.toFixed(1)+'%');
+  Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).forEach(([g,v])=>{
+   const pv=prev.classAtt[g]||{avg:0,rate:0};
+   lines.push(classIcon(g)+' '+g+': 아이 '+v.kids+'명, 교사 '+v.teachers+'명, 평균 출석 '+pv.avg.toFixed(1)+'명 → '+v.avg.toFixed(1)+'명('+v.rate.toFixed(1)+'%)');
+  });
+ }
+ lines.push(nextMonthPlanText(m));
+ if(can('members')){
+  lines.push('■ 인원');
+  lines.push('아이 '+prev.kids+'명 → '+cur.kids+'명 ('+deltaText(cur.kids,prev.kids,'명')+')');
+  lines.push('교사 '+prev.teachers+'명 → '+cur.teachers+'명');
+  lines.push('새로 등록한 아이 '+cur.newKids+'명');
+ }
+ if(can('talent')&&talentEnabled()){
+  lines.push('');
+  lines.push('■ 달란트');
+  lines.push('적립 '+cur.talentPlus.toLocaleString()+', 사용 '+cur.talentMinus.toLocaleString()+', 현재 잔액 합계 '+cur.talentBalance.toLocaleString()+' (아이 평균 '+cur.talentAvg.toFixed(1)+')');
+ }
+ if(can('visits')||can('ministry')){
+  lines.push('');
+  lines.push('■ 심방·기도');
+  if(can('visits'))lines.push('심방 '+prev.visits+'건 → '+cur.visits+'건');
+  if(can('ministry')||canPrivatePrayer())lines.push('새 기도제목 '+cur.prayersNew+'건, 응답 '+cur.prayersAnswered+'건, 기도 중 '+cur.praying+'건');
+ }
+ return lines.join('\n');
+}
+async function copyMonthlyReport(){
+ const text=monthlyReportText(S.monthlyMonth||today().slice(0,7));
+ try{await navigator.clipboard.writeText(text);alert('월례회 자료를 복사했습니다.')}
+ catch(e){
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');alert('월례회 자료를 복사했습니다.')}catch(e2){alert('복사에 실패했습니다. 아래 자료를 직접 복사해 주세요.')}
+  ta.remove();
+ }
+}
+function downloadMonthlyReport(){
+ const m=S.monthlyMonth||today().slice(0,7);
+ const blob=new Blob(['\ufeff'+monthlyReportText(m)],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='월례회자료-'+deptName(S.deptId)+'-'+m+'.txt';a.click();
+}
+
+function headMemberSearch(){S.memberSearch=$('headSearch').value.trim();go('members')}
+function saveNotice(){const t=$('noticeTitle').value.trim(),b=$('noticeBody').value.trim();if(!t&&!b)return alert('공지 내용을 입력하세요');add('notices',{title:t||'공지',body:b,date:$('noticeDate').value||today(),byName:S.user?S.user.name:''});}
+function saveBoardPost(){
+ const t=$('boardTitle').value.trim(),b=$('boardBody').value.trim(),f=$('boardFile').files[0];
+ if(!t)return alert('제목을 입력하세요');
+ const done=(file)=>{add('board',{title:t,body:b,file:file||null,byName:S.user?S.user.name:'',date:today()})};
+ if(!f)return done(null);
+ if(f.size>700*1024)return alert('첨부 파일은 700KB 이하만 가능합니다. 큰 문서는 드라이브 링크를 본문에 적어 주세요.');
+ const r=new FileReader();r.onload=()=>done({name:f.name,data:r.result});r.readAsDataURL(f);
+}
+function saveMeetingNote(m){const txt=$('meetingNote').value;const obj={month:m,text:txt,byName:S.user?S.user.name:'',updatedAt:new Date().toISOString()};D().meetingNotes[m]=obj;persist('deptData/'+S.deptId+'/meetingNotes/'+m,obj);alert('회의록 메모를 저장했습니다.');render()}
+function downloadMonthlyExcel(){
+ const m=S.monthlyMonth||today().slice(0,7);
+ const rows=monthlyReportText(m).split('\n').map(l=>'"'+l.replace(/"/g,'""')+'"');
+ const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='월례회자료-'+deptName(S.deptId)+'-'+m+'.csv';a.click();
+}
+function downloadMonthlyDoc(){
+ const m=S.monthlyMonth||today().slice(0,7);
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body><pre style="font-family:Malgun Gothic;font-size:12pt;white-space:pre-wrap">'+esc(monthlyReportText(m))+'</pre></body></html>';
+ const blob=new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='월례회자료-'+deptName(S.deptId)+'-'+m+'.doc';a.click();
+}
+function noticesHtml(){
+ const items=list('notices').sort((a,b)=>String(b[1].date||'').localeCompare(String(a[1].date||'')));
+ const recent=items.filter(x=>(x[1].date||'')>=shiftMonth(today().slice(0,7),0)+'-01').slice(0,3);
+ if(!recent.length)return '';
+ return '<div class="card" style="border:2px solid #fde68a;background:#fffbeb"><h3>📢 이번 주 공지</h3>'+recent.map(x=>'<div class="row"><span><b>'+esc(x[1].title)+'</b><br><small>'+esc(x[1].body||'')+'</small></span><small>'+esc(x[1].date||'')+'</small></div>').join('')+'</div>';
+}
+function render(){
+ const myMember=(S.memberId&&D().members&&D().members[S.memberId])||Object.values(D().members||{}).find(x=>x.name===(S.user&&S.user.name))||{};
+ const myPosition=myMember.position&&![S.officerRole,'교사'].includes(myMember.position)?myMember.position:'';
+ const myOfficer=['부장','총무','회계'].includes(S.officerRole||myMember.officerRole)?(S.officerRole||myMember.officerRole):'';
+ const myRoles=[S.isOwner?'최고 관리자':isAdmin()?'관리자':'',myOfficer,(S.isTeacher||isTeacherMember(myMember))?'반교사'+((S.className||myMember.group)?' · '+(S.className||myMember.group):''):''].filter(Boolean);
+ $('who').textContent=S.user?(S.user.name+(myPosition?' '+myPosition:'')+(myRoles.length?' ('+myRoles.join(' · ')+')':'')):'';
+ $('headChurch').textContent='⛪ '+(S.data.meta.church||'교회 관리 시스템');
+ $('headAddMember').classList.toggle('hide',!can('members'));
+ $('churchName').textContent=(S.data.meta.church||'교회')+(S.deptId?' · '+deptName(S.deptId):'');
+ const code=S.deptId&&S.data.deptSecrets[S.deptId]?S.data.deptSecrets[S.deptId].invite:'';
+ $('inviteInfo').textContent=S.demo?'체험 모드 — 이 기기에만 저장됩니다.':(isAdmin()?((S.isOwner?'최고 관리자':'관리자')+' · '+deptName(S.deptId)+' 초대 코드: '+(code||'(없음 — 초대 링크 복사를 누르면 발급)')+' — 이 링크로 가입한 사람은 이 부서 자료만 봅니다.'):(Object.values(S.perms).some(Boolean)?deptName(S.deptId)+' '+(S.officerRole||'담당자')+(S.className?' · '+S.className:'')+' — 권한 있는 영역만 보입니다.':'관리자 승인 대기 중입니다. 관리자가 권한을 켜 주면 자료가 보입니다.'));
+ $('copyBtn').classList.toggle('hide',!isAdmin()||!S.deptId);
+ $('exportBtn').classList.toggle('hide',!can('export'));
+ if(isAdmin()&&!S.demo){
+  $('deptBox').innerHTML='<b>부서</b><div class="chips">'+Object.entries(S.data.departments).map(([id,d])=>`<button class="${S.deptId===id?'on':''}" onclick="switchDept('${id}')">${esc(d.name)}</button>`).join('')+'<button onclick="addDept()">＋ 부서 추가</button></div><small>관리자는 모든 부서를 볼 수 있습니다. 부서마다 초대 링크가 따로 있어 담당자는 자기 부서만 봅니다.</small>'+(S.deptId?'<div style="margin-top:10px"><b>'+esc(deptName(S.deptId))+' 대시보드 연결</b><input id="dashUrl" placeholder="https://... (비우면 연결 해제)" value="'+esc(dashboardUrlForDept(S.deptId))+'"><button class="sub" onclick="setDashboardUrl()">대시보드 링크 저장</button><label style="display:block;margin-top:10px"><input type="checkbox" style="width:auto" '+(talentEnabled(S.deptId)?'checked':'')+' onchange="setTalentEnabled(this.checked)"> 달란트 통장 사용 (유초등부는 기본 켜짐)</label></div>':'');
+  const permLabels=[['members','교인'],['finance','재정 입력·수정'],['financeView','재정 보기'],['ministry','기도·사역'],['visits','심방'],['attendance','출석'],['delete','삭제'],['export','엑셀'],['privatePrayer','비공개 기도(사역자)'],['talent','달란트']];
+  const ownerUid=S.data.meta.admin;
+  const owner=S.data.authMembers[ownerUid]||{};
+  const adminNames=Object.entries(S.data.authMembers||{}).filter(([uid,m])=>m.role==='admin'||uid===ownerUid).map(([uid,m])=>esc(m.name||m.email||uid)+(uid===ownerUid?' (최고)':'')).join(', ');
+  const rows=Object.entries(S.data.authMembers||{}).map(([uid,m])=>{
+   const p=Object.assign(noPerms(),m.perms||{});
+   const isAdm=m.role==='admin'||uid===ownerUid;
+   let btns='';
+   if(uid!==ownerUid&&uid!==S.user.uid){
+    if(!isAdm)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'admin\')">관리자 지정</button>';
+    if(isAdm&&S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="setRole(\''+uid+'\',\'member\')">관리자 해제</button>';
+    if(S.isOwner)btns+=' <button class="sub" style="padding:6px 10px;font-size:13px" onclick="transferOwner(\''+uid+'\')">최고 관리자 넘기기</button>';
+   }
+   const officer=['부장','총무','회계'].includes(m.officerRole)?m.officerRole:'';
+   const teacherChecked=!!m.isTeacher||m.officerRole==='교사';
+   const roleBadge=[officer,teacherChecked?'반교사':''].filter(Boolean).join(' · ');
+   const classOpts=m.deptId?classNamesForDept(m.deptId):[];
+   const officerHtml=isAdm?'':`<br><span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0">
+    <select id="officerRole-${uid}" style="width:auto;padding:8px"><option value="" ${!officer?'selected':''}>일반 담당자</option>${['부장','총무','회계'].map(r=>`<option value="${r}" ${officer===r?'selected':''}>${r}</option>`).join('')}</select>
+    <select id="officerClass-${uid}" style="width:auto;padding:8px"><option value="">담당 반 없음</option>${classOpts.map(c=>`<option value="${esc(c)}" ${m.className===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input id="officerClassNew-${uid}" placeholder="새 반 직접 입력" style="width:150px;padding:8px">
+    <label style="font-size:14px"><input type="checkbox" id="officerTeacher-${uid}" style="width:auto" ${teacherChecked?'checked':''}> 반교사 겸임</label>
+    <button class="sub" style="padding:8px 12px;font-size:13px" onclick="setOfficer('${uid}')">임원 지정·권한 적용</button></span>
+    <br><small>부장·총무: 부서 전체 보기·관리, 반별 수정 가능, 재정은 보기만 · 회계: 수입·지출 입력·수정 · 반교사 겸임: 임원과 함께 담당 반 아이들 출석·달란트·심방 관리</small>`;
+   return `<div class="row" style="align-items:flex-start"><span><b>${esc(m.name||m.email||uid)}</b> ${uid===ownerUid?'<small>[최고 관리자]</small>':isAdm?'<small>[관리자]</small>':roleBadge?'<span class="badge amber">'+esc(roleBadge)+(m.className?' · '+esc(m.className):'')+'</span>':''}<br><small>${esc(m.email||'')} · ${esc(m.deptId?deptName(m.deptId):'전체 부서')}</small>${officerHtml}${isAdm?(uid===ownerUid?'':'<br><label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" '+(p.privatePrayer?'checked':'')+' onchange="setPerm(\''+uid+'\',\'privatePrayer\',this.checked)"> 비공개 기도(사역자)</label>'):'<br>'+permLabels.map(([k,lb])=>`<label style="margin-right:8px;font-size:14px"><input type="checkbox" style="width:auto" ${p[k]?'checked':''} onchange="setPerm('${uid}','${k}',this.checked)"> ${lb}</label>`).join('')}<br>${btns}</span></div>`;
+  }).join('');
+  $('memberAdmin').innerHTML='<h3 style="margin:14px 0 4px">가입자 권한 관리</h3><small>최고 관리자: '+esc(owner.name||owner.email||ownerUid)+' · 관리자: '+adminNames+'</small>'+(rows||'<br><small>아직 가입한 담당자가 없습니다.</small>')+'<small>임원으로 지정하면 역할에 맞는 권한이 한 번에 적용됩니다. 그 뒤 체크박스로 사람마다 더 조정할 수 있습니다. 관리자 지정은 관리자가, 관리자 해제와 최고 관리자 넘기기는 최고 관리자만 할 수 있습니다.</small>';
+ }else{
+  $('deptBox').innerHTML=S.deptId?'<b>'+esc(deptName(S.deptId))+'</b> <small>자기 부서 자료만 보입니다.</small>':'';
+  $('memberAdmin').innerHTML='';
+ }
+ $('topCard').classList.toggle('hide',S.tab!=='settings');
+ const tabs=[['home','🏠','홈','']];
+ const myMemberRec=(S.memberId&&deptDataOf(S.deptId).members&&deptDataOf(S.deptId).members[S.memberId])||Object.values(deptDataOf(S.deptId).members||{}).find(o=>o&&S.user&&o.name===S.user.displayName);
+ const teacherNav=(S.isTeacher||(myMemberRec&&isTeacherMember(myMemberRec)))&&!isAdmin();
+ if(teacherNav){tabs.push(['kids','🧒','반','']);if(can('talent'))tabs.push(['talent','🪙','달란트',''])}
+ else{
+  if(can('members'))tabs.push(['members','👥','교인','']);
+  if(can('financeView'))tabs.push(['money','💰','재정','']);
+ }
+ if(can('visits')||can('ministry')||canPrivatePrayer())tabs.push(['care','🙏','사역','']);
+ if(can('attendance'))tabs.push(['att','✅','출석','']);
+ if(can('financeView')||can('members')||can('ministry')||can('visits')||can('attendance'))tabs.push(['report','📊','리포트','wideOnly']);
+ const subTabs=['settings','excel','import','groups','report','monthly','talent','kids','ask','allmembers','plan','board'];
+ if(!tabs.some(t=>t[0]===S.tab)&&!subTabs.includes(S.tab))S.tab='home';
+ if($('headDepts')){
+  let hd='';
+  if(isAdmin())hd+='<button class="sub" onclick="go(\'allmembers\')">⛪ 전교인</button>';
+  let depts=Object.entries(S.data.departments||{});
+  if(!isAdmin())depts=depts.filter(([id])=>id===S.myDeptId||id===S.deptId);
+  const dOrder=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};
+  depts.sort((a,b)=>dOrder(a[1].name)-dOrder(b[1].name));
+  hd+=depts.map(([id,d])=>'<button class="'+(id===S.deptId?'':'sub')+'" onclick="switchDept(\''+id+'\')">'+esc(d.name||'부서')+'</button>').join('');
+  $('headDepts').innerHTML=hd;
+ }
+ $('tabs').innerHTML=tabs.map(t=>`<button class="${t[3]} ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
+ const v=$('view');
+ if(!S.deptId&&S.tab!=='settings'){v.innerHTML='<div class="card">아직 부서가 없습니다.'+(isAdmin()?' 아래 버튼으로 첫 부서를 만드세요.<p><button onclick="addDept()">＋ 부서 추가</button></p>':'')+'</div>';return}
+ const thisMonth=today().slice(0,7);
+ if(S.tab==='home'){
+  const mems=can('members')?list('members'):[];
+  const active=mems.filter(x=>memberStatus(x[1])==='활동').length;
+  const bal=list('offerings').reduce((a,x)=>a+(+x[1].amount||0),0)-list('expenses').reduce((a,x)=>a+(+x[1].amount||0),0);
+  const praying=(can('ministry')||canPrivatePrayer())?allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length:0;
+  const birthdays=mems.filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7)).sort((a,b)=>(a[1].birth||'').slice(8).localeCompare((b[1].birth||'').slice(8)));
+  const stats=[];
+  if(can('members'))stats.push(['전체 교인',mems.length,'myeong','활동 '+active+'명',"go('members')",'home-members']);
+  if(can('financeView'))stats.push(['누적 잔액',bal,'won','수입-지출',"go('money')",'home-bal'],['이달 수입',sumMonth('offerings',thisMonth),'won','헌금·교회재정·찬조',"go('money',{finTab:'income'})",'home-in'],['이달 지출',sumMonth('expenses',thisMonth),'won','',"go('money',{finTab:'expense'})",'home-out']);
+  if(can('ministry')||canPrivatePrayer())stats.push(['기도 중',praying,'geon','미응답',"go('care',{careTab:'prayers'})",'home-pray']);
+  if(can('members'))stats.push(['이달 생일',birthdays.length,'myeong','',"S.memberFilter='이달생일';go('members')",'home-birth']);
+  const menu=[];
+  if(can('members'))menu.push(['👥','교인관리',"go('members')"]);
+  if(can('finance'))menu.push(['💵','수입입력',"go('money',{finTab:'income'})"],['🧾','지출입력',"go('money',{finTab:'expense'})"]);
+  else if(can('financeView'))menu.push(['💰','재정 보기',"go('money')"]);
+  if(can('visits'))menu.push(['🏠','심방기록',"go('care',{careTab:'visits'})"]);
+  if(can('ministry')||canPrivatePrayer())menu.push(['🙏','기도제목',"go('care',{careTab:'prayers'})"]);
+  if(can('attendance'))menu.push(['✅','출석체크',"go('att')"]);
+  if(can('financeView')||can('members'))menu.push(['📊','리포트',"go('report')"]);
+  if(can('members')||can('financeView')||can('attendance'))menu.push(['🗂️','월례회 자료',"go('monthly')"]);
+  if(can('export'))menu.push(['📗','Excel공유',"go('excel')"]);
+  if(can('members'))menu.push(['➕','교인등록',"go('members')"],['📥','엑셀가져오기',"go('import')"],['🌱','새신자',"S.memberFilter='새신자';go('members')"],['👨‍👩‍👧','모임·구역',"go('groups')"]);
+  if(talentEnabled()&&can('members'))menu.push(['🧒','아이들 한눈에',"S.kidId='';go('kids')"]);
+  if(talentEnabled()&&can('talent'))menu.push(['🪙','달란트통장',"go('talent')"]);
+  if(isAdmin())menu.push(['⛪','전교인',"go('allmembers')"]);
+  menu.push(['📌','게시판·공지',"go('board')"],['💬','질문하기',"go('ask')"]);
+  const menuOrder={'아이들 한눈에':0,'출석체크':1,'달란트통장':2,'심방기록':3,'수입입력':4,'재정 보기':4,'지출입력':5,'교인관리':6,'리포트':7,'월례회 자료':8,'기도제목':9,'질문하기':10,'교인등록':11,'엑셀가져오기':12,'새신자':13,'모임·구역':14,'Excel공유':15,'전교인':16};
+  menu.sort((a,b)=>(menuOrder[a[1]]??99)-(menuOrder[b[1]]??99));
+  const dashUrl=S.deptId?dashboardUrlForDept(S.deptId):'';
+  const acts=[];
+  const actDef=[['members','교인등록'],['offerings','수입입력'],['expenses','지출입력'],['visits','심방기록'],['prayers','기도제목'],['prayersPrivate','기도제목(비공개)'],['talentLedger','달란트']];
+  actDef.forEach(([k,label])=>{if(canKind(k))list(k).forEach(x=>acts.push({label,name:x[1].name||x[1].title||'',by:x[1].byName||'',when:(x[1].createdAt||x[1].date||'').slice(0,10),sort:x[1].createdAt||x[1].date||''}))});
+  acts.sort((a,b)=>b.sort.localeCompare(a.sort));
+  const nextVisits=can('visits')?list('visits').filter(x=>(x[1].nextDate||'')>=today()).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate)).slice(0,3):[];
+  const months6=[5,4,3,2,1,0].map(d=>shiftMonth(thisMonth,-d));
+  const vals6=months6.map(mm=>[sumMonth('offerings',mm),sumMonth('expenses',mm)]);
+  const max6=Math.max(1,...vals6.flat());
+  const attSeries=attendanceSeries(8);
+  const maxAtt=Math.max(1,...attSeries.map(r=>r.count));
+  const miniGraph=(can('financeView')||can('attendance'))?`<div class="card" style="cursor:pointer" onclick="go('report')"><h3>한눈에 보기</h3>
+  ${can('financeView')?`<small>최근 6개월 수입(파랑)·지출(주황)</small><div class="minibars">${months6.map((mm,i)=>`<div class="barcol"><small>${fmtShort(vals6[i][0])}</small><div class="barpair"><div class="bar" style="height:${Math.max(2,Math.round(vals6[i][0]/max6*56))}px"></div><div class="bar out" style="height:${Math.max(2,Math.round(vals6[i][1]/max6*56))}px"></div></div><small>${mm.slice(5)}월</small></div>`).join('')}</div>`:''}
+  ${can('attendance')&&attSeries.length?`<small>최근 출석 인원 추이</small><div class="minibars">${attSeries.map(r=>`<div class="barcol"><small>${r.count}명</small><div class="barpair"><div class="bar" style="height:${Math.max(2,Math.round(r.count/maxAtt*56))}px"></div></div><small>${r.date.slice(5)}</small></div>`).join('')}</div>`:''}
+  </div>`:'';
+  const homeOfficers=mems.filter(x=>isOfficerMember(x[1])||isTeacherMember(x[1]));
+  const officerHtml=homeOfficers.length?`<div class="card"><h3>부서 임원·교사</h3><div class="teacherstrip">${homeOfficers.map(x=>`<span class="teachercard">${avatarHtml(x[1],40)}<span><b>${esc(x[1].name)}</b> <span class="badge amber">${memberKind(x[1])}</span><small>${x[1].group?classIcon(x[1].group)+' '+esc(x[1].group):esc(deptName(S.deptId))}</small></span></span>`).join('')}</div></div>`:'';
+  const homeClasses=(talentEnabled()&&can('members'))?deptClassNames():[];
+  const classHtml=homeClasses.length?`<div class="card"><h3>반별 바로가기</h3><small>반 아이콘을 누르면 그 반으로 바로 들어갑니다.</small><div class="menu" style="margin-top:10px">${homeClasses.map(g=>{const ck=mems.filter(x=>isChildMember(x[1])&&classNameOf(x[1])===g).length;const ct=mems.filter(x=>isTeacherMember(x[1])&&classNameOf(x[1])===g).length;return `<button onclick="openClass('${esc(g)}')"><i>${classIcon(g)}</i><b>${esc(g)}</b><br><small>아이 ${ck}명 · 교사 ${ct}명</small></button>`}).join('')}</div></div>`:'';
+  const menuHtml=menu.length?`<div class="card"><h3>빠른 메뉴</h3><div class="menu">${menu.map(m=>`<button onclick="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join('')}</div></div>`:'';
+  v.innerHTML=`<div style="margin:4px 2px 8px"><small>지금 보는 부서</small> <b>${esc(deptName(S.deptId))}</b></div>`
+  +noticesHtml()+officerHtml
+  +classHtml
+  +dashboardBannerHtml()+menuHtml+nextMonthPlanHtml(today().slice(0,7))
+  +(stats.length?`<div class="grid">${stats.map(s2=>`<button class="stat" onclick="${s2[4]}"><span>${s2[0]}</span><b data-countup="${s2[1]}" data-format="${s2[2]}" data-count-key="${s2[5]}">${s2[2]==='won'?won(s2[1]):s2[1].toLocaleString()+(s2[2]==='myeong'?'명':'건')}</b>${s2[3]?'<small>'+s2[3]+'</small>':''}</button>`).join('')}</div>`:'<div class="card warn">관리자 승인 대기 중입니다. 관리자가 영역 권한을 켜 주면 자료가 보입니다.</div>')
+  +miniGraph
+  +((nextVisits.length||birthdays.length)?`<div class="card"><h3>챙길 것</h3>${nextVisits.map(x=>`<div class="row"><span>🏠 다음 심방 · <b>${esc(x[1].name)}</b></span><small>${esc(x[1].nextDate)}</small></div>`).join('')}${birthdays.slice(0,5).map(x=>`<div class="row"><span>🎂 ${esc(x[1].name)} <small>${esc((x[1].birth||'').slice(5))}</small></span>${x[1].phone?`<a href="tel:${esc(String(x[1].phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 12px;font-size:13px">전화걸기</button></a>`:''}</div>`).join('')}</div>`:'')
+  +`<div class="card"><h3>최근 활동</h3>${acts.slice(0,10).map(a=>`<div class="row"><span>${a.label} · ${esc(a.name)} <small>${a.by?'입력 '+esc(a.by):''}</small></span><small>${esc(a.when)}</small></div>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`;
+ }
+ if(S.tab==='allmembers'){
+  if(!isAdmin()){v.innerHTML='<div class="card warn">전교인 화면은 관리자만 볼 수 있습니다. 담당자는 자기 부서 교인만 봅니다.</div>';return}
+  const q=(S.allSearch||'').trim(),f=S.allDeptFilter||'';
+  const deptEntries=Object.entries(S.data.departments||{}).sort((a,b)=>{const o=n=>{const i=DEFAULT_DEPTS.indexOf(String(n||'').trim());return i<0?99:i};return o(a[1].name)-o(b[1].name)||String(a[1].name||'').localeCompare(String(b[1].name||''))});
+  const totalAll=deptEntries.reduce((a,[id])=>a+Object.keys(deptDataOf(id).members||{}).length,0);
+  const badge2=s=>s==='활동'?'green':s==='새신자'?'amber':s==='전출'?'red':'gray';
+  S._visibleSelKeys=deptEntries.filter(([id])=>!f||f===id).flatMap(([id])=>Object.entries(deptDataOf(id).members||{}).filter(([mid,o])=>!q||String(o.name||'').includes(q)).map(([mid])=>id+':'+mid));
+  v.innerHTML=`<div class="card"><h3>전교인 — 부서별 (전체 ${totalAll.toLocaleString()}명)</h3>
+  <input id="allSearch" placeholder="이름 검색" value="${esc(S.allSearch||'')}" oninput="S.allSearch=this.value;renderKeep('allSearch')">
+  <div class="chips"><button class="${!f?'on':''}" onclick="S.allDeptFilter='';render()">전체 부서</button>${deptEntries.map(([id,d])=>`<button class="${f===id?'on':''}" onclick="S.allDeptFilter='${id}';render()">${esc(d.name)} ${Object.keys(deptDataOf(id).members||{}).length}명</button>`).join('')}</div>${bulkBarHtml()}</div>`
+  +deptEntries.filter(([id])=>!f||f===id).map(([id,d])=>{
+   let mems=Object.entries(deptDataOf(id).members||{});
+   const cnt=mems.length;
+   if(q)mems=mems.filter(([mid,o])=>String(o.name||'').includes(q));
+   mems.sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||'')));
+   return `<div class="card"><h3>${esc(d.name)} <small>${cnt.toLocaleString()}명</small> <button class="sub" style="padding:6px 12px;font-size:13px" onclick="switchDept('${id}')">이 부서로 들어가기</button></h3>`
+   +(mems.map(([mid,o])=>`<div class="row" style="align-items:flex-start"><span>${selBox(id+':'+mid)}${avatarHtml(o,40)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} <span class="badge ${badge2(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(d.name)}</span><br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small></span><span style="white-space:nowrap"><select style="width:auto;padding:8px" onchange="moveMember('${id}','${mid}',this.value)"><option value="">부서 이동…</option>${deptEntries.filter(([tid])=>tid!==id).map(([tid,td])=>`<option value="${tid}">${esc(td.name)}(으)로</option>`).join('')}</select></span></div>`).join('')||'<p>교인이 없습니다.</p>')
+   +'</div>';
+  }).join('');
+ }
+ if(S.tab==='members'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 없습니다.</div>';return}
+  const ed=editObj('members')||{};
+  const q=S.memberSearch.trim();
+  let mems=list('members');
+  if(S.memberFilter==='이달생일')mems=mems.filter(x=>(x[1].birth||'').slice(5,7)===today().slice(5,7));
+  else if(S.memberFilter!=='전체')mems=mems.filter(x=>memberStatus(x[1])===S.memberFilter);
+  if(q)mems=mems.filter(x=>[x[1].name,x[1].phone,x[1].group,x[1].dept].some(f=>String(f||'').includes(q)));
+  const badge=s=>s==='활동'?'green':s==='새신자'?'amber':s==='전출'?'red':'gray';
+  const classDept=isClassDept();
+  const edKind=isTeacherMember(ed)?'교사':'아이';
+  const classOptions=deptClassNames();
+  S._visibleSelKeys=mems.map(x=>S.deptId+':'+x[0]);
+  v.innerHTML=`<div class="card"><h3>${S.edit&&S.edit.kind==='members'?'교인 수정':'교인 등록'}</h3>
+  <div class="formgrid">
+  <label>이름 *<input id="mName" value="${esc(ed.name||'')}" placeholder="이름"></label>
+  <div><label>사진</label><div style="display:flex;gap:10px;align-items:center;margin:6px 0">${avatarHtml({name:ed.name,photo:S._photo!==undefined?S._photo:ed.photo},64)}<span><label class="badge" style="cursor:pointer;padding:10px 14px;font-size:14px">📷 사진 선택 (카메라·앨범)<input type="file" accept="image/*" style="display:none" onchange="onPhotoPick(this)"></label> ${(S._photo!==undefined?S._photo:ed.photo)?'<button type="button" class="del" onclick="removePhoto()">사진 삭제</button>':''}<br><small>사진은 작게 줄여 저장됩니다. 이 부서 사람들만 봅니다.</small></span></div></div>
+  <label>전화<input id="mPhone" value="${esc(ed.phone||'')}" placeholder="010-0000-0000"></label>
+  <label>생년월일<input id="mBirth" type="date" value="${esc(ed.birth||'')}"></label>
+  <label>성별<select id="mGender"><option value="">선택안함</option>${['남','여'].map(g=>`<option ${ed.gender===g?'selected':''}>${g}</option>`).join('')}</select></label>
+  ${classDept?`<label>구분<select id="mMemberType"><option value="아이" ${edKind==='아이'?'selected':''}>아이</option><option value="교사" ${edKind==='교사'?'selected':''}>교사</option></select></label>`:''}
+  <label>직분<select id="mPosition">${POSITIONS.map(p=>`<option ${(ed.position||(classDept&&edKind==='아이'?'어린이':'성도'))===p?'selected':''}>${p}</option>`).join('')}</select></label>
+  <label>상태<select id="mStatus">${MEMBER_STATUS.map(s2=>`<option ${(ed.status||'활동')===s2?'selected':''}>${s2}</option>`).join('')}</select></label>
+  <label>${classDept?'반':'구역·셀'}<input id="mGroup" list="classNameList" value="${esc(ed.group||'')}" placeholder="${classDept?'예: 1반, 사랑반':'예: 1구역'}"><datalist id="classNameList">${classOptions.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist></label>
+  <label>부서<input id="mDept" value="${esc(ed.dept||deptName(S.deptId))}"></label>
+  <label>등록일<input id="mRegDate" type="date" value="${esc(ed.regDate||today())}"></label>
+  <label>가족<input id="mFamily" value="${esc(ed.family||'')}" placeholder="예: 배우자 홍길동"></label>
+  <label>주소<input id="mAddress" value="${esc(ed.address||'')}"></label>
+  <label>메모<input id="mMemo" value="${esc(ed.memo||'')}"></label>
+  </div>
+  <button onclick="saveMember()">${S.edit&&S.edit.kind==='members'?'수정 저장':'교인 등록'}</button>
+  ${S.edit&&S.edit.kind==='members'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}
+  <button class="sub" onclick="go('import')">엑셀 가져오기</button></div>
+  <div class="card"><input id="memberSearch" placeholder="이름·전화·${classDept?'반':'구역'}·부서 검색" value="${esc(S.memberSearch)}" oninput="S.memberSearch=this.value;renderKeep('memberSearch')">
+  <div class="chips">${['전체','활동','새신자','휴면','전출','이달생일'].map(f=>`<button class="${S.memberFilter===f?'on':''}" onclick="S.memberFilter='${f}';render()">${f}</button>`).join('')}</div>
+  <small>${mems.length}명 표시 중</small>${bulkBarHtml()}
+  ${mems.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span>${selBox(S.deptId+':'+x[0])}${avatarHtml(o,44)} <b>${esc(o.name)}</b> ${o.position?esc(o.position):''} ${classDept?`<span class="badge ${isTeacherMember(o)?'amber':'green'}">${memberKind(o)}</span>`:''} <span class="badge ${badge(memberStatus(o))}">${memberStatus(o)}</span> <span class="badge">${esc(o.dept||deptName(S.deptId))}</span>${classDept&&o.group?` <span class="badge">${esc(o.group)}</span>`:''}<br><small>${[o.phone,o.group,o.birth].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 10px;font-size:13px">전화걸기</button></a>`:''} ${editBtn('members',x[0])} ${delBtn('members',x[0])}</span></div>`}).join('')||'<p>교인이 없습니다.</p>'}</div>`;
+ }
+ if(S.tab==='money'){
+  if(!can('financeView')){v.innerHTML='<div class="card warn">재정 권한이 없습니다.</div>';return}
+  const m=S.finMonth,inSum=sumMonth('offerings',m),outSum=sumMonth('expenses',m);
+  const monthNav=(!can('finance')?'<div class="warn" style="margin:12px 0"><b>재정 보기 전용</b> · 수입·지출을 볼 수만 있고 입력·수정·삭제는 할 수 없습니다.</div>':'')+`<div class="card"><div class="monthnav"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,-1);render()">◀ 이전</button><input type="month" value="${m}" onchange="S.finMonth=this.value;render()"><button class="sub" onclick="S.finMonth=shiftMonth(S.finMonth,1);render()">다음 ▶</button></div>
+  <div class="grid" style="margin-top:12px"><div class="stat"><span>수입</span><b>${won(inSum)}</b></div><div class="stat"><span>지출</span><b>${won(outSum)}</b></div><div class="stat"><span>차액</span><b>${won(inSum-outSum)}</b></div></div>
+  <div class="tabs2"><button class="${S.finTab==='income'?'on':''}" onclick="S.finTab='income';render()">수입</button><button class="${S.finTab==='expense'?'on':''}" onclick="S.finTab='expense';render()">지출</button><button class="${S.finTab==='history'?'on':''}" onclick="S.finTab='history';render()">수정 이력</button></div></div>`;
+  if(S.finTab==='history'){
+   const logs=Object.entries(D().auditLog||{}).sort((a,b)=>String(b[1].at||'').localeCompare(String(a[1].at||''))).slice(0,200);
+   const fmtAt=iso=>{const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})};
+   v.innerHTML=monthNav+`<div class="card"><h3>🕘 재정 수정 이력 (${logs.length}건)</h3>
+   <small>누가 언제 무엇을 입력·수정·삭제했는지 남습니다. 이력은 지울 수 없습니다.</small>
+   ${logs.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.byName||'이름 없음')}</b> · ${esc(o.action||'')} · ${o.kind==='offerings'?'수입':'지출'}<br><small>${esc(fmtAt(o.at))}</small>
+   ${o.before?'<br><small>전: '+esc(o.before)+'</small>':''}${o.after?'<br><small>후: '+esc(o.after)+'</small>':''}
+   ${o.diff?'<br><b style="font-size:14px">바뀐 것: '+esc(o.diff)+'</b>':''}</span></div>`}).join('')||'<p>아직 재정 이력이 없습니다. 수입·지출을 입력하거나 수정하면 여기에 남습니다.</p>'}</div>`;
+  }else if(S.finTab==='income'){
+   const ed=editObj('offerings')||{};
+   const curType=incomeType(ed.name!==undefined||ed.type?ed:{type:'헌금'});
+   const curKind=offeringType(ed)||window._oKind||'주일헌금';window._oKind=curKind;
+   const legacySum=sumOfferingType('',m);
+   const rows=list('offerings').filter(x=>(x[1].date||'').startsWith(m));
+   v.innerHTML=monthNav+`<div class="card"><h3>${m} 수입 구분별 합계</h3>
+   ${INCOME_TYPES.map(t=>`<div class="row"><span><b>${t}</b></span><b>${won(sumIncomeType(t,m))}</b></div>`).join('')}
+   <h4 style="margin:14px 0 4px">헌금 종류별</h4>
+   ${OFFERING_TYPES.map(t=>`<div class="row"><span>&nbsp;&nbsp;${t}</span><span>${won(sumOfferingType(t,m))}</span></div>`).join('')}
+   ${legacySum?`<div class="row"><span>&nbsp;&nbsp;헌금 (종류 미지정)</span><span>${won(legacySum)}</span></div>`:''}</div>
+   ${can('finance')?`<div class="card"><h3>${S.edit&&S.edit.kind==='offerings'?'수입 수정':'수입 입력'}</h3>
+   <label>수입 구분<select id="oType" onchange="onIncomeTypeChange()">${INCOME_TYPES.map(t=>`<option ${curType===t?'selected':''}>${t}</option>`).join('')}</select></label>
+   <div id="oKindBox" style="display:${curType==='헌금'?'':'none'}"><label>헌금 종류</label><div class="chips" id="oKindChips">${OFFERING_TYPES.map(t=>`<button type="button" class="${curKind===t?'on':''}" onclick="setOfferingKind(this,'${t}')">${t}</button>`).join('')}</div></div>
+   <label id="oNameLabel">${curType==='헌금'?'헌금자 * (무명이면 무명 버튼)':curType==='찬조'?'찬조한 분/단체 *':curType==='교회 재정'?'출처 *':'이름/항목 *'}</label>
+   <input id="oName" list="memberNames" value="${esc(ed.name||'')}" placeholder="이름 검색 또는 직접 입력">${can('members')?memberDatalist():''}
+   <button class="sub" style="padding:8px 14px;font-size:14px" onclick="document.getElementById('oName').value='무명'">무명</button>
+   <label>금액 *<input id="oAmt" type="number" value="${ed.amount||''}" placeholder="금액"></label>
+   <div class="amtbtns">${[10000,30000,50000,100000,300000].map(n=>`<button type="button" class="sub" onclick="addAmtTo('oAmt',${n})">+${n/10000}만원</button>`).join('')}</div>
+   <div class="formgrid"><label>날짜<input id="oDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>방법<select id="oMethod">${PAY_METHODS.map(p=>`<option ${(ed.method||'현금')===p?'selected':''}>${p}</option>`).join('')}</select></label></div>
+   <label>메모<input id="oMemo" value="${esc(ed.memo||'')}"></label>
+   <button onclick="saveIncome()">${S.edit&&S.edit.kind==='offerings'?'수정 저장':'수입 저장'}</button>
+   ${S.edit&&S.edit.kind==='offerings'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>`:''}
+   <div class="card"><h3>${m} 수입 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(incomeLabel(o))}]</b> ${esc(o.name||'')}<br><small>${[o.date,o.method,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('offerings',x[0])} ${delBtn('offerings',x[0])}</span></div>`}).join('')||'<p>이달 수입이 없습니다.</p>'}</div>`;
+  }else{
+   const ed=editObj('expenses')||{};
+   const curCat=ed.category||window._eCat||'기타';window._eCat=curCat;
+   const rows=list('expenses').filter(x=>(x[1].date||'').startsWith(m));
+   v.innerHTML=monthNav+`<div class="card"><h3>${m} 지출 분류별 합계</h3>
+   ${EXPENSE_CATS.map(c=>`<div class="row"><span>${c}</span><span>${won(sumExpenseCat(c,m))}</span></div>`).join('')}</div>
+   ${can('finance')?`<div class="card"><h3>${S.edit&&S.edit.kind==='expenses'?'지출 수정':'지출 입력'}</h3>
+   <label>분류</label><div class="chips" id="eCatChips">${EXPENSE_CATS.map(c=>`<button type="button" class="${curCat===c?'on':''}" onclick="setExpenseCat(this,'${c}')">${c}</button>`).join('')}</div>
+   <label>금액 *<input id="eAmt" type="number" value="${ed.amount||''}" placeholder="금액"></label>
+   <div class="amtbtns">${[10000,30000,50000,100000,300000].map(n=>`<button type="button" class="sub" onclick="addAmtTo('eAmt',${n})">+${n/10000}만원</button>`).join('')}</div>
+   <div class="formgrid"><label>날짜<input id="eDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>지급처<input id="ePayee" value="${esc(ed.payee||ed.name||'')}" placeholder="지급처"></label></div>
+   <label>내용·메모<input id="eMemo" value="${esc(ed.memo||'')}"></label>
+   <button onclick="saveExpense()">${S.edit&&S.edit.kind==='expenses'?'수정 저장':'지출 저장'}</button>
+   ${S.edit&&S.edit.kind==='expenses'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>`:''}
+   <div class="card"><h3>${m} 지출 목록 (${rows.length}건)</h3>${rows.map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>[${esc(o.category||'기타')}]</b> ${esc(o.payee||o.name||'')}<br><small>${[o.date,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap"><b>${won(o.amount)}</b> ${editBtn('expenses',x[0])} ${delBtn('expenses',x[0])}</span></div>`}).join('')||'<p>이달 지출이 없습니다.</p>'}</div>`;
+  }
+ }
+ if(S.tab==='care'){
+  if(!can('visits')&&!can('ministry')&&!canPrivatePrayer()){v.innerHTML='<div class="card warn">사역 권한이 없습니다.</div>';return}
+  if(!can('visits'))S.careTab='prayers';
+  if(!can('ministry')&&!canPrivatePrayer())S.careTab='visits';
+  const tabs2=`<div class="tabs2">${can('visits')?`<button class="${S.careTab==='visits'?'on':''}" onclick="S.careTab='visits';render()">심방기록</button>`:''}${(can('ministry')||canPrivatePrayer())?`<button class="${S.careTab==='prayers'?'on':''}" onclick="S.careTab='prayers';render()">기도제목</button>`:''}</div>`;
+  if(S.careTab==='visits'&&can('visits')){
+   const ed=editObj('visits')||{};const curType=ed.visitType||window._vType||'가정';window._vType=curType;
+   v.innerHTML=tabs2+`<div class="card"><h3>${S.edit&&S.edit.kind==='visits'?'심방 수정':'심방 기록'}</h3>
+   <label>대상 *<input id="vName" list="memberNames" value="${esc(ed.name||'')}" placeholder="이름 검색 또는 직접 입력"></label>${can('members')?memberDatalist():''}
+   <div class="formgrid"><label>날짜<input id="vDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>심방자<input id="vVisitor" value="${esc(ed.visitor||'')}" placeholder="심방한 분"></label></div>
+   <label>종류</label><div class="chips" id="vTypeChips">${VISIT_TYPES.map(t=>`<button type="button" class="${curType===t?'on':''}" onclick="setVisitType(this,'${t}')">${t}</button>`).join('')}</div>
+   <label>다음 예정일<input id="vNext" type="date" value="${esc(ed.nextDate||'')}"></label>
+   <label>내용</label><div class="microw"><textarea id="vMemo" placeholder="심방 내용 (마이크 버튼을 눌러 말로 입력할 수 있어요)">${esc(ed.memo||'')}</textarea>${micBtn('vMemo')}</div>
+   <button onclick="saveVisit()">${S.edit&&S.edit.kind==='visits'?'수정 저장':'심방 저장'}</button>
+   ${S.edit&&S.edit.kind==='visits'?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>심방 목록</h3>${list('visits').map(x=>{const o=x[1];return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.name)}</b> <span class="badge">${esc(o.visitType||'가정')}</span><br><small>${[o.date,o.visitor?'심방자 '+o.visitor:'',o.nextDate?'다음 '+o.nextDate:'',o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${editBtn('visits',x[0])} ${delBtn('visits',x[0])}</span></div>`}).join('')||'<p>심방 기록이 없습니다.</p>'}</div>`;
+  }else{
+   const edKind=S.edit&&(S.edit.kind==='prayers'||S.edit.kind==='prayersPrivate')?S.edit.kind:null;
+   const ed=edKind?(D()[edKind][S.edit.id]||{}):{};
+   const curVis=edKind==='prayersPrivate'?'비공개':(ed.visibility||(can('ministry')?'공개':'비공개'));
+   v.innerHTML=tabs2+`<div class="card"><h3>${edKind?'기도 수정':'기도 제목'}</h3>
+   <label>제목 *<input id="pTitle" value="${esc(ed.title||'')}" placeholder="기도 제목"></label>
+   <label>대상자<input id="pName" list="memberNames" value="${esc(ed.name||'')}" placeholder="대상자 이름"></label>${can('members')?memberDatalist():''}
+   <label>내용</label><div class="microw"><textarea id="pMemo" placeholder="기도 내용 (마이크 버튼을 눌러 말로 입력할 수 있어요)">${esc(ed.memo||'')}</textarea>${micBtn('pMemo')}</div>
+   <div class="formgrid"><label>날짜<input id="pDate" type="date" value="${esc(ed.date||today())}"></label>
+   <label>상태<select id="pStatus">${['기도중','응답'].map(s2=>`<option ${prayerStatus(ed)===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
+   <label>공개 범위<select id="pVisibility">${can('ministry')?`<option ${curVis==='공개'?'selected':''}>공개</option>`:''}${canPrivatePrayer()?`<option ${curVis==='비공개'?'selected':''}>비공개</option>`:''}</select></label>
+   <small>비공개 기도는 최고 관리자와 사역자 권한이 있는 사람만 봅니다.</small><br>
+   <button onclick="savePrayer()">${edKind?'수정 저장':'기도 저장'}</button>
+   ${edKind?'<button class="sub" onclick="cancelEdit()">취소</button>':''}</div>
+   <div class="card"><h3>기도 목록</h3>${allPrayers().map(x=>{const o=x.o;const st=prayerStatus(o);const priv=x.kind==='prayersPrivate';return `<div class="row" style="align-items:flex-start"><span><b>${esc(o.title||o.memo||o.name||'')}</b> <span class="badge ${st==='응답'?'green':'amber'}">${st}</span> <span class="badge ${priv?'red':''}">${priv?'비공개':'공개'}</span><br><small>${[o.name,o.date,o.byName?'입력 '+o.byName:'',o.updatedBy?'최종 수정 '+o.updatedBy:''].filter(Boolean).map(esc).join(' · ')}</small>${o.title&&o.memo?'<br><small>'+esc(o.memo)+'</small>':''}</span><span style="white-space:nowrap">${st==='기도중'?`<button class="sub" style="padding:6px 10px;font-size:13px" onclick="markAnswered('${x.id}','${x.kind}')">응답으로 표시</button>`:''} ${editBtn(x.kind,x.id)} ${delBtn(x.kind,x.id)}</span></div>`}).join('')||'<p>기도 제목이 없습니다.</p>'}</div>`;
+  }
+ }
+ if(S.tab==='att'){
+  if(!can('attendance')){v.innerHTML='<div class="card warn">출석 권한이 없습니다.</div>';return}
+  attLoadDraft();
+  const mems=can('members')?list('members'):[];
+  const q=S.attSearch.trim();
+  const shown=mems.filter(x=>!q||String(x[1].name||'').includes(q)).filter(x=>!S.attClass||classNameOf(x[1])===S.attClass||isTeacherMember(x[1])&&classNameOf(x[1])===S.attClass);
+  const count=Object.keys(S.attDraft||{}).length;
+  const teacherMems=mems.filter(x=>isTeacherMember(x[1])||isOfficerMember(x[1]));
+  const kidMems=mems.filter(x=>isChildMember(x[1]));
+  const teacherCount=teacherMems.filter(x=>S.attDraft[x[0]]).length;
+  const kidCount=kidMems.filter(x=>S.attDraft[x[0]]).length;
+  const attBtn=x=>`<button class="${S.attDraft[x[0]]?'on':''}" onclick="attToggle('${x[0]}')">${esc(x[1].name)}${S.attDraft[x[0]]?' ✓':''}<br><small>${isClassDept()?(x[1].group?classIcon(x[1].group)+' '+esc(x[1].group)+' · ':'')+memberKind(x[1]):esc(x[1].group||'')}</small></button>`;
+  const shownTeachers=shown.filter(x=>isTeacherMember(x[1])||isOfficerMember(x[1]));
+  const shownKids=shown.filter(x=>isChildMember(x[1]));
+  const shownOthers=shown.filter(x=>!isTeacherMember(x[1])&&!isOfficerMember(x[1])&&!isChildMember(x[1]));
+  v.innerHTML=`<div class="card"><h3>출석 체크</h3>
+  <div class="formgrid"><label>날짜<input type="date" value="${S.attDate}" onchange="S.attDate=this.value;S.attKey='';render()"></label>
+  <label>예배<select onchange="S.attService=this.value;S.attKey='';render()">${SERVICES.map(s2=>`<option ${S.attService===s2?'selected':''}>${s2}</option>`).join('')}</select></label></div>
+  ${can('members')?`${isClassDept()?`<div class="chips"><button class="${!S.attClass?'on':''}" onclick="S.attClass='';render()">전체 반</button>${deptClassNames().map(g=>`<button class="${S.attClass===g?'on':''}" onclick="S.attClass='${esc(g)}';render()">${classIcon(g)} ${esc(g)}</button>`).join('')}</div><small>반 선생님·부장·총무 모두 반별로 출결을 체크할 수 있습니다.</small>`:''}<input id="attSearch" placeholder="이름 검색" value="${esc(S.attSearch)}" oninput="S.attSearch=this.value;renderKeep('attSearch')">
+  <p><b>출석 ${count}명</b> / 전체 ${mems.length}명 · 교사·임원 ${teacherCount}/${teacherMems.length}명 · 아이 ${kidCount}/${kidMems.length}명</p>
+  ${isClassDept()?`<h4>👩‍🏫 교사·임원 출석</h4><div class="attgrid">${shownTeachers.map(attBtn).join('')||'<p>등록된 교사·임원이 없습니다. 교인 등록에서 구분을 교사로 정하거나 임원으로 지정하세요.</p>'}</div>
+  <h4>🧒 아이 출석</h4><div class="attgrid">${shownKids.map(attBtn).join('')||'<p>등록된 아이가 없습니다.</p>'}</div>
+  ${shownOthers.length?`<h4>그 밖의 교인</h4><div class="attgrid">${shownOthers.map(attBtn).join('')}</div>`:''}`
+  :`<div class="attgrid">${shown.map(attBtn).join('')||'<p>교인이 없습니다. 먼저 교인을 등록하세요.</p>'}</div>`}
+  <button class="sub" onclick="attAll(true)">전체 선택</button> <button class="sub" onclick="attAll(false)">전체 해제</button> <button onclick="attSave()">출석 저장</button>`
+  :'<p>교인 명단을 보려면 교인 권한도 필요합니다. 관리자에게 요청하세요.</p>'}</div>`;
+ }
+ if(S.tab==='plan'){
+  const plan=planForMonth(S.planMonth||shiftMonth(today().slice(0,7),1));
+  if(!plan){v.innerHTML='<div class="card warn">이 부서의 다음달 계획이 아직 없습니다.</div>';}
+  else{
+   const url=dashboardUrlForDept(S.deptId);
+   const sel=S.planItem&&plan.items.includes(S.planItem)?S.planItem:'';
+   v.innerHTML=`<div class="card" id="planDetail" style="border:2px solid #bfdbfe">
+   <button class="sub" onclick="go('home')">← 홈으로</button>
+   <h3 style="margin-top:12px">🗓️ ${monthLabel(plan.month)} 계획</h3>
+   <p><b>${esc(plan.unit)}</b></p>
+   ${sel?eventDetailHtml(plan,sel):'<p>아래 행사를 누르면 그 행사 내용이 여기에 표시됩니다.</p>'}
+   <h4>📖 이달 교육 내용</h4>
+   ${planLessons(plan).map(x=>`<div class="row"><span><b>${Number(plan.month.slice(5,7))}월 ${x.day}일 · ${x.lesson}과</b>${x.title?' ‘'+esc(x.title)+'’':''}<br><small>${esc(x.stage)}${x.passage?' · '+esc(x.passage):''} · ${esc(stageMeaning(x.stage))}</small></span><span>${x.stage==='THE BASIC'?'<span class="badge amber">THE BASIC</span>':''}</span></div>`).join('')}
+   <h4>이달 행사 내용</h4>
+   ${plan.items.map((x,i)=>`<div class="row" style="cursor:pointer;${x===sel?'background:#eff6ff;border-radius:12px;padding-left:10px;padding-right:10px':''}" onclick="openPlan('${plan.month}',decodeURIComponent('${encodeURIComponent(x)}'))"><span><b>${['📌','🎂','🙏','📖','🤝','🏆'][i%6]} ${esc(x)}</b></span><span>${x===sel?'선택됨':'›'}</span></div>`).join('')}
+   <p style="margin-top:14px"><button class="sub" onclick="go('monthly')">월례회 자료로</button></p>
+   </div>`;
+  }
+ }
+ if(S.tab==='monthly'){
+  if(!can('members')&&!can('financeView')&&!can('attendance')){v.innerHTML='<div class="card warn">월례회 자료를 볼 권한이 없습니다.</div>';return}
+  const m=S.monthlyMonth||today().slice(0,7);
+  const cur=monthStats(m),prev=monthStats(shiftMonth(m,-1));
+  const row=(label,p,c,unit,digits)=>`<div class="row"><span>${label}</span><span style="text-align:right"><small>${monthLabel(prev.month)}</small> <b>${Number(p||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0})}${unit||''}</b> → <small>${monthLabel(cur.month)}</small> <b style="color:#1d4ed8">${Number(c||0).toLocaleString(undefined,{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0})}${unit||''}</b><br><small>${deltaText(c,p,unit,digits)}</small></span></div>`;
+  const wonRow=(label,p,c)=>`<div class="row"><span>${label}</span><span style="text-align:right"><small>${monthLabel(prev.month)}</small> <b>${won(p)}</b> → <small>${monthLabel(cur.month)}</small> <b style="color:#1d4ed8">${won(c)}</b><br><small>${deltaText(c,p,'원')}</small></span></div>`;
+  const maxAtt=Math.max(1,prev.attAvg,cur.attAvg);
+  const maxFin=Math.max(1,prev.income,cur.income,prev.expense,cur.expense);
+  v.innerHTML=dashboardBannerHtml()+`<div class="card"><div class="classhead"><div><h3>🗂️ ${esc(deptName(S.deptId))} 월례회 자료</h3><small>지난달 통계와 이번달 통계를 한눈에 비교합니다. 재정보고 · 출석 보고 · 다음달 계획 순서로 보여줍니다.</small></div>
+  <span><button class="sub" onclick="copyMonthlyReport()">자료 복사</button> <button class="sub" onclick="downloadMonthlyExcel()">엑셀 받기</button> <button class="sub" onclick="downloadMonthlyDoc()">문서 받기</button> <button onclick="window.print()">인쇄</button></span></div>
+  <div class="monthnav"><button class="sub" onclick="S.monthlyMonth=shiftMonth(S.monthlyMonth||'${m}',-1);render()">◀ 이전 달</button><input type="month" value="${m}" onchange="S.monthlyMonth=this.value;render()"><button class="sub" onclick="S.monthlyMonth=shiftMonth(S.monthlyMonth||'${m}',1);render()">다음 달 ▶</button></div>
+  <div class="grid" style="margin-top:12px">
+  ${can('financeView')?`<div class="stat"><span>이번달 수입</span><b>${won(cur.income)}</b><small>지난달 ${won(prev.income)} · ${deltaText(cur.income,prev.income,'원')}</small></div>
+  <div class="stat"><span>이번달 지출</span><b>${won(cur.expense)}</b><small>지난달 ${won(prev.expense)} · ${deltaText(cur.expense,prev.expense,'원')}</small></div>
+  <div class="stat"><span>이번달 차액</span><b>${won(cur.diff)}</b><small>지난달 ${won(prev.diff)} · ${deltaText(cur.diff,prev.diff,'원')}</small></div>`:''}
+  ${can('attendance')?`<div class="stat"><span>이번달 평균 출석</span><b>${cur.attAvg.toFixed(1)}명</b><small>${cur.sessions}회 · 출석률 ${cur.attRate.toFixed(1)}% · 지난달 ${prev.attAvg.toFixed(1)}명</small></div>`:''}
+  ${can('members')?`<div class="stat"><span>아이 / 교사</span><b>${cur.kids}명 / ${cur.teachers}명</b><small>새로 등록한 아이 ${cur.newKids}명</small></div>`:''}
+  </div></div>
+  ${can('financeView')?`<div class="card"><h3>💰 재정보고</h3>
+  <div class="hbar"><span>지난달 수입</span><div class="track"><div class="fill" style="width:${Math.round(prev.income/maxFin*100)}%"></div></div><b>${won(prev.income)}</b></div>
+  <div class="hbar"><span>이번달 수입</span><div class="track"><div class="fill" style="width:${Math.round(cur.income/maxFin*100)}%;background:#16a34a"></div></div><b>${won(cur.income)}</b></div>
+  <div class="hbar"><span>지난달 지출</span><div class="track"><div class="fill" style="width:${Math.round(prev.expense/maxFin*100)}%;background:#f59e0b"></div></div><b>${won(prev.expense)}</b></div>
+  <div class="hbar"><span>이번달 지출</span><div class="track"><div class="fill" style="width:${Math.round(cur.expense/maxFin*100)}%;background:#dc2626"></div></div><b>${won(cur.expense)}</b></div>
+  ${wonRow('수입',prev.income,cur.income)}
+  ${wonRow('지출',prev.expense,cur.expense)}
+  ${wonRow('차액',prev.diff,cur.diff)}
+  <h4>이번달 수입 구분</h4>
+  ${INCOME_TYPES.map(t=>wonRow(t,prev.incomeTypes[t],cur.incomeTypes[t])).join('')}
+  <h4>이번달 헌금 종류</h4>
+  ${OFFERING_TYPES.map(t=>wonRow(t,prev.offeringTypes[t],cur.offeringTypes[t])).join('')}
+  <h4>이번달 지출 분류</h4>
+  ${EXPENSE_CATS.map(c=>wonRow(c,prev.expenseCats[c],cur.expenseCats[c])).join('')}
+  ${!can('finance')?'<div class="warn">재정 보기 전용입니다. 입력·수정·삭제는 회계와 관리자만 합니다.</div>':''}
+  </div>`:''}
+  ${can('attendance')?`<div class="card"><h3>✅ 출석 보고</h3>
+  <div class="hbar"><span>${monthLabel(prev.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(prev.attAvg/maxAtt*100)}%"></div></div><b>${prev.attAvg.toFixed(1)}명</b></div>
+  <div class="hbar"><span>${monthLabel(cur.month)} 평균</span><div class="track"><div class="fill" style="width:${Math.round(cur.attAvg/maxAtt*100)}%;background:#16a34a"></div></div><b>${cur.attAvg.toFixed(1)}명</b></div>
+  ${row('아이 평균',prev.attAvg,cur.attAvg,'명',1)}
+  ${row('교사 평균',prev.teacherAttAvg,cur.teacherAttAvg,'명',1)}
+  ${row('아이 출석률',prev.attRate,cur.attRate,'%',1)}
+  <h4>반별 출석</h4>
+  ${Object.entries(cur.classAtt).sort((a,b)=>classSort(a[0],b[0])).map(([g,val])=>{const pv=prev.classAtt[g]||{avg:0,rate:0};return `<div class="row"><span><b>${classIcon(g)} ${esc(g)}</b><br><small>아이 ${val.kids}명 · 교사 ${val.teachers}명</small></span><span style="text-align:right">평균 ${pv.avg.toFixed(1)}명 → <b>${val.avg.toFixed(1)}명</b><br><small>출석률 ${val.rate.toFixed(1)}% · ${deltaText(val.avg,pv.avg,'명',1)}</small></span></div>`}).join('')||'<p>반 자료가 없습니다.</p>'}
+  </div>`:''}
+  ${nextMonthPlanHtml(m)}
+  <div class="card"><h3>📌 그 밖의 통계</h3>
+  ${can('members')?row('전체 교인',prev.members,cur.members,'명')+row('아이',prev.kids,cur.kids,'명')+row('교사',prev.teachers,cur.teachers,'명')+row('새로 등록한 아이',prev.newKids,cur.newKids,'명')+row('생일인 사람',prev.birthdays,cur.birthdays,'명'):''}
+  ${can('talent')&&talentEnabled()?row('달란트 적립',prev.talentPlus,cur.talentPlus,'')+row('달란트 사용',prev.talentMinus,cur.talentMinus,'')+row('달란트 잔액 합계',prev.talentBalance,cur.talentBalance,''):''}
+  ${can('visits')?row('심방',prev.visits,cur.visits,'건'):''}
+  ${(can('ministry')||canPrivatePrayer())?row('새 기도제목',prev.prayersNew,cur.prayersNew,'건')+row('기도 응답',prev.prayersAnswered,cur.prayersAnswered,'건')+row('기도 중',prev.praying,cur.praying,'건'):''}
+  </div>
+  <div class="card"><h3>📝 월례회 회의록 메모</h3><small>안건·결정 사항·다음 달 준비를 적어 저장하세요. 복사·엑셀·문서 파일에도 함께 들어갑니다.</small><textarea id="meetingNote" rows="8" placeholder="예: 안건 1. 겨울나들이 차량 준비\n결정: ...">${esc(((D().meetingNotes||{})[m]||{}).text||'')}</textarea><p><button onclick="saveMeetingNote('${m}')">회의록 저장</button> ${((D().meetingNotes||{})[m]||{}).updatedAt?'<small>마지막 저장 '+esc(String(((D().meetingNotes||{})[m]).updatedAt).slice(0,16).replace('T',' '))+' · '+esc(((D().meetingNotes||{})[m]).byName||'')+'</small>':''}</p></div>
+  <div class="card"><h3>복사해서 쓰는 월례회 자료</h3><textarea rows="14" readonly>${esc(monthlyReportText(m))}</textarea>
+  <p><button onclick="copyMonthlyReport()">자료 복사</button> <button class="sub" onclick="downloadMonthlyReport()">파일 받기</button></p></div>`;
+ }
+ if(S.tab==='board'){
+  const notices=list('notices').sort((a,b)=>String(b[1].date||'').localeCompare(String(a[1].date||'')));
+  const posts=list('board').sort((a,b)=>String(b[1].createdAt||b[1].date||'').localeCompare(String(a[1].createdAt||a[1].date||'')));
+  v.innerHTML=`<div class="card"><h3>📢 공지 사항</h3><small>그 주 공지를 올리면 홈 맨 위에 뜹니다.</small>
+  <div class="formgrid"><label>날짜<input type="date" id="noticeDate" value="${today()}"></label><label>제목<input id="noticeTitle" placeholder="예: 이번 주일 공지"></label></div>
+  <label>내용<textarea id="noticeBody" rows="3" placeholder="공지 내용을 적으세요"></textarea></label>
+  <p><button onclick="saveNotice()">공지 올리기</button></p>
+  ${notices.map(x=>`<div class="row"><span><b>${esc(x[1].title)}</b><br><small>${esc(x[1].body||'')}</small><br><small>${esc(x[1].date||'')} · ${esc(x[1].byName||'')}</small></span>${delBtn('notices',x[0])}</div>`).join('')||'<p>아직 공지가 없습니다.</p>'}</div>
+  <div class="card"><h3>📌 게시판</h3><small>간단한 글과 문서 첨부(700KB 이하)를 올릴 수 있습니다.</small>
+  <label>제목<input id="boardTitle" placeholder="글 제목"></label>
+  <label>내용<textarea id="boardBody" rows="4" placeholder="내용을 적으세요"></textarea></label>
+  <label>문서 첨부<input type="file" id="boardFile"></label>
+  <p><button onclick="saveBoardPost()">글 올리기</button></p>
+  ${posts.map(x=>`<div class="row" style="align-items:flex-start"><span><b>${esc(x[1].title)}</b><br><small style="white-space:pre-wrap">${esc(x[1].body||'')}</small><br><small>${esc(x[1].date||'')} · ${esc(x[1].byName||'')}</small>${x[1].file?'<br><a href="'+x[1].file.data+'" download="'+esc(x[1].file.name)+'">📎 '+esc(x[1].file.name)+' 받기</a>':''}</span>${delBtn('board',x[0])}</div>`).join('')||'<p>아직 글이 없습니다.</p>'}</div>`;
+ }
+ if(S.tab==='report'){
+  const m=S.reportMonth;
+  let html=`<div class="card"><h3>리포트</h3><div class="monthnav"><button class="sub" onclick="S.reportMonth=shiftMonth(S.reportMonth,-1);render()">◀ 이전</button><input type="month" value="${m}" onchange="S.reportMonth=this.value;render()"><button class="sub" onclick="S.reportMonth=shiftMonth(S.reportMonth,1);render()">다음 ▶</button></div></div>`;
+  if(can('financeView')){
+   const inSum=sumMonth('offerings',m),outSum=sumMonth('expenses',m);
+   const months=[5,4,3,2,1,0].map(d=>shiftMonth(m,-d));
+   const vals=months.map(mm=>[sumMonth('offerings',mm),sumMonth('expenses',mm)]);
+   const max=Math.max(1,...vals.flat());
+   html+=`<div class="card"><div class="grid"><div class="stat"><span>${m} 수입</span><b data-countup="${inSum}" data-format="won" data-count-key="rep-in">${won(inSum)}</b></div><div class="stat"><span>${m} 지출</span><b data-countup="${outSum}" data-format="won" data-count-key="rep-out">${won(outSum)}</b></div><div class="stat"><span>차액</span><b data-countup="${inSum-outSum}" data-format="won" data-count-key="rep-diff">${won(inSum-outSum)}</b></div></div>
+   <h4>최근 6개월 수입·지출</h4><small>파랑 수입 · 주황 지출 (숫자는 수입)</small>
+   <div class="bars">${months.map((mm,i)=>`<div class="barcol"><small>${fmtShort(vals[i][0])}</small><div class="barpair"><div class="bar" title="수입 ${won(vals[i][0])}" style="height:${Math.max(2,Math.round(vals[i][0]/max*120))}px"></div><div class="bar out" title="지출 ${won(vals[i][1])}" style="height:${Math.max(2,Math.round(vals[i][1]/max*120))}px"></div></div><small>${mm.slice(5)}월</small></div>`).join('')}</div></div>`;
+   const maxIn=Math.max(1,...INCOME_TYPES.map(t=>sumIncomeType(t,m)));
+   const maxKind=Math.max(1,...OFFERING_TYPES.map(t=>sumOfferingType(t,m)),sumOfferingType('',m));
+   const maxCat=Math.max(1,...EXPENSE_CATS.map(c=>sumExpenseCat(c,m)));
+   html+=`<div class="card"><h3>수입 구분별 (${m})</h3>${INCOME_TYPES.map(t=>hbar(t,sumIncomeType(t,m),maxIn)).join('')}
+   <h4>헌금 종류별</h4>${OFFERING_TYPES.map(t=>hbar(t,sumOfferingType(t,m),maxKind)).join('')}${sumOfferingType('',m)?hbar('헌금(미지정)',sumOfferingType('',m),maxKind):''}
+   <h4>지출 분류별</h4>${EXPENSE_CATS.map(c=>hbar(c,sumExpenseCat(c,m),maxCat)).join('')}</div>`;
+  }
+  if(can('members')||can('ministry')||can('visits')){
+   const mems=can('members')?list('members'):[];
+   const maxStatus=Math.max(1,...MEMBER_STATUS.map(s2=>mems.filter(x=>memberStatus(x[1])===s2).length));
+   const prayingN=allPrayers().filter(x=>prayerStatus(x.o)==='기도중').length;
+   const answeredN=allPrayers().filter(x=>prayerStatus(x.o)==='응답').length;
+   const visitN=list('visits').filter(x=>(x[1].date||'').startsWith(m)).length;
+   html+=`<div class="card"><h3>교인 현황</h3>
+   ${can('members')?MEMBER_STATUS.map(s2=>{const n=mems.filter(x=>memberStatus(x[1])===s2).length;return `<div class="hbar"><span>${s2}</span><div class="track"><div class="fill" style="width:${Math.round(n/maxStatus*100)}%"></div></div><b>${n}명</b></div>`}).join(''):''}
+   ${(can('ministry')||canPrivatePrayer())?`<h4>기도</h4><div class="hbar"><span>기도 중</span><div class="track"><div class="fill" style="width:${Math.round(prayingN/Math.max(1,prayingN,answeredN)*100)}%"></div></div><b>${prayingN}건</b></div><div class="hbar"><span>응답</span><div class="track"><div class="fill" style="width:${Math.round(answeredN/Math.max(1,prayingN,answeredN)*100)}%;background:#16a34a"></div></div><b>${answeredN}건</b></div>`:''}
+   ${can('visits')?`<div class="row"><span>${m} 심방 건수</span><b data-countup="${visitN}" data-format="geon" data-count-key="rep-visit">${visitN}건</b></div>`:''}</div>`;
+  }
+  if(can('attendance')){
+   const recMap={};
+   Object.entries(D().attendance||{}).forEach(([key,rec])=>{
+    const date=key.slice(0,10),service=key.length>10?key.slice(11):'주일예배';
+    const k=date+'|'+service;recMap[k]=recMap[k]||{date,service,ids:{}};
+    Object.keys(rec||{}).forEach(id=>recMap[k].ids[id]=1);
+   });
+   const recs=Object.values(recMap).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+   const series=attendanceSeries(8);
+   const maxAtt=Math.max(1,...series.map(r=>r.count));
+   html+=`<div class="card"><h3>출석 추이 (최근 8회)</h3>
+   ${series.length?`<div class="bars">${series.map(r=>`<div class="barcol"><small>${r.count}명</small><div class="barpair"><div class="bar" title="${esc(r.date)} ${esc(r.service)} ${r.count}명" style="height:${Math.max(2,Math.round(r.count/maxAtt*120))}px"></div></div><small>${r.date.slice(5)}<br>${esc(r.service)}</small></div>`).join('')}</div>`:'<p>출석 기록이 없습니다.</p>'}
+   ${recs.map(r=>`<div class="row"><span>${esc(r.date)} · ${esc(r.service)}</span><b>${Object.keys(r.ids).length}명</b></div>`).join('')}</div>`;
+  }
+  if(isAdmin()&&Object.keys(S.data.departments).length>1){
+   const rows=Object.entries(S.data.departments).map(([id,d])=>({id,name:d.name,st:deptStats(id)}));
+   const maxIn=Math.max(1,...rows.map(r=>r.st.income));
+   html+=`<div class="card"><h3>부서별 비교 (관리자)</h3>
+   ${rows.map(r=>`<div style="padding:10px 0;border-bottom:1px solid #eef2f7"><b>${esc(r.name)}</b> <small>교인 ${r.st.members}명 · 이달 수입 ${won(r.st.income)} · 이달 지출 ${won(r.st.expense)} · 최근 출석 ${r.st.attDate?esc(r.st.attDate)+' '+esc(r.st.attService)+' '+r.st.attCount+'명':'없음'}</small><div class="hbar"><span>이달 수입</span><div class="track"><div class="fill" style="width:${Math.round(r.st.income/maxIn*100)}%"></div></div><b>${won(r.st.income)}</b></div></div>`).join('')}</div>`;
+  }
+  v.innerHTML=html;
+ }
+ if(S.tab==='excel'){
+  if(!can('export')){v.innerHTML='<div class="card warn">엑셀 다운로드 권한이 없습니다. 관리자에게 요청하세요.</div>';return}
+  v.innerHTML=`<div class="card"><h3>Excel공유 (CSV 내려받기)</h3>
+  <label>월별 자료 기준 월<input type="month" value="${S.excelMonth}" onchange="S.excelMonth=this.value;render()"></label>
+  <p><button onclick="exportCsvType('members')">교인명단</button></p>
+  <p><button onclick="exportCsvType('income')">월별 수입 (구분·종류 포함)</button></p>
+  <p><button onclick="exportCsvType('expense')">월별 지출</button></p>
+  <p><button onclick="exportCsvType('attendance')">출석 전체</button></p>
+  ${talentEnabled()?`<p><button onclick="exportCsvType('talent')">달란트 잔액 목록</button></p>`:''}
+  <small>엑셀에서 바로 열리는 CSV 파일로 내려받습니다.</small></div>`;
+ }
+ if(S.tab==='import'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  v.innerHTML=`<div class="card"><h3>엑셀 가져오기 (CSV)</h3>
+  <p>엑셀에서 <b>다른 이름으로 저장 → CSV</b>로 저장한 파일을 고르세요. 첫 줄에 제목이 있어야 하고, 이름(또는 성명)·구분(아이/교사)·반·전화·생년월일·직분 열을 자동으로 인식합니다.</p>
+  <input type="file" accept=".csv,text/csv" onchange="importCsvFile(this)">
+  <small>인식하는 열: 이름/성명, 구분, 전화/연락처/휴대폰, 생년월일/생일, 직분, 반/구역/셀, 부서, 성별, 상태, 주소, 가족, 메모</small></div>`;
+ }
+ if(S.tab==='groups'){
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  const byGroup={},byDept={};
+  list('members').forEach(x=>{const g=classNameOf(x[1])||(isClassDept()?'(반 없음)':'(구역 없음)'),d=x[1].dept||deptName(S.deptId);const label=x[1].name+(isClassDept()?'('+memberKind(x[1])+')':'');(byGroup[g]=byGroup[g]||[]).push(label);(byDept[d]=byDept[d]||[]).push(x[1].name)});
+  const section=(title,obj)=>`<div class="card"><h3>${title}</h3>${Object.entries(obj).sort((a,b)=>classSort(a[0],b[0])).map(([k,names])=>`<div class="row" style="align-items:flex-start"><span><b>${esc(k)}</b> <small>${names.length}명</small><br><small>${names.map(esc).join(', ')}</small></span></div>`).join('')||'<p>자료가 없습니다.</p>'}</div>`;
+  v.innerHTML=section(isClassDept()?'반별 교사·아이':'모임·구역별',byGroup)+section('부서별',byDept);
+ }
+ if(S.tab==='kids'){
+  if(!talentEnabled()){v.innerHTML='<div class="card warn">달란트 통장이 켜진 부서에서만 볼 수 있습니다.</div>';return}
+  if(!can('members')){v.innerHTML='<div class="card warn">교인 권한이 필요합니다.</div>';return}
+  const bals={};talentBalances().forEach(b=>bals[b.memberId||('name:'+b.name)]=b.balance);
+  const people=list('members').map(x=>({id:x[0],o:x[1],att:memberAttendance(x[0]),bal:bals[x[0]]||0,teacher:isTeacherMember(x[1]),officer:isOfficerMember(x[1]),child:isChildMember(x[1]),cls:classNameOf(x[1])||'(반 없음)'}));
+  const kids=people.filter(k=>k.child);
+  const teachers=people.filter(k=>k.teacher);
+  const officers=people.filter(k=>k.officer);
+  if(S.kidId){
+   const kid=people.find(k=>k.id===S.kidId);
+   if(kid){
+    const o=kid.o;
+    const classTeachers=teachers.filter(t=>t.cls===kid.cls);
+    const classKids=kids.filter(k=>k.cls===kid.cls);
+    const ledger=(kid.child&&can('talent'))?Object.entries(D().talentLedger||{}).filter(([id,r])=>r.memberId===kid.id).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||'')):[];
+    v.innerHTML=`<div class="card"><button class="sub" onclick="S.kidId='';render()">← 반별 목록</button>
+    <h3>${avatarHtml(o,72)} ${esc(o.name)} <span class="badge ${kid.child?'green':'amber'}">${memberKind(o)}</span> <small>${esc(kid.cls)} · ${memberStatus(o)}</small> ${birthdaySoon(o.birth)?'<span class="badge amber">'+birthdaySoon(o.birth)+'</span>':''}</h3>
+    <div class="row"><span>반</span><span>${esc(kid.cls)}</span></div>
+    ${kid.teacher||kid.officer?`<div class="row"><span>${kid.teacher?'담당 아이':'부서 아이'}</span><span>${classKids.length}명${classKids.length?' · '+classKids.map(k=>esc(k.o.name)).join(', '):''}</span></div>`
+    :`<div class="row"><span>담당 교사</span><span>${classTeachers.length?classTeachers.map(t=>esc(t.o.name)).join(', '):'아직 정해지지 않음'}</span></div>`}
+    <div class="row"><span>연락처</span><span>${esc(o.phone||'-')} ${o.phone?`<a href="tel:${esc(String(o.phone).replace(/[^0-9+]/g,''))}"><button class="sub" style="padding:6px 12px;font-size:13px">전화걸기</button></a>`:''}</span></div>
+    <div class="row"><span>보호자/가족</span><span>${esc(o.family||'-')}</span></div>
+    <div class="row"><span>생일</span><span>${esc(o.birth||'-')}</span></div>
+    <div class="row"><span>주소</span><span>${esc(o.address||'-')}</span></div>
+    <div class="row"><span>메모</span><span>${esc(o.memo||'-')}</span></div>
+    ${kid.child&&can('talent')?`<div class="row"><span>달란트 잔액</span><b data-countup="${kid.bal}" data-format="num" data-count-key="kid-${kid.id}">${kid.bal.toLocaleString()}</b></div>
+    <p><button onclick="S.talentMemberId='${kid.id}';go('talent')">달란트 적립/사용</button> <button class="sub" onclick="startEdit('members','${kid.id}')">정보 수정</button></p>
+    <h4>달란트 내역</h4>${ledger.map(([id,r])=>`<div class="row"><span>${esc(r.date)} ${esc(r.reason||'')}</span><b style="color:${r.amount>=0?'#16a34a':'#b91c1c'}">${r.amount>=0?'+':''}${Number(r.amount).toLocaleString()}</b></div>`).join('')||'<p>내역이 없습니다.</p>'}`
+    :`<p><button class="sub" onclick="startEdit('members','${kid.id}')">정보 수정</button></p>`}
+    <h4>출석 기록</h4>${kid.att.slice(0,20).map(a=>`<div class="row"><span>${esc(a.date)}</span><span>${esc(a.service)}</span></div>`).join('')||'<p>출석 기록이 없습니다.</p>'}
+    </div>`;
+    animateCounts();return;
+   }
+   S.kidId='';
+  }
+  const storedClasses=deptClassNames();
+  const groups=[...new Set(storedClasses.concat(kids.concat(teachers).map(k=>k.cls)))].sort(classSort);
+  const cutoff=new Date(Date.now()-21*86400000).toISOString().slice(0,10);
+  const absent=kids.filter(k=>['활동','새신자'].includes(memberStatus(k.o))&&(!k.att.length||k.att[0].date<cutoff));
+  const newKids=kids.filter(k=>memberStatus(k.o)==='새신자');
+  const attRecords=Object.entries(D().attendance||{}).map(([key,rec])=>({date:key.slice(0,10),service:key.length>10?key.slice(11):'주일예배',ids:rec||{}}))
+   .filter(r=>r.service==='주일예배'||r.service==='유초등부')
+   .sort((a,b)=>a.date.localeCompare(b.date)||((a.service==='유초등부')-(b.service==='유초등부')));
+  const sunday=attRecords[attRecords.length-1]||null;
+  const sundayKidCount=sunday?kids.filter(k=>sunday.ids[k.id]).length:0;
+  const q=(S.kidsSearch||'').trim();
+  const matchPerson=k=>!q||k.o.name.includes(q)||k.cls.includes(q)||(k.o.phone||'').includes(q);
+  let shownKids=kids.filter(matchPerson);
+  let shownTeachers=teachers.filter(matchPerson);
+  if(S.kidsGroup&&S.kidsGroup!=='전체'){
+   shownKids=shownKids.filter(k=>k.cls===S.kidsGroup);
+   shownTeachers=shownTeachers.filter(k=>k.cls===S.kidsGroup);
+  }
+  const byGroup={};
+  const ensureGroup=g=>{if(!byGroup[g])byGroup[g]={kids:[],teachers:[]};return byGroup[g]};
+  if(!q&&(!S.kidsGroup||S.kidsGroup==='전체'))groups.forEach(g=>ensureGroup(g));
+  if(S.kidsGroup&&S.kidsGroup!=='전체')ensureGroup(S.kidsGroup);
+  shownKids.forEach(k=>ensureGroup(k.cls).kids.push(k));
+  shownTeachers.forEach(k=>ensureGroup(k.cls).teachers.push(k));
+  const visibleGroups=Object.keys(byGroup).sort(classSort);
+  S._visibleSelKeys=shownTeachers.concat(shownKids).map(k=>S.deptId+':'+k.id);
+  const classSummary=g=>{
+   const ck=kids.filter(k=>k.cls===g),ct=teachers.filter(k=>k.cls===g);
+   const att=sunday?ck.filter(k=>sunday.ids[k.id]).length:0;
+   const avg=ck.length?ck.reduce((a,k)=>a+k.bal,0)/ck.length:0;
+   return {kids:ck.length,teachers:ct.length,att,avg};
+  };
+  v.innerHTML=dashboardBannerHtml()+`<div class="card"><div class="classhead"><div><h3>🧒 ${esc(deptName(S.deptId))} 반별 한눈에</h3><small>교사 먼저, 그 아래 아이들이 반별로 보입니다.</small></div>
+  ${canManageClasses()?'<button class="sub" onclick="addClass()">＋ 반 추가</button>':''}</div>
+  <div class="grid">
+  <div class="stat"><span>전체 아이</span><b data-countup="${kids.length}" data-format="myeong" data-count-key="kids-total">${kids.length}명</b></div>
+  <div class="stat"><span>교사</span><b data-countup="${teachers.length}" data-format="myeong" data-count-key="kids-teachers">${teachers.length}명</b></div>
+  <div class="stat"><span>반</span><b data-countup="${groups.filter(g=>g!=='(반 없음)').length}" data-format="myeong" data-count-key="kids-classes">${groups.filter(g=>g!=='(반 없음)').length}개</b></div>
+  <div class="stat"><span>최근 주일 출석 아이</span><b data-countup="${sundayKidCount}" data-format="myeong" data-count-key="kids-sunday">${sundayKidCount}명</b><small>${sunday?esc(sunday.date)+' '+esc(sunday.service):'기록 없음'}</small></div>
+  <div class="stat"><span>새신자 아이</span><b data-countup="${newKids.length}" data-format="myeong" data-count-key="kids-new">${newKids.length}명</b></div>
+  <div class="stat"><span>3주 이상 결석</span><b data-countup="${absent.length}" data-format="myeong" data-count-key="kids-absent">${absent.length}명</b><small>챙길 아이</small></div>
+  </div>
+  ${officers.length?`<div class="teacherstrip">${officers.map(t=>`<button class="teachercard" onclick="S.kidId='${t.id}';render()">${avatarHtml(t.o,40)}<span><b>${esc(t.o.name)}</b> <span class="badge amber">${esc(t.o.officerRole)}</span><small>${esc(t.o.phone||'연락처 없음')}</small></span></button>`).join('')}</div>`:''}
+  <div class="chips">${groups.map(g=>{const s=classSummary(g);return `<button class="${(S.kidsGroup||'전체')===g?'on':'sub'}" onclick="openClass('${esc(g)}')">${classIcon(g)} ${esc(g)} · 아이 ${s.kids} · 교사 ${s.teachers}</button>`}).join('')||'<small>아직 반이 없습니다. 교인 등록에서 반을 적거나 반을 추가하세요.</small>'}</div>
+  ${absent.filter(k=>!S.kidsGroup||S.kidsGroup==='전체'||k.cls===S.kidsGroup).length?`<div class="warn"><b>챙길 아이 (3주 이상 결석)</b><br>${absent.filter(k=>!S.kidsGroup||S.kidsGroup==='전체'||k.cls===S.kidsGroup).map(k=>esc(k.o.name)+'('+esc(k.cls)+' · '+(k.att.length?'마지막 '+k.att[0].date:'출석 기록 없음')+')').join(', ')}</div>`:''}
+  <input id="kidsSearch" placeholder="아이·교사 이름, 반 검색" value="${esc(S.kidsSearch||'')}" oninput="S.kidsSearch=this.value;renderKeep('kidsSearch')">
+  <div class="chips"><button class="${(S.kidsGroup||'전체')==='전체'?'on':''}" onclick="openClass('전체')">전체 반</button>${groups.map(g=>`<button class="${(S.kidsGroup||'전체')===g?'on':''}" onclick="openClass('${esc(g)}')">${classIcon(g)} ${esc(g)}</button>`).join('')}</div>
+  ${bulkBarHtml()}${classBulkBarHtml()}
+  ${S.kidsGroup&&S.kidsGroup!=='전체'?`<p><button class="sub" onclick="openClass('전체')">← 전체 반 보기</button></p>`:''}
+  <p><button onclick="go('members')">＋ 아이·교사 등록</button> <small>등록할 때 구분을 아이/교사로 고르고 반을 적으면 여기에 나뉘어 보입니다.</small></p></div>
+  ${visibleGroups.map(g=>{
+   const arr=byGroup[g].kids.slice().sort((a,b)=>a.o.name.localeCompare(b.o.name,'ko'));
+   const tarr=byGroup[g].teachers.slice().sort((a,b)=>a.o.name.localeCompare(b.o.name,'ko'));
+   const s=classSummary(g);
+   return `<div class="card"><div class="classhead"><div><h3><button class="sub" style="font-size:22px;padding:8px 14px" onclick="openClass('${esc(g)}')"><span style="font-size:30px;vertical-align:-4px">${classIcon(g)}</span> ${esc(g)} 들어가기 →</button></h3><small>아이 ${s.kids}명 · 교사 ${s.teachers}명${sunday?' · 최근 주일 출석 아이 '+s.att+'명':''}${can('talent')&&s.kids?' · 달란트 평균 '+s.avg.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}):''}</small></div>
+   ${canManageClasses()&&g!=='(반 없음)'?`<span style="display:inline-flex;gap:6px;align-items:center"><select aria-label="반 아이콘" style="width:auto;padding:8px;font-size:20px" onchange="setClassIcon('${esc(g)}',this.value)">${CLASS_ICONS.map(ic=>`<option value="${ic}" ${classIcon(g)===ic?'selected':''}>${ic}</option>`).join('')}</select><button class="sub" onclick="renameClass('${esc(g)}')">반 이름 바꾸기</button></span>`:''}</div>
+   <div class="teacherstrip">${tarr.map(t=>`<button class="teachercard" onclick="S.kidId='${t.id}';render()">${selBox(S.deptId+':'+t.id)}${avatarHtml(t.o,40)}<span><b>${esc(t.o.name)}</b> <span class="badge amber">교사</span><small>${esc(t.o.phone||'연락처 없음')}</small></span></button>`).join('')||'<span class="badge red">담당 교사 없음</span>'}</div>
+   <div class="kidgrid">
+   ${arr.map(k=>`<button class="kidcard" onclick="S.kidId='${k.id}';render()">${selBox(S.deptId+':'+k.id)}${avatarHtml(k.o,56)}<br><b>${esc(k.o.name)}</b> <span class="badge ${memberStatus(k.o)==='새신자'?'amber':'green'}">${memberStatus(k.o)}</span>
+   <small>${classIcon(k.cls)} ${esc(k.cls)}</small>
+   <small>최근 출석 ${k.att.length?esc(k.att[0].date):'없음'}</small>
+   ${can('talent')?`<small>🪙 달란트 <b data-countup="${k.bal}" data-format="num" data-count-key="kid-${k.id}">${k.bal.toLocaleString()}</b></small>`:''}
+   ${birthdaySoon(k.o.birth)?`<small>${birthdaySoon(k.o.birth)} (${esc((k.o.birth||'').slice(5))})</small>`:(k.o.birth?`<small>생일 ${esc(k.o.birth.slice(5))}</small>`:'')}
+   </button>`).join('')||'<p>이 반에 등록된 아이가 없습니다.</p>'}
+   </div></div>`;
+  }).join('')||'<div class="card">보이는 반이 없습니다. 아이·교사를 등록하고 반을 정해 주세요.</div>'}`;
+ }
+ if(S.tab==='talent'){
+  if(!talentEnabled()){v.innerHTML='<div class="card warn">이 부서는 달란트 통장을 사용하지 않습니다. 관리자가 설정에서 켤 수 있습니다.</div>';return}
+  if(!can('talent')){v.innerHTML='<div class="card warn">달란트 권한이 없습니다. 관리자에게 요청하세요.</div>';return}
+  const q=(S.talentSearch||'').trim();
+  const bals=talentBalances().filter(b=>!q||b.name.includes(q)||(b.group||'').includes(q));
+  const groupSums={};
+  talentBalances().forEach(b=>{const g=b.group||'(반 없음)';groupSums[g]=(groupSums[g]||0)+b.balance});
+  const mems=list('members').filter(x=>isChildMember(x[1]));
+  const selId=S.talentMemberId||'';
+  const history=selId?Object.entries(D().talentLedger||{}).filter(([id,o])=>(o.memberId||('name:'+o.name))===selId).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||'')):[];
+  const selBal=talentBalances().find(b=>(b.memberId||('name:'+b.name))===selId);
+  v.innerHTML=`<div class="card"><h3>🪙 달란트 통장</h3>
+  <div class="chips">${Object.entries(groupSums).map(([g,sum])=>`<button class="sub">${esc(g)} 합계 ${sum.toLocaleString()}</button>`).join('')||'<small>아직 기록이 없습니다.</small>'}</div>
+  <input id="talentSearch" placeholder="이름·반 검색" value="${esc(S.talentSearch||'')}" oninput="S.talentSearch=this.value;renderKeep('talentSearch')">
+  ${bals.map(b=>{const key=b.memberId||('name:'+b.name);const flash=S.talentFlash&&S.talentFlash.key===key?S.talentFlash.amount:0;return `<div class="row" style="cursor:pointer" onclick="S.talentMemberId='${esc(key)}';render()"><span><b>${esc(b.name)}</b> <small>${esc(b.group||'')}</small></span><span><b data-countup="${b.balance}" data-format="num" data-count-key="talent-${esc(key)}">${b.balance.toLocaleString()}</b> 달란트 ${flash?`<span class="flash" style="color:${flash>0?'#16a34a':'#b91c1c'}">${flash>0?'+':''}${flash}</span>`:''}</span></div>`}).join('')||'<p>아이가 없습니다. 먼저 교인을 등록하세요.</p>'}</div>
+  <div class="card"><h3>적립 / 사용 기록</h3>
+  <label>아이 선택<select id="tMember">${mems.map(x=>`<option value="${x[0]}" ${selId===x[0]?'selected':''}>${esc(x[1].name)}${x[1].group?' ('+esc(x[1].group)+')':''}</option>`).join('')}</select></label>
+  ${mems.length?'':'<label>이름<input id="tName" placeholder="아이 이름"></label><label>반<input id="tGroup" placeholder="예: 1반"></label>'}
+  <div class="tabs2"><button class="${window._tSign!==-1?'on':''}" onclick="window._tSign=1;render()">적립 (+)</button><button class="${window._tSign===-1?'on':''}" onclick="window._tSign=-1;render()">사용 (-)</button></div>
+  <label>금액<input id="tAmt" type="number" placeholder="달란트 수"></label>
+  <div class="amtbtns">${[1,5,10,50,100].map(n=>`<button type="button" class="sub" onclick="addAmtTo('tAmt',${n})">+${n}</button>`).join('')}</div>
+  <label>사유<input id="tReason" list="talentReasons" placeholder="예: 출석"><datalist id="talentReasons"><option value="출석"><option value="암송"><option value="전도"><option value="달란트시장 사용"><option value="기타"></datalist></label>
+  <label>날짜<input id="tDate" type="date" value="${today()}"></label>
+  <button onclick="saveTalent()">기록 저장</button></div>
+  ${selBal?`<div class="card"><h3>${esc(selBal.name)} 내역 (잔액 ${selBal.balance.toLocaleString()})</h3>${history.map(([id,o])=>`<div class="row"><span>${esc(o.date)} ${esc(o.reason||'')} <small>${o.byName?'입력 '+esc(o.byName):''}</small></span><span><b style="color:${o.amount>=0?'#16a34a':'#b91c1c'}">${o.amount>=0?'+':''}${Number(o.amount).toLocaleString()}</b> ${delBtn('talentLedger',id)}</span></div>`).join('')||'<p>내역이 없습니다.</p>'}</div>`:''}`;
+ }
+
+ if(S.tab==='ask'){
+  const ex=qaExamples();
+  v.innerHTML=`<div class="card"><h3>💬 질문하기</h3>
+  <small>${esc(deptName(S.deptId))} 자료를 앱 안에서 계산해 답합니다. 자료가 밖으로 나가지 않습니다.</small>
+  <div class="chips">${ex.map(e=>`<button class="sub" onclick="askSubmit('${esc(e)}')">${esc(e)}</button>`).join('')}</div>
+  <div class="chat" id="qaChat">${(S.qa||[]).map(msg=>`<div class="msg ${msg.role}">${esc(msg.text)}</div>`).join('')||'<div class="msg a">궁금한 것을 물어보세요. 예: 아이들 달란트 평균 얼마야?</div>'}</div>
+  <div class="askrow"><input id="qaInput" placeholder="예: 이달 수입 얼마야?" value="${esc(S.qaText||'')}" onkeydown="if(event.key==='Enter')askSubmit()">
+  ${micBtn('qaInput')}<button onclick="askSubmit()">질문</button></div></div>`;
+  const chat=$('qaChat');if(chat)chat.scrollTop=chat.scrollHeight;
+ }
+ if(S.tab==='settings'){
+  v.innerHTML=`<div class="card"><h3>내 계정</h3>
+  <div class="row"><span>이름</span><b>${esc(S.user?S.user.name:'')}</b></div>
+  <div class="row"><span>이메일</span><span>${esc(S.user?S.user.email:'')}</span></div>
+  <div class="row"><span>역할</span><span>${S.isOwner?'최고 관리자':isAdmin()?'관리자':esc(S.officerRole||'담당자')} · ${esc(deptName(S.deptId))}${S.className?' · '+classIcon(S.className)+' '+esc(S.className):''}</span></div>
+  <p>${(S.auth&&S.auth.currentUser&&(S.auth.currentUser.providerData||[]).some(x=>x.providerId==='google.com'))?'<small>✅ 구글 계정 연결됨 — 구글로 로그인해도 같은 교회로 들어옵니다.</small>':'<button class="sub" onclick="linkGoogle()">구글 계정 연결하기</button> <small>연결하면 다음부터 비밀번호 없이 구글로 로그인할 수 있습니다.</small>'}</p>
+  <p><small>로그인 상태는 이 기기에 저장돼 있어 앱을 다시 열면 자동 로그인됩니다. 다른 사람과 함께 쓰는 기기에서는 로그아웃해 주세요.</small></p>
+  <p><button class="sub" onclick="installApp()">📱 내 폰에 앱으로 설치하기</button></p>
+  <p><button class="sub" onclick="logout()">로그아웃</button></p></div>
+  ${isAdmin()?`<div class="card"><h3>교회 설정</h3><label>교회 이름<input id="churchRename" value="${esc(S.data.meta.church||'')}"></label><button onclick="renameChurch()">교회 이름 저장</button>
+  <small>부서 추가·대시보드 연결·초대 링크·가입자 권한 관리는 위 카드에서 합니다.</small></div>`:''}`;
+ }
+ animateCounts();
+}
+async function copyInvite(){
+ if(!isAdmin()||!S.deptId){alert('초대 링크는 관리자만 복사할 수 있습니다.');return}
+ let code=S.data.deptSecrets[S.deptId]&&S.data.deptSecrets[S.deptId].invite;
+ if(!code){
+  code=code6();
+  try{await wsRef().child('deptSecrets/'+S.deptId).set({invite:code});await S.db.ref('churchApp/inviteCodes/'+code).set({ws:S.ws,deptId:S.deptId});S.data.deptSecrets[S.deptId]={invite:code}}
+  catch(e){alert('초대 코드 발급 실패: '+e.message);return}
+ }
+ const link=location.origin+location.pathname+'#join='+code;
+ navigator.clipboard.writeText(link).then(()=>alert(deptName(S.deptId)+' 부서 초대 링크를 복사했습니다. 이 부서 담당자에게 보내세요.'));
+}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;alert('교회 관리 앱이 폰에 설치됐습니다. 바탕화면 아이콘으로 여세요.')});
+async function installApp(){
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){alert('이미 앱으로 설치돼 있습니다. 바탕화면 아이콘으로 여세요.');return}
+ if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice;if(choice.outcome==='accepted')deferredInstall=null;return}
+ const ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/i.test(ua))alert('아이폰·아이패드에서는 Safari로 이 페이지를 열고, 아래 공유 버튼 → 홈 화면에 추가 → 추가를 누르세요.');
+ else alert('크롬 오른쪽 위 점 세 개(⋮) → 앱 설치 또는 홈 화면에 추가를 누르세요. 메뉴 이름은 폰마다 조금 다를 수 있습니다.');
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2').catch(e=>console.error('sw failed',e)))}
+(function init(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('cfg')){try{localStorage.setItem('cm-cfg',decodeURIComponent(escape(atob(h.get('cfg')))))}catch(e){}}
+ const c=cfg();
+ if(!c){$('setup').classList.remove('hide');return}
+ firebase.initializeApp(c);S.auth=firebase.auth();S.db=firebase.database();
+ S.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+ try{if(localStorage.getItem('cm-email'))$('email').value=localStorage.getItem('cm-email');if(localStorage.getItem('cm-name'))$('name').value=localStorage.getItem('cm-name')}catch(e){}
+ $('auth').classList.remove('hide');
+ if(h.get('join')){mode('join');$('invite').value=h.get('join')}
+ S.auth.onAuthStateChanged(async u=>{
+  if(u&&!S.ws&&!h.get('join')){
+   S.user={uid:u.uid,name:u.email,email:u.email};
+   try{
+    S.ws=localStorage.getItem('cm-ws');
+    if(!S.ws){const snap=await S.db.ref('churchApp/userWs/'+u.uid).once('value');S.ws=snap.val()}
+    if(!S.ws){noChurchGuide(u.email);return}
+    localStorage.setItem('cm-ws',S.ws);
+    await subscribe();enter();
+   }catch(e){
+    console.error('auto login failed',e);
+    localStorage.removeItem('cm-ws');S.ws=null;
+    mode('create');if(u.email)$('email').value=u.email;
+    $('authMsg').textContent='연결된 교회에 접근할 수 없습니다. 원인: '+authErrText(e)+' 처음 시작하는 분은 교회 이름과 첫 부서를 적고 시작하기를, 초대받으신 분은 초대 코드로 가입을 눌러 주세요.';
+   }
+  }
+ });
 })();
-</script>
-</body>
-</html>
+</script></body></html>
