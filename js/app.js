@@ -505,6 +505,7 @@
         + '<span class="bb"><span class="bn">'+esc(it.n)+'</span>'
         + '<span class="bm">'+(it.c==="h" ? "찬송가 "+(it.h||"")+"장" : "CCM")+ (it.t ? " · " + shotDate(it.t) + " 담음" : "") + '</span></span>'
         + sel
+        + '<button type="button" class="rm" data-bagyt="' + esc(it.n) + '" aria-label="유튜브에서 듣기" title="유튜브에서 듣기">▶</button>'
         + '<span class="mv"><button type="button" data-mv="-1" data-mvi="'+it.i+'">▲</button>'
         + '<button type="button" data-mv="1" data-mvi="'+it.i+'">▼</button></span>'
         + '<button class="rm" type="button" data-rm="'+it.i+'" aria-label="빼기">✕</button>'
@@ -513,6 +514,8 @@
     $("bag-list").innerHTML = h;
   }
   $("bag-list").addEventListener("click", function(e){
+    var yb = e.target.closest("[data-bagyt]");
+    if(yb){ openExternalOrSheet("https://www.youtube.com/results?search_query=" + encodeURIComponent(yb.getAttribute("data-bagyt") + " 찬양"), "▶ 유튜브에서 듣기"); return; }
     var b = e.target.closest("[data-mv],[data-rm]");
     if(!b) return;
     if(b.hasAttribute("data-rm")) delBag(Number(b.getAttribute("data-rm")));
