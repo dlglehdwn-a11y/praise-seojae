@@ -517,7 +517,11 @@
     var yb = e.target.closest("[data-bagyt]");
     if(yb){ openExternalOrSheet("https://www.youtube.com/results?search_query=" + encodeURIComponent(yb.getAttribute("data-bagyt") + " 찬양"), "▶ 유튜브에서 듣기"); return; }
     var b = e.target.closest("[data-mv],[data-rm]");
-    if(!b) return;
+    if(!b){
+      var item = e.target.closest(".bitem");
+      if(item && !e.target.closest("select")) openSong(Number(item.getAttribute("data-bi")), "", "바구니");
+      return;
+    }
     if(b.hasAttribute("data-rm")) delBag(Number(b.getAttribute("data-rm")));
     else moveBag(Number(b.getAttribute("data-mvi")), Number(b.getAttribute("data-mv")));
   });
