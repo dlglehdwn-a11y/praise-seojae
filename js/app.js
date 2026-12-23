@@ -17,6 +17,8 @@
   var THEME_OPEN = false, HC_SEL = "";
   var CONTI = null, CT = { seg:"jan", sun:"", arcFilter:"", openTips:{} }, ctLoadPromise = null;
   var VIEW_FROM = "";
+  var YT_MAP = { "감사": "https://www.youtube.com/watch?v=Jc_GeNJ8NEE" };
+  function ytFor(title, yt){ return yt || YT_MAP[title] || ""; }
 
   var KEYCOLOR = { "C":"--k-c","D":"--k-d","E":"--k-e","F":"--k-f","G":"--k-g","A":"--k-a",
                    "Bb":"--k-bb","기타장조":"--k-etc","단조":"--k-min","키없음":"--k-no" };
@@ -505,6 +507,7 @@
         + '<span class="bb"><span class="bn">'+esc(it.n)+'</span>'
         + '<span class="bm">'+(it.c==="h" ? "찬송가 "+(it.h||"")+"장" : "CCM")+ (it.t ? " · " + shotDate(it.t) + " 담음" : "") + '</span></span>'
         + sel
+        + (ytFor(it.n) ? '<button type="button" class="rm" data-bagyt="' + esc(ytFor(it.n)) + '" aria-label="유튜브에서 듣기" title="유튜브에서 듣기">▶</button>' : '')
         + '<span class="mv"><button type="button" data-mv="-1" data-mvi="'+it.i+'">▲</button>'
         + '<button type="button" data-mv="1" data-mvi="'+it.i+'">▼</button></span>'
         + '<button class="rm" type="button" data-rm="'+it.i+'" aria-label="빼기">✕</button>'
@@ -513,6 +516,8 @@
     $("bag-list").innerHTML = h;
   }
   $("bag-list").addEventListener("click", function(e){
+    var yb = e.target.closest("[data-bagyt]");
+    if(yb){ openExternalOrSheet(yb.getAttribute("data-bagyt"), "▶ 유튜브에서 듣기"); return; }
     var b = e.target.closest("[data-mv],[data-rm]");
     if(!b){
       var item = e.target.closest(".bitem");
@@ -877,8 +882,9 @@
     }
     if(!pick) pick = s.scores[0];
 
-    $("v-yt").hidden = !s.yt;
-    $("v-yt").onclick = s.yt ? function(){ openExternalOrSheet(s.yt, "▶ 유튜브에서 듣기"); } : null;
+    var vYt = ytFor(s.n, s.yt);
+    $("v-yt").hidden = !vYt;
+    $("v-yt").onclick = vYt ? function(){ openExternalOrSheet(vYt, "▶ 유튜브에서 듣기"); } : null;
     $("v-add").classList.toggle("on", bagEntries().some(function(x){ return x.i===s.i; }));
     $("v-add").textContent = bagEntries().some(function(x){ return x.i===s.i; }) ? "✓ 콘티에 담김" : "🧺 콘티에 담기";
     paintStar();
