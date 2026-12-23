@@ -873,8 +873,8 @@
     }
     if(!pick) pick = s.scores[0];
 
-    $("v-yt").hidden = !s.yt;
-    $("v-yt").onclick = s.yt ? function(){ openExternalOrSheet(s.yt, "▶ 유튜브 주소"); } : null;
+    $("v-yt").hidden = false;
+    $("v-yt").onclick = function(){ openExternalOrSheet(s.yt || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(s.title + " 찬양")), "▶ 유튜브에서 듣기"); };
     $("v-add").classList.toggle("on", bagEntries().some(function(x){ return x.i===s.i; }));
     $("v-add").textContent = bagEntries().some(function(x){ return x.i===s.i; }) ? "✓ 콘티에 담김" : "🧺 콘티에 담기";
     paintStar();
@@ -1164,7 +1164,7 @@
     var acts = "";
     if(s.ppt) acts += '<button type="button" class="ct-mini drv" data-open-url="' + esc(s.ppt) + '" data-open-title="Wide PPT 주소 (' + esc(s.title) + ')">Wide PPT</button>';
     else acts += '<span class="ct-mini off">Wide PPT 없음</span>';
-    if(s.yt) acts += '<button type="button" class="ct-mini drv" data-open-url="' + esc(s.yt) + '" data-open-title="▶ 유튜브 주소 (' + esc(s.title) + ')">▶ 유튜브</button>';
+    acts += '<button type="button" class="ct-mini drv" data-open-url="' + esc(s.yt || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(s.title + " 찬양"))) + '" data-open-title="▶ 유튜브에서 듣기 (' + esc(s.title) + ')">▶ 유튜브</button>';
     acts += '<button type="button" class="ct-mini' + (tipOpen ? " on" : "") + '" data-ct-tip="' + esc(tipId) + '" aria-expanded="' + (tipOpen ? "true" : "false") + '">송폼·브릿지 팁</button>';
     var tip = '<div class="ct-tip" data-tipbox="' + esc(tipId) + '"' + (tipOpen ? "" : " hidden") + '>'
       + '<b>송폼</b> · ' + esc(s.sf || "") + '<br><b>브릿지</b> · ' + esc(s.bridge || "")
